@@ -1530,51 +1530,21 @@ local function StampText(button, fontString, n)
 	return true
 end
 
--- modern quest log: the list on the side of the world map
+-- Modern quest log: the list on the side of the world map. Checked against Blizzard's own
+-- QuestMapFrame.lua for this client: title rows come from QuestScrollFrame.titleFramePool and
+-- carry .questID and .Text. Objective rows come from another pool and carry a questID too,
+-- which is why this must not walk every child of the list.
 local function StampModernLog()
 	local scrollFrame = _G.QuestScrollFrame
-	if not scrollFrame then return 0 end
-
-	-- Every row of a quest (title and objective lines) can carry its questID.
-	-- Only the title gets the number: the topmost row of each quest.
-	local rows = {}
-	local function consider(row)
-		local questID = row.questID
-		if type(questID) == "number" and not Secret(questID) and row.Text and row:IsShown() then
-			local list = rows[questID]
-			if not list then
-				list = {}
-				rows[questID] = list
-			end
-			list[#list + 1] = row
-		end
-	end
-
-	local parent = scrollFrame.Contents or (scrollFrame.GetScrollChild and scrollFrame:GetScrollChild())
-	if parent and parent.GetChildren then
-		for _, child in ipairs({ parent:GetChildren() }) do
-			consider(child)
-		end
-	end
-	if not next(rows) and scrollFrame.titleFramePool and scrollFrame.titleFramePool.EnumerateActive then
-		for button in scrollFrame.titleFramePool:EnumerateActive() do
-			consider(button)
-		end
-	end
+	local pool = scrollFrame and scrollFrame.titleFramePool
+	if not (pool and pool.EnumerateActive) then return 0 end
 
 	local enabled = db.opts.questlog
 	local count = 0
-	for questID, list in pairs(rows) do
-		local title, top
-		for _, row in ipairs(list) do
-			local y = row:GetTop()
-			if y and not Secret(y) and (not top or y > top) then
-				title, top = row, y
-			end
-		end
-		for _, row in ipairs(list) do
-			local n = row == title and enabled and slotOf[questID] or nil
-			if StampText(row, row.Text, LogPrefix(n)) then -- also takes the number off rows that should not have one
+	for row in pool:EnumerateActive() do
+		local questID = row.questID
+		if type(questID) == "number" and not Secret(questID) then
+			if StampText(row, row.Text, LogPrefix(enabled and slotOf[questID] or nil)) then
 				count = count + 1
 			end
 		end

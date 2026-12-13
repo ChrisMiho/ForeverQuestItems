@@ -46,7 +46,13 @@ end
 function CreateFrame(kind, name) local f = widget(kind); frames[#frames + 1] = f; if name then _G[name] = f end; return f end
 UIParent, Minimap, GameTooltip, ChatFontNormal = widget("ui"), widget("minimap"), widget("tip"), widget("font")
 UISpecialFrames, SlashCmdList, STANDARD_TEXT_FONT, WOW_PROJECT_ID = {}, {}, "font", 18
-function hooksecurefunc(a, b, c) if type(a) == "table" then local old = a[b]; a[b] = function(...) old(...); c(...) end else local old = _G[a]; _G[a] = function(...) old(...); c(...) end end end
+function hooksecurefunc(a, b, c)
+	if type(a) == "table" then
+		local old = a[b]; a[b] = function(...) old(...); c(...) end
+	else
+		local old = _G[a]; _G[a] = function(...) old(...); b(...) end
+	end
+end
 function strtrim(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
 tinsert, sort, date = table.insert, table.sort, os.date
 function wipe(t) for k in pairs(t) do t[k] = nil end return t end
@@ -108,6 +114,14 @@ end }
 C_Map = { GetAreaInfo = function() return "Mount Hyjal" end }
 Bagnon = { Item = { Update = function() end } }
 
+-- the quest list beside the world map: one title row and one objective row for quest 100
+local titleRow, objectiveRow = widget("title"), widget("objective")
+rawset(titleRow, "questID", 100); rawset(titleRow, "Text", widget("fs")); titleRow.Text:SetText("[58] Bear Necessities")
+rawset(objectiveRow, "questID", 100); rawset(objectiveRow, "Text", widget("fs")); objectiveRow.Text:SetText("0/5 Bear Paw")
+QuestScrollFrame = widget("questlist")
+rawset(QuestScrollFrame, "titleFramePool", { EnumerateActive = function() return pairs({ [titleRow] = true }) end })
+function QuestLogQuests_Update() end
+
 local ns = {}
 for _, file in ipairs({ "KnownItems.lua", "Core.lua" }) do
 	assert(loadfile(repo .. "/" .. file))("WhyDoIHaveThis", ns)
@@ -165,6 +179,13 @@ for _, id in ipairs(bag) do
 	if not ok then failed = failed + 1 end
 	realprint(("%-4s %-7d %-24s mark %-8s expected %s"):format(ok and "ok" or "FAIL", id, ITEMS[id][1], got, expect[id]))
 end
+
+QuestLogQuests_Update()
+QuestLogQuests_Update() -- twice: the number must not stack
+local titleText, objectiveText = strip(titleRow.Text:GetText()), strip(objectiveRow.Text:GetText())
+local logOk = titleText == "#1 [58] Bear Necessities" and objectiveText == "0/5 Bear Paw"
+if not logOk then failed = failed + 1 end
+realprint((logOk and "ok  " or "FAIL") .. " quest log title: '" .. tostring(titleText) .. "' objective: '" .. tostring(objectiveText) .. "'")
 
 -- tooltip, slash commands, windows
 GameTooltip._link = "|Hitem:263439:0|h"; rawset(GameTooltip, "_lines", nil)

@@ -204,6 +204,13 @@ in a quest's objectives, and every other quest item shows the grey `?`.
 ## Ideas not built
 
 - Letting players add their own lines in game, instead of editing the file.
+- Asking the game itself which quest an item starts. The client's bag code
+  reads `C_Container.GetContainerItemQuestInfo(bag, slot)`, which gives a quest
+  ID for quest-starting items and whether that quest is active. It would cover
+  starter items the database does not know, Forever's own included.
+- Putting the quest log number in the empty gutter left of the title (the
+  title text starts 31 pixels in) instead of prefixing Blizzard's text, which
+  can make a long title wrap.
 - Per-account rather than per-character memory of the bank.
 - Other bag addons (Baganator, AdiBags, ElvUI bags).
 - Localised names for the hand-picked list.

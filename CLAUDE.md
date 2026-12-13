@@ -26,8 +26,20 @@ and not retail. It plays classic content on the modern engine, so:
 - Quest IDs above 90000 are Forever's own quests. The quest database is thin
   for them.
 
-When unsure how this client behaves, read how the addons installed next to
-this one handle it (`C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns`):
+Blizzard's own UI code for this client is public: the `forever` branch of
+https://github.com/Gethe/wow-ui-source (its `version.txt` gives the build).
+Read it before guessing how a Blizzard frame is built or named. A sparse,
+blobless clone of `Interface/AddOns/Blizzard_UIPanels_Game` (quest log, bank,
+bags; the `Camelot` folders are Forever's own files, `Mainline` the shared
+ones) and `Blizzard_FrameXMLBase` (constants) is a few megabytes. What it has
+already confirmed: quest log title rows are `QuestScrollFrame.titleFramePool`
+(`.questID`, `.Text`; objective rows carry a `questID` too), the bank is the
+global `BankPanel` with `EnumerateValidItems()` and buttons that have
+`GetBankTabID()` and `GetContainerSlotID()`, and bank bags are numbered from
+`NUM_TOTAL_EQUIPPED_BAG_SLOTS + 1`.
+
+For how other addons cope with this client, read the ones installed next to
+this one (`C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns`):
 Questie, BagBrother/Bagnon and RXPGuides all have Forever-specific code.
 
 ## Checks
