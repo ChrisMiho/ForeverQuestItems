@@ -475,52 +475,69 @@ local function IsCompleted(questID)
 	return f and f(questID) or false
 end
 
--- "active" in the log, "done" for good, "never" for this character, "hidden" (Questie is unsure), or "open"
+-- Is this character's race or class shut out of the quest for good?
+local function ClosedToCharacter(QuestieDB, questID)
+	local races = QuestieQuery(QuestieDB, questID, "requiredRaces")
+	local classes = QuestieQuery(QuestieDB, questID, "requiredClasses")
+
+	local player = QuestieModule("QuestiePlayer")
+	if player then
+		if player.HasRequiredRace then
+			local ok, can = pcall(player.HasRequiredRace, races)
+			if ok and can == false then return true end
+		end
+		if player.HasRequiredClass then
+			local ok, can = pcall(player.HasRequiredClass, classes)
+			if ok and can == false then return true end
+		end
+		return false
+	end
+
+	-- without Questie: standard bit masks, only trusted for the classic races, anything else counts as allowed
+	local function allows(mask, index)
+		if type(mask) ~= "number" or mask == 0 or type(index) ~= "number" then return true end
+		local flag = 2 ^ (index - 1)
+		return mask % (flag * 2) >= flag
+	end
+	local _, _, raceID = UnitRace("player")
+	local _, _, classID = UnitClass("player")
+	if type(raceID) == "number" and raceID <= 8 and not allows(races, raceID) then
+		return true
+	end
+	return not allows(classes, classID)
+end
+
+-- Can the quest be done over and over? Such a quest is never "finished", so its items are never junk.
+local function IsRepeatable(QuestieDB, questID)
+	local special = QuestieQuery(QuestieDB, questID, "specialFlags")
+	if type(special) == "number" and special % 2 == 1 then
+		return true
+	end
+	local flags = QuestieQuery(QuestieDB, questID, "questFlags")
+	return type(flags) == "number" and flags % 8192 >= 4096 -- the daily flag
+end
+
+-- "active" in the log, "repeat" (can be done again and again), "done" for good, "never" for this
+-- character, "hidden" (Questie is unsure the quest is in the game), or "open"
 local function QuestState(QuestieDB, questID)
 	if slotOf[questID] or IsOnQuest(questID) then
 		return "active"
 	end
-	if IsCompleted(questID) then
+
+	local repeatable = IsRepeatable(QuestieDB, questID)
+	if not repeatable and IsCompleted(questID) then
 		return "done"
+	end
+	if ClosedToCharacter(QuestieDB, questID) then
+		return "never"
+	end
+	if repeatable then -- before the hidden check: Questie hides many repeatable hand-ins from its map
+		return "repeat"
 	end
 
 	local corrections = QuestieModule("QuestieCorrections")
 	if corrections and type(corrections.hiddenQuests) == "table" and corrections.hiddenQuests[questID] then
 		return "hidden"
-	end
-
-	local flags = QuestieQuery(QuestieDB, questID, "specialFlags")
-	if type(flags) == "number" and flags % 2 == 1 then -- repeatable, never flagged as completed
-		return "open"
-	end
-
-	local player = QuestieModule("QuestiePlayer")
-	if not player then
-		-- standard bit masks; only trusted for the classic races, anything else counts as allowed
-		local function allows(mask, index)
-			if type(mask) ~= "number" or mask == 0 or type(index) ~= "number" then return true end
-			local flag = 2 ^ (index - 1)
-			return mask % (flag * 2) >= flag
-		end
-		local _, _, raceID = UnitRace("player")
-		local _, _, classID = UnitClass("player")
-		local races = QuestieQuery(QuestieDB, questID, "requiredRaces")
-		if type(raceID) == "number" and raceID <= 8 and not allows(races, raceID) then
-			return "never"
-		end
-		if not allows(QuestieQuery(QuestieDB, questID, "requiredClasses"), classID) then
-			return "never"
-		end
-	end
-	if player then
-		if player.HasRequiredRace then
-			local ok, can = pcall(player.HasRequiredRace, QuestieQuery(QuestieDB, questID, "requiredRaces"))
-			if ok and can == false then return "never" end
-		end
-		if player.HasRequiredClass then
-			local ok, can = pcall(player.HasRequiredClass, QuestieQuery(QuestieDB, questID, "requiredClasses"))
-			if ok and can == false then return "never" end
-		end
 	end
 
 	local exclusive = QuestieQuery(QuestieDB, questID, "exclusiveTo")
@@ -538,7 +555,8 @@ local WAITING = { kind = "wait" }
 
 -- For a quest item that matches nothing in the log:
 --   safe    - every quest that uses it is finished or closed to this character
---   future  - a quest you do not have yet still uses it (starts = it starts that quest)
+--   future  - a quest you do not have yet still uses it (starts = it starts that quest,
+--             repeatable = the quest can be handed in again and again)
 --   unknown - Questie knows no quest for it, or is not sure about the quest
 --   wait    - Questie or the item index is not ready yet
 local function Classify(itemID)
@@ -554,12 +572,15 @@ local function Classify(itemID)
 		return WAITING
 	end
 
-	local open, done, unsure = {}, {}, 0
+	local open, again, done, unsure, states = {}, {}, {}, 0, {}
 	quests = quests or {} -- no quest database: only this addon's own memory can tell
 	for _, questID in ipairs(quests) do
 		local state = QuestState(QuestieDB, questID)
+		states[#states + 1] = questID .. "=" .. state
 		if state == "open" or state == "active" then
 			open[#open + 1] = questID
+		elseif state == "repeat" then
+			again[#again + 1] = questID
 		elseif state == "hidden" then
 			unsure = unsure + 1
 		elseif state == "done" then
@@ -570,6 +591,8 @@ local function Classify(itemID)
 	local result
 	if #open > 0 then
 		result = { kind = "future", quests = open, starts = starts and tContains(open, starts) and starts or nil }
+	elseif #again > 0 then
+		result = { kind = "future", quests = again, repeatable = true }
 	elseif #quests == 0 or unsure > 0 then
 		result = { kind = "unknown" }
 	else
@@ -589,6 +612,7 @@ local function Classify(itemID)
 		end
 	end
 
+	result.states = table.concat(states, ",") -- for /why dump
 	classCache[itemID] = result
 	return result
 end
@@ -1130,6 +1154,7 @@ local function BuildListText()
 				local line = ("        %s   %s"):format(ItemLink(itemID) or ItemName(itemID) or ("item " .. itemID), where(itemID))
 				if class.quests and class.quests[1] then
 					line = line .. "\n              |cffaaaaaa" .. (class.starts and "starts " or "") ..
+						(class.repeatable and "repeatable: " or "") ..
 						QuestLabel(class.starts or class.quests[1]) .. "|r"
 				elseif class.label then
 					line = line .. "\n              |cffaaaaaa" .. class.label .. "|r"
@@ -1140,7 +1165,7 @@ local function BuildListText()
 	end
 	for _, group in ipairs({
 		{ "safe", "|cffff3030X  Safe to destroy|r |cffaaaaaa- every quest that uses it is finished|r" },
-		{ "future", "|cffffd100!  Keep|r |cffaaaaaa- for a quest you do not have yet|r" },
+		{ "future", "|cffffd100!  Keep|r |cffaaaaaa- for a quest you do not have yet, or a repeatable one|r" },
 		{ "unknown", "|cff999999?  Unknown|r |cffaaaaaa- no quest is known for it, keep if unsure|r" },
 		{ "wait", "|cff999999?  Still checking...|r" },
 	}) do
@@ -1235,7 +1260,7 @@ local function BuildDumpText()
 			if IsQuestClass(itemID) and not Lookup(itemID) then
 				local class = Classify(itemID)
 				out[#out + 1] = ("unmatched quest item %d %s -> %s (quests: %s)"):format(itemID, tostring(ItemName(itemID)),
-					class.kind, table.concat(class.quests or {}, ","))
+					class.kind, class.states or "")
 			end
 		end
 	end
@@ -1588,6 +1613,7 @@ local function AddTooltipLines(tooltip, itemID)
 			tooltip:AddLine("|cffff3030Safe to destroy|r - its quest is finished:")
 		elseif class.kind == "future" then
 			tooltip:AddLine(class.starts and "|cffffd100Keep|r - it starts a quest:"
+				or class.repeatable and "|cffffd100Keep|r - for a repeatable quest:"
 				or class.dropped and "|cffffd100Keep|r - from a quest you abandoned:"
 				or "|cffffd100Keep|r - for a quest you do not have yet:")
 		elseif class.kind == "wait" then
@@ -1657,7 +1683,7 @@ local function GuideText()
 		row("|cff40c8ff3|r", "For quest number 3. Each quest has its own number and colour."),
 		row("|cff40c8ff3|r|cffaaaaaa/|r|cffe68cff5|r", "Two quests use this item."),
 		row("|cffff3030X|r", "Safe to destroy: every quest that used it is finished."),
-		row("|cffffd100!|r", "Keep: a quest you have not picked up needs it, or it starts one."),
+		row("|cffffd100!|r", "Keep: a quest you do not have needs it, it starts one, or its quest is repeatable."),
 		row("|cff999999?|r", "Unknown: no quest is known for it. Keep it if unsure."),
 		"   |cffaaaaaaHover an item for its quest and zone. Nothing is ever deleted for you.|r",
 		"",
