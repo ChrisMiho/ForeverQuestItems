@@ -18,10 +18,13 @@ or a bank dump you can see at a glance what to grab before flying out.
 | red `X` | Safe to destroy: every quest that uses the item is finished or closed to your character. |
 | yellow `!` | Keep: a quest you do not have yet uses it, or the item starts a quest. |
 | blue `!` | Keep: a hand-in for a repeatable quest. |
+| purple `*` | Keep: for a holiday or seasonal event quest (needs Questie). |
+| green `+` | Yours to keep: a quest reward that may still be useful, such as a key, tool or attunement piece. |
+| orange `~` | Not sure: a quest is known for the item, but may not be available in this game. |
 | grey `?` | Unknown: no quest is known for this item. Keep it if unsure. |
 
 **In item tooltips:** the quest number, the zone the quest is under in your
-log, and the quest name. For `X` and `!` items, the quest the mark is based on.
+log, and the quest name. For marked items, the quest the mark is based on.
 
 **In the quest log:** each quest title starts with its number. A banker icon
 after the number means one of that quest's items is sitting in your bank.
@@ -46,7 +49,7 @@ Everything below can also be done from that guide window.
 | `/why guide` | Opens the guide: what every mark means, and the options as tick boxes. |
 | `/why minimap` | Toggles the minimap button. |
 | `/why questlog` | Toggles the numbers in the quest log. |
-| `/why unknown` | Toggles the `X` / `!` / `?` marks. |
+| `/why unknown` | Toggles the marks on quest items that match no quest in your log. |
 | `/why warn` | Toggles the bank warning. |
 | `/why debug` | Toggles debug messages in chat. |
 | `/why dump` | Opens a window with the addon's state and debug log, to copy into a bug report. |
@@ -60,7 +63,7 @@ Everything below can also be done from that guide window.
   reads to learn which items belong to which quest. Installing Questie gives
   you QuestieDB; QuestieDB alone is enough.
 - Without QuestieDB the numbers still work for items named in a quest's
-  objectives, but the `X` and `!` marks are not available.
+  objectives, but every other quest item shows `?`.
 - **Bagnon** is optional. With it, the numbers appear on Bagnon's buttons, and
   the bank contents Bagnon remembers are used before you have visited the bank.
 

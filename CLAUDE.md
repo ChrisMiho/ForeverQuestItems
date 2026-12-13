@@ -62,8 +62,14 @@ repo. Install after every change, then the user types `/reload`.
 
 - **The addon never deletes or moves an item.** It only marks them.
 - **A red `X` (safe to destroy) must be earned.** When the data is missing or
-  unsure, the answer is the grey `?`. Wrongly showing `?` costs a bag slot;
-  wrongly showing `X` costs the player a quest item.
+  unsure, the answer is a keep or unknown mark. A wrong keep costs a bag slot;
+  a wrong `X` costs the player a quest item. When several quests use an item,
+  the most "keep it" answer wins.
+- **Marks are for quest-class items only.** Cloth, trade goods and gear get a
+  number when a quest in the log asks for them, and never a mark. Tracking
+  reputation or attunement progress is out of scope.
+- Every mark lives in the `MARKS` table: add a situation there, not as a
+  special case in the tooltip, checklist or guide.
 - **Nothing may raise a Lua error in the player's face.** Every event handler,
   hook, timer and slash command goes through `Safe()`, which logs the error
   and reports it once. New entry points do the same.

@@ -5,6 +5,14 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Marks: a green `+` for quest rewards. An item that a quest hands out as a reward is never marked safe to destroy, since it may be a key, a tool or an attunement piece.
+- Marks: a purple `*` for items of holiday and seasonal event quests, with the event's name in the tooltip. This needs Questie; with QuestieDB alone they show the yellow `!`.
+- Marks: an orange `~` for an item whose quest is known but may not be available in this game. It showed `?` before, which now only means that no quest is known for the item at all.
+
+### Changed
+- Marks: an item shows no mark while the quest database is still loading, instead of a `?`.
+
 ### Fixed
 - Marks: an item for a repeatable or daily quest now gets its own blue `!` (keep), with "hand-in for a repeatable quest" in its tooltip and its own section in the checklist. It could show `?` before, because Questie hides many repeatable hand-ins.
 - Debugging: `/why dump` lists every quest tied to an unmatched item and how each was judged.

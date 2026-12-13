@@ -517,11 +517,27 @@ local function IsRepeatable(QuestieDB, questID)
 	return type(flags) == "number" and flags % 8192 >= 4096 -- the daily flag
 end
 
--- "active" in the log, "repeat" (can be done again and again), "done" for good, "never" for this
--- character, "hidden" (Questie is unsure the quest is in the game), or "open"
+-- The holiday or event a quest belongs to, when Questie is there to say so
+local function EventName(questID)
+	local events = QuestieModule("QuestieEvent")
+	if events and events.IsEventQuest and events.GetEventNameFor then
+		local ok, isEvent = pcall(events.IsEventQuest, questID)
+		if ok and isEvent then
+			local okName, name = pcall(events.GetEventNameFor, questID)
+			return okName and type(name) == "string" and name ~= "" and name or "seasonal event"
+		end
+	end
+end
+
+-- "active" in the log, "repeat" (can be done again and again), "event" (seasonal), "done" for good,
+-- "never" for this character, "hidden" (Questie is unsure the quest is in the game), or "open"
 local function QuestState(QuestieDB, questID)
 	if slotOf[questID] or IsOnQuest(questID) then
 		return "active"
+	end
+
+	if EventName(questID) then -- comes round again every year, finished or not
+		return ClosedToCharacter(QuestieDB, questID) and "never" or "event"
 	end
 
 	local repeatable = IsRepeatable(QuestieDB, questID)
@@ -553,12 +569,74 @@ end
 
 local WAITING = { kind = "wait" }
 
--- For a quest item that matches nothing in the log:
---   safe    - every quest that uses it is finished or closed to this character
---   future  - a quest you do not have yet still uses it (starts = it starts that quest,
---             repeatable = the quest can be handed in again and again)
---   unknown - Questie knows no quest for it, or is not sure about the quest
---   wait    - Questie or the item index is not ready yet
+-- One mark per situation a quest item can be in when it matches nothing in the log.
+--   mark: what is stamped on the item   tip: first tooltip line
+--   group: checklist heading            guide: the line in the guide window
+local MARKS = {
+	safe = {
+		mark = "|cffff3030X|r",
+		tip = "|cffff3030Safe to destroy|r - its quest is finished:",
+		group = "|cffff3030X  Safe to destroy|r |cffaaaaaa- every quest that uses it is finished|r",
+		guide = "Safe to destroy: every quest that used it is finished.",
+	},
+	future = {
+		mark = "|cffffd100!|r",
+		tip = "|cffffd100Keep|r - for a quest you do not have yet:",
+		group = "|cffffd100!  Keep|r |cffaaaaaa- for a quest you do not have yet|r",
+		guide = "Keep: a quest you have not picked up needs it, or it starts one.",
+	},
+	again = {
+		mark = "|cff4da6ff!|r", -- blue, like the game's own marker for repeatable quests
+		tip = "|cff4da6ffKeep|r - hand-in for a repeatable quest:",
+		group = "|cff4da6ff!  Keep|r |cffaaaaaa- hand-in for a repeatable quest|r",
+		guide = "Keep: a hand-in for a repeatable quest.",
+	},
+	event = {
+		mark = "|cffd580ff*|r",
+		tip = "|cffd580ffKeep|r - for a seasonal event quest:",
+		group = "|cffd580ff*  Keep|r |cffaaaaaa- for a seasonal event quest|r",
+		guide = "Keep: for a holiday or seasonal event quest.",
+	},
+	reward = {
+		mark = "|cff7dff5a+|r",
+		tip = "|cff7dff5aYours to keep|r - a quest reward, it may still be useful:",
+		group = "|cff7dff5a+  Yours to keep|r |cffaaaaaa- a quest reward, it may still be useful|r",
+		guide = "Yours to keep: a quest reward that may still be useful.",
+	},
+	unsure = {
+		mark = "|cffff9a3c~|r",
+		tip = "|cffff9a3cNot sure|r - its quest may not be available in this game:",
+		group = "|cffff9a3c~  Not sure|r |cffaaaaaa- its quest may not be available in this game|r",
+		guide = "Not sure: a quest is known for it, but may not be available in this game.",
+	},
+	unknown = {
+		mark = "|cff999999?|r",
+		tip = "|cff999999Unknown|r - no quest is known for this item, keep it if unsure",
+		group = "|cff999999?  Unknown|r |cffaaaaaa- no quest is known for it, keep if unsure|r",
+		guide = "Unknown: no quest is known for it. Keep it if unsure.",
+	},
+}
+local MARK_ORDER = { "safe", "future", "again", "event", "reward", "unsure", "unknown" }
+
+-- the quests that hand this item out as a reward, or nil
+local function RewardQuests(itemID)
+	local QuestieDB = GetQuestieDB()
+	if not (QuestieDB and QuestieDB.QueryItemSingle) then return end
+
+	local ok, rewards = pcall(QuestieDB.QueryItemSingle, itemID, "questRewards")
+	if not ok or type(rewards) ~= "table" then return end
+
+	local list = {}
+	for _, questID in pairs(rewards) do
+		if type(questID) == "number" and questID > 0 then
+			list[#list + 1] = questID
+		end
+	end
+	return #list > 0 and list or nil
+end
+
+-- Sorts a quest item that matches nothing in the log into one of the MARKS kinds,
+-- or "wait" while the quest database or its item index is not ready yet.
 local function Classify(itemID)
 	local cached = classCache[itemID]
 	if cached then
@@ -572,33 +650,35 @@ local function Classify(itemID)
 		return WAITING
 	end
 
-	local open, again, done, unsure, states = {}, {}, {}, 0, {}
+	local lists = { open = {}, again = {}, event = {}, hidden = {}, done = {} }
+	local states = {}
 	quests = quests or {} -- no quest database: only this addon's own memory can tell
 	for _, questID in ipairs(quests) do
 		local state = QuestState(QuestieDB, questID)
 		states[#states + 1] = questID .. "=" .. state
-		if state == "open" or state == "active" then
-			open[#open + 1] = questID
-		elseif state == "repeat" then
-			again[#again + 1] = questID
-		elseif state == "hidden" then
-			unsure = unsure + 1
-		elseif state == "done" then
-			done[#done + 1] = questID
+		local list = lists[(state == "active" and "open") or (state == "repeat" and "again") or state]
+		if list then
+			list[#list + 1] = questID
 		end
 	end
 
+	-- the most "keep it" answer wins; safe to destroy only when nothing else applies
 	local result
-	if #open > 0 then
-		result = { kind = "future", quests = open, starts = starts and tContains(open, starts) and starts or nil }
-	elseif #again > 0 then
-		result = { kind = "future", quests = again, repeatable = true }
-	elseif #quests == 0 or unsure > 0 then
+	if #lists.open > 0 then
+		result = { kind = "future", quests = lists.open, starts = starts and tContains(lists.open, starts) and starts or nil }
+	elseif #lists.again > 0 then
+		result = { kind = "again", quests = lists.again }
+	elseif #lists.event > 0 then
+		result = { kind = "event", quests = lists.event }
+	elseif #quests == 0 then
 		result = { kind = "unknown" }
+	elseif #lists.hidden > 0 then
+		result = { kind = "unsure", quests = lists.hidden }
 	else
-		result = { kind = "safe", quests = done }
+		result = { kind = "safe", quests = lists.done }
 	end
-	-- Questie has nothing: fall back on what this addon saw the item belong to
+
+	-- the database knows nothing: fall back on what this addon saw the item belong to
 	local past = result.kind == "unknown" and db.history[itemID]
 	if past then
 		local label = tostring(past.title or ("Quest " .. tostring(past.id)))
@@ -609,6 +689,15 @@ local function Classify(itemID)
 			result = { kind = "safe", label = label }
 		else
 			result = { kind = "future", label = label, dropped = true }
+		end
+	end
+
+	-- a quest reward is never called junk: it may be a key, a tool or an attunement piece
+	if result.kind == "safe" or result.kind == "unknown" or result.kind == "unsure" then
+		local rewards = RewardQuests(itemID)
+		if rewards then
+			states[#states + 1] = "reward of " .. table.concat(rewards, "/")
+			result = { kind = "reward", quests = rewards }
 		end
 	end
 
@@ -744,17 +833,8 @@ local function Decorate(button, itemID)
 		end
 		text = table.concat(parts, "|cffaaaaaa/|r") .. (#slots > 2 and "|cffaaaaaa+|r" or "")
 	elseif itemID and db and db.opts.unknown and IsQuestClass(itemID) then
-		local class = Classify(itemID)
-		local kind = class.kind
-		if kind == "safe" then
-			text = "|cffff3030X|r"
-		elseif kind == "future" and class.repeatable then
-			text = "|cff4da6ff!|r" -- blue, like the game's own marker for repeatable quests
-		elseif kind == "future" then
-			text = "|cffffd100!|r"
-		else
-			text = "|cff999999?|r"
-		end
+		local mark = MARKS[Classify(itemID).kind]
+		text = mark and mark.mark -- no mark while the database is still loading
 	end
 
 	if not state then
@@ -1147,7 +1227,7 @@ local function BuildListText()
 	end
 
 	-- quest items that belong to nothing in the log
-	local groups = { safe = {}, future = {}, again = {}, unknown = {}, wait = {} }
+	local groups = { wait = {} }
 	local listed = {}
 	for _, source in ipairs({ bags, db.bank }) do
 		for itemID in pairs(source) do
@@ -1161,26 +1241,25 @@ local function BuildListText()
 				elseif class.label then
 					line = line .. "\n              |cffaaaaaa" .. class.label .. "|r"
 				end
-				tinsert(groups[class.repeatable and "again" or class.kind], line)
+				groups[class.kind] = groups[class.kind] or {}
+				tinsert(groups[class.kind], line)
 			end
 		end
 	end
-	for _, group in ipairs({
-		{ "safe", "|cffff3030X  Safe to destroy|r |cffaaaaaa- every quest that uses it is finished|r" },
-		{ "future", "|cffffd100!  Keep|r |cffaaaaaa- for a quest you do not have yet|r" },
-		{ "again", "|cff4da6ff!  Keep|r |cffaaaaaa- hand-in for a repeatable quest|r" },
-		{ "unknown", "|cff999999?  Unknown|r |cffaaaaaa- no quest is known for it, keep if unsure|r" },
-		{ "wait", "|cff999999?  Still checking...|r" },
-	}) do
-		local lines = groups[group[1]]
-		if #lines > 0 then
+	for _, kind in ipairs(MARK_ORDER) do
+		local lines = groups[kind]
+		if lines then
 			sort(lines)
 			out[#out + 1] = ""
-			out[#out + 1] = group[2]
+			out[#out + 1] = MARKS[kind].group
 			for _, line in ipairs(lines) do
 				out[#out + 1] = line
 			end
 		end
+	end
+	if #groups.wait > 0 then
+		out[#out + 1] = ""
+		out[#out + 1] = ("|cff999999Still checking %d more quest items...|r"):format(#groups.wait)
 	end
 	return table.concat(out, "\n")
 end
@@ -1612,20 +1691,21 @@ local function AddTooltipLines(tooltip, itemID)
 		tooltip:Show()
 	elseif db.opts.unknown and IsQuestClass(itemID) then
 		local class = Classify(itemID)
-		if class.kind == "safe" then
-			tooltip:AddLine("|cffff3030Safe to destroy|r - its quest is finished:")
-		elseif class.kind == "future" then
-			tooltip:AddLine(class.starts and "|cffffd100Keep|r - it starts a quest:"
-				or class.repeatable and "|cff4da6ffKeep|r - hand-in for a repeatable quest:"
-				or class.dropped and "|cffffd100Keep|r - from a quest you abandoned:"
-				or "|cffffd100Keep|r - for a quest you do not have yet:")
-		elseif class.kind == "wait" then
+		local mark = MARKS[class.kind]
+		if not mark then
 			tooltip:AddLine("|cff999999Quest item - still checking the quest database...|r")
 		else
-			tooltip:AddLine("|cff999999Quest item, but no quest found for it - keep if unsure|r")
+			tooltip:AddLine(class.starts and "|cffffd100Keep|r - it starts a quest:"
+				or class.dropped and "|cffffd100Keep|r - from a quest you abandoned:"
+				or mark.tip)
 		end
 		for i = 1, math.min(class.quests and #class.quests or 0, 3) do
-			tooltip:AddLine("   |cffffffff" .. QuestLabel(class.quests[i]) .. "|r")
+			local line = QuestLabel(class.quests[i])
+			local event = class.kind == "event" and EventName(class.quests[i])
+			if event then
+				line = line .. " |cffd580ff[" .. event .. "]|r"
+			end
+			tooltip:AddLine("   |cffffffff" .. line .. "|r")
 		end
 		if class.label then
 			tooltip:AddLine("   |cffffffff" .. class.label .. "|r")
@@ -1681,14 +1761,16 @@ local function GuideText()
 	local function row(mark, text)
 		return ("   %s   |cffffffff%s|r"):format(mark, text)
 	end
-	return table.concat({
+
+	local lines = {
 		"|cffffd100On your items|r",
 		row("|cff40c8ff3|r", "For quest number 3. Each quest has its own number and colour."),
 		row("|cff40c8ff3|r|cffaaaaaa/|r|cffe68cff5|r", "Two quests use this item."),
-		row("|cffff3030X|r", "Safe to destroy: every quest that used it is finished."),
-		row("|cffffd100!|r", "Keep: a quest you have not picked up needs it, or it starts one."),
-		row("|cff4da6ff!|r", "Keep: a hand-in for a repeatable quest."),
-		row("|cff999999?|r", "Unknown: no quest is known for it. Keep it if unsure."),
+	}
+	for _, kind in ipairs(MARK_ORDER) do
+		lines[#lines + 1] = row(MARKS[kind].mark, MARKS[kind].guide)
+	end
+	for _, line in ipairs({
 		"   |cffaaaaaaHover an item for its quest and zone. Nothing is ever deleted for you.|r",
 		"",
 		"|cffffd100In your quest log|r",
@@ -1697,7 +1779,10 @@ local function GuideText()
 		"",
 		"|cffffd100Chat commands|r |cffaaaaaa(optional)|r",
 		"   /why |cffffffffchecklist|r     /why guide |cffffffffthis window|r     /why help |cffffffffall commands|r",
-	}, "\n")
+	}) do
+		lines[#lines + 1] = line
+	end
+	return table.concat(lines, "\n")
 end
 
 local function ToggleGuide()
@@ -1731,7 +1816,7 @@ local function ToggleGuide()
 		end
 		checkbox("questlog", "Numbers in the quest log", 16, 44)
 		checkbox("warn", "Warn about quest items left in the bank", 300, 44)
-		checkbox("unknown", "X  !  ? marks on other quest items", 16, 16)
+		checkbox("unknown", "Marks on other quest items (X ! * + ~ ?)", 16, 16)
 		checkbox("minimap", "Minimap button", 300, 16)
 
 		local open = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
@@ -1841,7 +1926,7 @@ SlashCmdList.WHYDOIHAVETHIS = Safe("slash command", function(msg)
 	elseif msg == "" or msg == "list" then
 		ToggleList()
 	elseif msg == "unknown" then
-		Toggle("unknown", "X / ! / ? marks on quest items that match no quest in your log:")
+		Toggle("unknown", "Marks on quest items that match no quest in your log:")
 	elseif msg == "warn" then
 		Toggle("warn", "Warning when quest items are left in the bank:")
 	elseif msg == "questlog" or msg == "log" then
@@ -1864,7 +1949,7 @@ SlashCmdList.WHYDOIHAVETHIS = Safe("slash command", function(msg)
 		print("   /why guide - what the marks mean, with clickable options")
 		print("   /why minimap - toggle the minimap button")
 		print("   /why questlog - toggle numbers in the quest log (" .. BANK_ICON .. " = one of its items is in your bank)")
-		print("   /why unknown - toggle the X / ! / ? marks on quest items with no quest in your log")
+		print("   /why unknown - toggle the marks (X ! * + ~ ?) on quest items with no quest in your log")
 		print("   /why warn - toggle the 'still in your bank' warning")
 		print("   /why debug - toggle debug messages in chat")
 		print("   /why dump - window with the debug log, to copy when reporting a problem")
