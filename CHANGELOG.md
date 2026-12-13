@@ -8,10 +8,10 @@ Versions follow [Semantic Versioning](https://semver.org/).
 ### Added
 - Marks: a green `!` for access items. A hand-picked list (`AccessItems.lua`) covers things that open a dungeon or summon a boss, such as the Seal of Ascension, the Drakefire Amulet and the Scepter of Celebras, whatever kind of item they are. A quest-type item that a quest gave as a reward also gets it, and is never marked safe to destroy.
 - Marks: a purple `!` for items of holiday and seasonal event quests, with the event's name in the tooltip. This needs Questie; with QuestieDB alone they show the yellow `!`.
-- Marks: an orange `?` for an item whose quest is known but may not be available in this game. The grey `?` now only means that no quest is known for the item at all.
+- Marks: a warning triangle for an item whose quest is known but may not be available in this game. The grey `?` now only means that no quest is known for the item at all.
 
 ### Changed
-- Marks: three shapes, one per thing to do: `X` destroy, `!` keep, `?` cannot tell. The colour and the tooltip say why.
+- Marks: `X` means destroy, `!` means keep (the colour says why) and `?` means no data. The tooltip always gives the reason.
 - Marks: an item shows no mark while the quest database is still loading, instead of a `?`.
 
 ### Fixed

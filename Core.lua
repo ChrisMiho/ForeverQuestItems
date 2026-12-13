@@ -569,8 +569,10 @@ end
 
 local WAITING = { kind = "wait" }
 
+local WARNING_ICON = "|TInterface\\DialogFrame\\UI-Dialog-Icon-AlertNew:14:14|t" -- the game's own alert triangle
+
 -- One entry per situation an item can be in when it matches nothing in the log.
--- Three shapes, one per thing to do: X destroy, ! keep, ? cannot tell. The colour says why.
+-- X destroy, ! keep (the colour says why), ? no data, and a warning triangle for "not sure".
 --   mark: what is stamped on the item   tip: first tooltip line
 --   group: checklist heading            guide: the line in the guide window
 local MARKS = {
@@ -605,16 +607,16 @@ local MARKS = {
 		guide = "Keep: it opens a dungeon, summons a boss, or is a quest reward you reuse.",
 	},
 	unsure = {
-		mark = "|cffff9a3c?|r",
-		tip = "|cffff9a3cCannot tell|r - its quest may not be available in this game:",
-		group = "|cffff9a3c?  Cannot tell|r |cffaaaaaa- its quest may not be available in this game|r",
-		guide = "Cannot tell: a quest is known for it, but may not be in this game.",
+		mark = WARNING_ICON, -- the one mark that is not a letter: a quest is named, so read the tooltip
+		tip = "|cffff9a3cNot sure|r - its quest may not be available in this game:",
+		group = WARNING_ICON .. "  |cffff9a3cNot sure|r |cffaaaaaa- its quest may not be available in this game|r",
+		guide = "Not sure: a quest is known for it, but may not be in this game. Check the tooltip.",
 	},
 	unknown = {
 		mark = "|cff999999?|r",
-		tip = "|cff999999Cannot tell|r - no quest is known for this item, keep it if unsure",
-		group = "|cff999999?  Cannot tell|r |cffaaaaaa- no quest is known for it, keep if unsure|r",
-		guide = "Cannot tell: no quest is known for it. Keep it if unsure.",
+		tip = "|cff999999No data|r - no quest is known for this item, keep it if unsure",
+		group = "|cff999999?  No data|r |cffaaaaaa- no quest is known for it, keep if unsure|r",
+		guide = "No data: no quest is known for it. Keep it if unsure.",
 	},
 }
 local MARK_ORDER = { "safe", "future", "again", "event", "access", "unsure", "unknown" }
@@ -1841,7 +1843,7 @@ local function GuideText()
 	end
 
 	local lines = {
-		"|cffffd100On your items|r   |cffaaaaaaX = destroy    ! = keep    ? = cannot tell    the colour says why|r",
+		"|cffffd100On your items|r   |cffaaaaaaX = destroy    ! = keep (the colour says why)    ? = no data|r",
 		row("|cff40c8ff3|r", "For quest number 3. Each quest has its own number and colour."),
 		row("|cff40c8ff3|r|cffaaaaaa/|r|cffe68cff5|r", "Two quests use this item."),
 	}

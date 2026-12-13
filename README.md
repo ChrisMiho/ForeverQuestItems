@@ -20,11 +20,12 @@ or a bank dump you can see at a glance what to grab before flying out.
 | blue `!` | Keep: a hand-in for a repeatable quest. |
 | purple `!` | Keep: for a holiday or seasonal event quest (needs Questie). |
 | green `!` | Keep: it opens a dungeon, summons a boss, or is a quest reward you reuse. |
-| orange `?` | Cannot tell: a quest is known for the item, but may not be available in this game. |
-| grey `?` | Cannot tell: no quest is known for this item. Keep it if unsure. |
+| warning triangle | Not sure: a quest is known for the item, but may not be available in this game. Check the tooltip. |
+| grey `?` | No data: no quest is known for this item. Keep it if unsure. |
 
-Three shapes, one per thing to do: `X` destroy, `!` keep, `?` cannot tell. The
-colour says why, and so does the tooltip.
+`X` means destroy, `!` means keep (the colour says why), `?` means the addon
+has no data, and the warning triangle means it is not sure. The tooltip always
+gives the reason.
 
 **In item tooltips:** the quest number, the zone the quest is under in your
 log, and the quest name. For marked items, the quest the mark is based on.
