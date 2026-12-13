@@ -1,7 +1,8 @@
 name: Release
 
 # Runs when a version tag such as v1.0.0 is pushed. The packager stamps the
-# version into the .toc, builds the zip and attaches it to a GitHub release.
+# version into the .toc, builds the zip and attaches it to a GitHub release,
+# and to CurseForge once that is set up.
 on:
   push:
     tags:
@@ -21,3 +22,6 @@ jobs:
       - uses: BigWigsMods/packager@v2.7.0
         env:
           GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
+          # CurseForge: nothing is uploaded there until the .toc has an
+          # X-Curse-Project-ID line and this secret exists (curseforge/PROJECT.md).
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}

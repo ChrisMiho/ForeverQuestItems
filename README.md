@@ -3,6 +3,8 @@
 A World of Warcraft: Forever addon that tells you which quest every quest item
 in your bags and bank belongs to.
 
+![A bag with quest numbers and marks on its items](curseforge/images/01-bags.png)
+
 Each quest in your log gets a number. The number stays the same until you turn
 the quest in or abandon it, however many other quests come and go. The quest's
 items carry that number on their bag and bank buttons, so after a dungeon run
@@ -196,10 +198,11 @@ otherwise. New files must be `git add`ed before they appear in a build.
 The Release workflow builds the zip and attaches it to a new GitHub release,
 with that version's changelog section as the notes.
 
-CurseForge is not set up yet. When it is, the same workflow uploads there: add
-`## X-Curse-Project-ID: <id>` to the `.toc` and a `CF_API_KEY` repository
-secret, and pass the secret to the packager step in
-`.github/workflows/release.yml`.
+CurseForge is not set up yet. The listing text and images are ready in
+[`curseforge/`](curseforge/), and `curseforge/PROJECT.md` lists the two things
+that switch on automatic uploads: an `## X-Curse-Project-ID` line in the `.toc`
+and a `CF_API_KEY` repository secret. The release workflow already passes the
+secret to the packager.
 
 ## Licence
 

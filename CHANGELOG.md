@@ -5,6 +5,9 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- The addon's code is split into several files. Nothing behaves differently, but the game only notices new files when it starts: after updating, exit the game fully and start it again. A `/reload` is not enough for this update.
+
 ## [1.0.2] - 2026-12-13
 
 `/why` opens the guide, and the guide and checklist no longer overlap.

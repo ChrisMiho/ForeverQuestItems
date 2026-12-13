@@ -4,6 +4,7 @@ package-as: WhyDoIHaveThis
 ignore:
   - scripts
   - docs
+  - curseforge
   - CLAUDE.md
 
 manual-changelog:
