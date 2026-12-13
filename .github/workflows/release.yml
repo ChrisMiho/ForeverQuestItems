@@ -19,6 +19,12 @@ jobs:
         with:
           fetch-depth: 0 # full history, for the changelog
 
+      # The packager publishes CHANGELOG.md whole. On a release nothing is listed
+      # under "## [Unreleased]", so the empty heading is taken out of this
+      # checkout's copy. The file in the repository keeps it.
+      - name: Leave an empty Unreleased heading out of the published changelog
+        run: scripts/trim-changelog.sh CHANGELOG.md
+
       - uses: BigWigsMods/packager@v2.7.0
         env:
           GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
