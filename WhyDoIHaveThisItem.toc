@@ -1,13 +1,13 @@
 ## Interface: 16001
-## Title: Why Do I Have This?
+## Title: Why Do I Have This Item?
 ## Notes: Shows which quest every quest item in your bags and bank is for, and which ones are safe to destroy. Each quest keeps a number, and its items carry it. /why opens the guide.
 ## Author: ChrisMiho
 ## Version: @project-version@
 ## Category: Quests
-## IconTexture: Interface\AddOns\WhyDoIHaveThis\media\icon.png
+## IconTexture: Interface\AddOns\WhyDoIHaveThisItem\media\icon.png
 ## OptionalDeps: QuestieDB, Questie, BagBrother, Bagnon
-## AddonCompartmentFunc: WhyDoIHaveThis_OnAddonCompartmentClick
-## SavedVariablesPerCharacter: WhyDoIHaveThisDB
+## AddonCompartmentFunc: WhyDoIHaveThisItem_OnAddonCompartmentClick
+## SavedVariablesPerCharacter: WhyDoIHaveThisItemDB
 
 KnownItems.lua
 src\Util.lua

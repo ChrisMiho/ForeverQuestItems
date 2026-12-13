@@ -6,6 +6,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
+- The addon is now called **Why Do I Have This Item?** and its folder is `WhyDoIHaveThisItem`, because the old name was taken. Delete the old `WhyDoIHaveThis` folder from `Interface\AddOns` when you update, or both copies load. Settings and the remembered bank start fresh; to keep them, see "Updating from WhyDoIHaveThis" in the README. `/whydoihavethis` is now `/whydoihavethisitem`; `/why` is unchanged.
 - Checklist: quests are grouped by zone, as in the quest log, with the zone you are in first. Click a zone to collapse it; it stays that way between sessions. Each zone's header shows how many quests it has, how many still need items, and how many items are in the bank.
 - Checklist: each item shows how far along it is (`3/8`) instead of only a bag count. Quests with no items fold into one line per zone.
 

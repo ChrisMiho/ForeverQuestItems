@@ -1,4 +1,4 @@
-package-as: WhyDoIHaveThis
+package-as: WhyDoIHaveThisItem
 
 # Development files that must not ship in the addon zip
 ignore:

@@ -1,6 +1,6 @@
 ![Why do I have this? Every quest item in your bags and bank says which quest it is for.](https://raw.githubusercontent.com/ChrisMiho/WhyDoIHaveThis/main/curseforge/images/01-bags.png)
 
-# Why Do I Have This?
+# Why Do I Have This Item?
 
 You quest in a zone and fill your bags. Guildies ask you to a dungeon, so you dump everything in the bank. An hour later you are staring at a bank full of quest items with no idea which go with which of your 40 quests, which to take back out, and which you can finally destroy. You fly out, realise you left one behind, and fly back.
 

@@ -6,7 +6,7 @@
 
 local ADDON, ns = ...
 
-local PREFIX = "|cff66ccffWhyDoIHaveThis:|r "
+local PREFIX = "|cff66ccffWhyDoIHaveThisItem:|r "
 
 -- The packager stamps the git tag into the TOC; a plain copy of the repo still has the token.
 local VERSION = C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(ADDON, "Version")

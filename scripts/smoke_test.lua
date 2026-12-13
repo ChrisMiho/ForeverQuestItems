@@ -150,10 +150,10 @@ function QuestLogQuests_Update() end
 
 -- load the files the .toc lists, in its order, the way the game does
 local ns, loaded = {}, 0
-for line in io.lines(repo .. "/WhyDoIHaveThis.toc") do
+for line in io.lines(repo .. "/WhyDoIHaveThisItem.toc") do
 	line = line:gsub("\r", "")
 	if line ~= "" and not line:find("^#") then
-		assert(loadfile(repo .. "/" .. line:gsub("\\", "/")))("WhyDoIHaveThis", ns)
+		assert(loadfile(repo .. "/" .. line:gsub("\\", "/")))("WhyDoIHaveThisItem", ns)
 		loaded = loaded + 1
 		if line:find("KnownItems") then -- a hand-confirmed safe line, as a player report would add one
 			table.insert(ns.KnownItems, { name = "Confirmed Junk", mark = "safe", note = "Confirmed left over." })
@@ -163,7 +163,7 @@ end
 assert(loaded > 1, "the .toc lists no files")
 
 -- what the addon remembers from earlier sessions: leftovers of quests that were turned in
-WhyDoIHaveThisDB = { history = {
+WhyDoIHaveThisItemDB = { history = {
 	[509] = { id = 300, title = "Done Quest", done = true },   -- no later quest: probably safe, not an X
 	[510] = { id = 600, title = "Chain Start", done = true },  -- quest 601 follows and is not finished: keep
 	[511] = { id = 300, title = "Done Quest", done = true },   -- shares its name with another item
@@ -175,7 +175,7 @@ assert(eventFrame, "no event frame")
 local function fire(...) eventFrame._scripts.OnEvent(eventFrame, ...) end
 local function runTimers() for _ = 1, 400 do local batch = timers; timers = {}; if #batch == 0 then break end for _, fn in ipairs(batch) do fn() end end end
 
-fire("ADDON_LOADED", "WhyDoIHaveThis"); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD"); fire("QUEST_LOG_UPDATE")
+fire("ADDON_LOADED", "WhyDoIHaveThisItem"); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD"); fire("QUEST_LOG_UPDATE")
 runTimers()
 fire("BAG_UPDATE_DELAYED"); fire("QUEST_ACCEPTED", 2, 100); fire("QUEST_TURNED_IN", 300); fire("BANKFRAME_OPENED"); fire("BANKFRAME_CLOSED")
 fire("GET_ITEM_INFO_RECEIVED", 501, true)
@@ -243,13 +243,13 @@ for _, id in ipairs({ 509, 510, 511, 512 }) do
 	realprint("tooltip " .. id .. ":  ", strip(table.concat(rawget(GameTooltip, "_lines") or { "(nothing)" }, " / ")))
 end
 for _, cmd in ipairs({ "", "", "guide", "guide", "list", "list", "checklist", "dump", "help", "unknown", "unknown", "warn", "questlog", "minimap", "debug", "reset", "nonsense" }) do
-	SlashCmdList.WHYDOIHAVETHIS(cmd)
+	SlashCmdList.WHYDOIHAVETHISITEM(cmd)
 end
-WhyDoIHaveThis_OnAddonCompartmentClick(nil, "LeftButton")
+WhyDoIHaveThisItem_OnAddonCompartmentClick(nil, "LeftButton")
 runTimers()
 
 -- the checklist: one collapsible section per zone
-SlashCmdList.WHYDOIHAVETHIS("list")
+SlashCmdList.WHYDOIHAVETHISITEM("list")
 local sectionHeaders = {}
 for _, f in ipairs(frames) do
 	if f._kind == "Button" and f._scripts.OnClick and rawget(f, "key") then sectionHeaders[#sectionHeaders + 1] = f end
@@ -280,25 +280,25 @@ if hyjal then
 	checklistOk = checklistOk and body:find("Wolf Fang%]?%s+1/3") ~= nil and body:find("Angry Bear +1 more, Mount Hyjal", 1, true) ~= nil
 		and body:find("2 in bank", 1, true) ~= nil
 	hyjal._scripts.OnClick(hyjal)
-	checklistOk = checklistOk and WhyDoIHaveThisDB.collapsed["Mount Hyjal"] == true
+	checklistOk = checklistOk and WhyDoIHaveThisItemDB.collapsed["Mount Hyjal"] == true
 	hyjal._scripts.OnClick(hyjal)
-	checklistOk = checklistOk and WhyDoIHaveThisDB.collapsed["Mount Hyjal"] == nil
+	checklistOk = checklistOk and WhyDoIHaveThisItemDB.collapsed["Mount Hyjal"] == nil
 end
 if not checklistOk then failed = failed + 1 end
 realprint((checklistOk and "ok  " or "FAIL") .. " checklist: zone section, its summary, and collapsing")
-SlashCmdList.WHYDOIHAVETHIS("list")
+SlashCmdList.WHYDOIHAVETHISITEM("list")
 
 local warned = false
 for _, line in ipairs(printed) do if line:find("still in your bank") then warned = true end end
 if not warned then failed = failed + 1 end
 realprint((warned and "ok  " or "FAIL") .. " bank warning printed after closing the bank")
-local bankCount = WhyDoIHaveThisDB.bank[501]
+local bankCount = WhyDoIHaveThisItemDB.bank[501]
 if bankCount ~= 2 then failed = failed + 1 end
 realprint((bankCount == 2 and "ok  " or "FAIL") .. " bank contents remembered: Bear Paw x" .. tostring(bankCount))
 
 local errors = 0
 for _, line in ipairs(printed) do if line:find("error in") then errors = errors + 1; realprint("PRINTED:", strip(line)) end end
-for _, line in ipairs(WhyDoIHaveThisDB.log) do if line:find("ERROR") then realprint("LOGGED:", line) end end
+for _, line in ipairs(WhyDoIHaveThisItemDB.log) do if line:find("ERROR") then realprint("LOGGED:", line) end end
 realprint("login line:", strip(printed[1] or ""))
-realprint(("spots: %d | history entries: %d | errors: %d | wrong marks: %d"):format(#WhyDoIHaveThisDB.slots, (function() local n = 0 for _ in pairs(WhyDoIHaveThisDB.history) do n = n + 1 end return n end)(), errors, failed))
+realprint(("spots: %d | history entries: %d | errors: %d | wrong marks: %d"):format(#WhyDoIHaveThisItemDB.slots, (function() local n = 0 for _ in pairs(WhyDoIHaveThisItemDB.history) do n = n + 1 end return n end)(), errors, failed))
 os.exit((errors > 0 or failed > 0) and 1 or 0)

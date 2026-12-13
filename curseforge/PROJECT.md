@@ -9,7 +9,7 @@ asks for it. Fields CurseForge words differently are easy to match by meaning.
 |---|---|
 | Game | World of Warcraft |
 | Project type | Addons |
-| Name | `Why Do I Have This?` |
+| Name | `Why Do I Have This Item?` |
 | Summary | `Shows which quest every quest item in your bags and bank is for, and which ones are safe to destroy.` |
 | Main category | Quests & Leveling |
 | Additional categories | Bags & Inventory |
@@ -17,7 +17,7 @@ asks for it. Fields CurseForge words differently are easy to match by meaning.
 | Language | English |
 
 The summary is 100 characters. If the name with a question mark is refused or
-the web address comes out oddly, use `WhyDoIHaveThis`.
+the web address comes out oddly, use `WhyDoIHaveThisItem`.
 
 ## Logo
 
@@ -72,7 +72,7 @@ and `optional-dependencies`).
 ## The first file
 
 Upload the plain zip from the latest GitHub release
-(`WhyDoIHaveThis-<version>-forever.zip` from
+(`WhyDoIHaveThisItem-<version>-forever.zip` from
 https://github.com/ChrisMiho/WhyDoIHaveThis/releases/latest). Do not upload the
 one ending in `-with-QuestieDB.zip`: on CurseForge QuestieDB is a required
 dependency and must not be bundled.
@@ -91,7 +91,7 @@ release workflow already passes the key to the packager; it only needs these
 two things from you, and uploads nothing until both are there.
 
 1. **Project ID.** It is on the project's page ("Project ID", a number). Add
-   this line to `WhyDoIHaveThis.toc`, below `## Version`:
+   this line to `WhyDoIHaveThisItem.toc`, below `## Version`:
 
    ```
    ## X-Curse-Project-ID: <the number>

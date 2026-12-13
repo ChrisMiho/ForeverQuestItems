@@ -1,4 +1,4 @@
-# WhyDoIHaveThis: design
+# WhyDoIHaveThisItem: design
 
 This document records what the addon is for, the rules it follows, and where
 the lines are drawn. The code is the detail; this is the intent. When the two

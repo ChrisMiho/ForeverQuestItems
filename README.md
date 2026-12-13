@@ -1,4 +1,4 @@
-# Why Do I Have This?
+# Why Do I Have This Item?
 
 A World of Warcraft: Forever addon that tells you which quest every quest item
 in your bags and bank belongs to.
@@ -61,7 +61,7 @@ Everything below can also be done from that guide window.
 | `/why dump` | Opens a window with the addon's state and debug log, to copy into a bug report. |
 | `/why reset` | Renumbers every quest from 1. |
 
-`/whydoihavethis` works in place of `/why`. `/why help` lists the commands in chat.
+`/whydoihavethisitem` works in place of `/why`. `/why help` lists the commands in chat.
 
 ## Requirements
 
@@ -81,16 +81,30 @@ Everything below can also be done from that guide window.
 ## Install
 
 1. Download a zip from the [Releases](../../releases) page. There are two:
-   - `WhyDoIHaveThis-<version>-forever-with-QuestieDB.zip` holds this addon and
+   - `WhyDoIHaveThisItem-<version>-forever-with-QuestieDB.zip` holds this addon and
      QuestieDB. Take it if you install by hand and do not have QuestieDB yet.
-   - `WhyDoIHaveThis-<version>-forever.zip` holds this addon only. Take it if
+   - `WhyDoIHaveThisItem-<version>-forever.zip` holds this addon only. Take it if
      you already have QuestieDB, so that a newer copy is not overwritten.
 2. Unzip it into `World of Warcraft\_forever_\Interface\AddOns\`, so you end up
-   with `...\AddOns\WhyDoIHaveThis\WhyDoIHaveThis.toc`.
+   with `...\AddOns\WhyDoIHaveThisItem\WhyDoIHaveThisItem.toc`.
 3. Restart the game.
 
 Use the release zip, not GitHub's green "Code > Download ZIP" button: that
 copy unzips to a folder with the wrong name and the game will not load it.
+
+### Updating from WhyDoIHaveThis
+
+Until version 1.0.4 the addon's folder was `WhyDoIHaveThis`. Delete that folder
+from `Interface\AddOns` when you install a newer version, or both copies load
+and every item is marked twice.
+
+Settings, the remembered bank and the memory of leftovers start fresh under the
+new name. To keep them, quit the game and, for each character, in
+`WTF\Account\<account>\<realm>\<character>\SavedVariables\`:
+
+1. copy `WhyDoIHaveThis.lua` to `WhyDoIHaveThisItem.lua`, and
+2. in the copy, change `WhyDoIHaveThisDB` on the first line to
+   `WhyDoIHaveThisItemDB`.
 
 ## Good to know
 
@@ -133,7 +147,7 @@ Type `/why dump`, copy the text (Ctrl+A, Ctrl+C), and include it in a
 
 | Path | What it is |
 |------|------------|
-| `WhyDoIHaveThis.toc` | What the game loads, in order. Every new file must be listed here. |
+| `WhyDoIHaveThisItem.toc` | What the game loads, in order. Every new file must be listed here. |
 | `KnownItems.lua` | The hand-picked list of items the quest database cannot explain. |
 | `src/` | The addon. Each file's header comment says what it owns. |
 | `media/` | The addon's own icons (addon list and minimap button). |
@@ -185,9 +199,9 @@ scripts/build.sh
 
 Each build runs the same packager as a release, then:
 
-1. writes `.release/WhyDoIHaveThis-<version>.zip`, which holds one
-   `WhyDoIHaveThis` folder to unzip into `Interface\AddOns`, and
-2. replaces `Interface\AddOns\WhyDoIHaveThis` in your game with the build.
+1. writes `.release/WhyDoIHaveThisItem-<version>.zip`, which holds one
+   `WhyDoIHaveThisItem` folder to unzip into `Interface\AddOns`, and
+2. replaces `Interface\AddOns\WhyDoIHaveThisItem` in your game with the build.
    Type `/reload` in game to load it.
 
 `scripts/build.sh --no-install` skips step 2. If your game is not in the

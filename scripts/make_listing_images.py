@@ -129,7 +129,7 @@ def heading(draw, title, subtitle=None, y=58):
 
 def footer(draw, text):
     draw.text((70, H - 58), text, font=font(22), fill=MUTED)
-    draw.text((W - 70, H - 58), "WhyDoIHaveThis", font=font(22, bold=True), fill=(110, 116, 130), anchor="ra")
+    draw.text((W - 70, H - 58), "WhyDoIHaveThisItem", font=font(22, bold=True), fill=(110, 116, 130), anchor="ra")
 
 
 def framed(image, shot, xy, height):

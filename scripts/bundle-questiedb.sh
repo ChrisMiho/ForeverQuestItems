@@ -7,14 +7,14 @@
 #         scripts/bundle-questiedb.sh <tag> --no-upload   build only (for trying it locally)
 #
 # Run it after the packager (the release workflow, or scripts/build.sh): it
-# takes the packaged addon from .release/WhyDoIHaveThis. It needs the gh CLI,
+# takes the packaged addon from .release/WhyDoIHaveThisItem. It needs the gh CLI,
 # and GH_TOKEN in the environment when it runs in a workflow.
 #
 # QuestieDB is the newest stable release of https://github.com/Questie/QuestieDB
 # on the day this runs. It is shipped unmodified, with its own licence file.
 set -euo pipefail
 
-ADDON="WhyDoIHaveThis"
+ADDON="WhyDoIHaveThisItem"
 QUESTIEDB_REPO="Questie/QuestieDB"
 
 tag="${1:?usage: bundle-questiedb.sh <tag> [--no-upload]}"

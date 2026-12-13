@@ -12,11 +12,11 @@ exclude_files = {
 
 -- Globals this addon creates
 globals = {
-	"WhyDoIHaveThisDB",
-	"WhyDoIHaveThis_OnAddonCompartmentClick",
+	"WhyDoIHaveThisItemDB",
+	"WhyDoIHaveThisItem_OnAddonCompartmentClick",
 	"SlashCmdList",
-	"SLASH_WHYDOIHAVETHIS1",
-	"SLASH_WHYDOIHAVETHIS2",
+	"SLASH_WHYDOIHAVETHISITEM1",
+	"SLASH_WHYDOIHAVETHISITEM2",
 }
 
 -- WoW API this addon reads. Add each new API here as it is used,

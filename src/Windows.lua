@@ -366,7 +366,7 @@ end
 
 local function ToggleList()
 	if not listFrame then
-		local f = NewWindow("WhyDoIHaveThisFrame", "Why Do I Have This? - checklist", 460, 480)
+		local f = NewWindow("WhyDoIHaveThisItemFrame", "Why Do I Have This Item? - checklist", 460, 480)
 
 		local child = CreateFrame("Frame", nil, f.scroll)
 		child:SetSize(LIST_WIDTH, 10)
@@ -395,7 +395,7 @@ local function BuildDumpText()
 	local out = {}
 	local version, build, _, interface = GetBuildInfo()
 
-	out[#out + 1] = ("WhyDoIHaveThis %s | client %s (%s) interface %s | project %s"):format(VERSION,
+	out[#out + 1] = ("WhyDoIHaveThisItem %s | client %s (%s) interface %s | project %s"):format(VERSION,
 		tostring(version), tostring(build), tostring(interface), tostring(WOW_PROJECT_ID))
 	out[#out + 1] = ("Questie: %s | Bagnon: %s | default bags: %s | quest log: %s"):format(tostring(status.questie),
 		tostring(status.bagnon), tostring(status.blizzard), tostring(status.questLog))
@@ -450,7 +450,7 @@ end
 
 local function ShowDump()
 	if not dumpFrame then
-		local f = NewWindow("WhyDoIHaveThisDump", "Why Do I Have This? - debug (Ctrl+A, Ctrl+C to copy)", 620, 460)
+		local f = NewWindow("WhyDoIHaveThisItemDump", "Why Do I Have This Item? - debug (Ctrl+A, Ctrl+C to copy)", 620, 460)
 
 		local edit = CreateFrame("EditBox", nil, f.scroll)
 		edit:SetMultiLine(true)
@@ -523,7 +523,7 @@ end
 
 local function ToggleGuide()
 	if not guideFrame then
-		local f = NewWindow("WhyDoIHaveThisGuide", "Why Do I Have This? - guide", 640, 400)
+		local f = NewWindow("WhyDoIHaveThisItemGuide", "Why Do I Have This Item? - guide", 640, 400)
 		f.scroll:Hide() -- everything fits: the window is sized to its text instead
 
 		local text = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -585,7 +585,7 @@ end
 local function CreateMinimapButton()
 	if minimapButton or not Minimap then return end
 
-	local b = CreateFrame("Button", "WhyDoIHaveThisMinimapButton", Minimap)
+	local b = CreateFrame("Button", "WhyDoIHaveThisItemMinimapButton", Minimap)
 	b:SetSize(31, 31)
 	b:SetFrameStrata("MEDIUM")
 	b:SetFrameLevel(8)
@@ -595,7 +595,7 @@ local function CreateMinimapButton()
 
 	local icon = b:CreateTexture(nil, "BACKGROUND")
 	-- round, with clear corners; drawn by scripts/make_listing_images.py
-	icon:SetTexture("Interface\\AddOns\\WhyDoIHaveThis\\media\\minimap.png")
+	icon:SetTexture("Interface\\AddOns\\WhyDoIHaveThisItem\\media\\minimap.png")
 	icon:SetSize(20, 20)
 	icon:SetPoint("TOPLEFT", 7, -5)
 
@@ -613,7 +613,7 @@ local function CreateMinimapButton()
 	end))
 	b:SetScript("OnEnter", Safe("minimap button", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-		GameTooltip:AddLine("Why Do I Have This?")
+		GameTooltip:AddLine("Why Do I Have This Item?")
 		GameTooltip:AddLine("Left-click: what the marks mean, and options", 1, 1, 1)
 		GameTooltip:AddLine("Right-click: checklist of quests and their items", 1, 1, 1)
 		GameTooltip:AddLine("Drag: move this button", .6, .6, .6)
@@ -645,7 +645,7 @@ local function CreateMinimapButton()
 end
 
 -- the addon list button next to the minimap (named in the .toc)
-function WhyDoIHaveThis_OnAddonCompartmentClick(_, mouseButton)
+function WhyDoIHaveThisItem_OnAddonCompartmentClick(_, mouseButton)
 	if not ns.db then return end
 	Safe("addon list button", mouseButton == "RightButton" and ToggleList or ToggleGuide)()
 end

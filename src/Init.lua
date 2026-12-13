@@ -24,11 +24,11 @@ local function Toggle(key, label)
 	print(PREFIX .. label .. (ns.db.opts[key] and " |cff7dff5aon|r" or " |cffff5050off|r"))
 end
 
-SLASH_WHYDOIHAVETHIS1 = "/why"
+SLASH_WHYDOIHAVETHISITEM1 = "/why"
 
-SLASH_WHYDOIHAVETHIS2 = "/whydoihavethis"
+SLASH_WHYDOIHAVETHISITEM2 = "/whydoihavethisitem"
 
-SlashCmdList.WHYDOIHAVETHIS = Safe("slash command", function(msg)
+SlashCmdList.WHYDOIHAVETHISITEM = Safe("slash command", function(msg)
 	msg = strtrim(msg or ""):lower()
 
 	if not ns.db then
@@ -87,8 +87,8 @@ local handlers = {}
 
 function handlers.ADDON_LOADED(name)
 	if name == ADDON then
-		WhyDoIHaveThisDB = type(WhyDoIHaveThisDB) == "table" and WhyDoIHaveThisDB or {}
-		local saved = WhyDoIHaveThisDB
+		WhyDoIHaveThisItemDB = type(WhyDoIHaveThisItemDB) == "table" and WhyDoIHaveThisItemDB or {}
+		local saved = WhyDoIHaveThisItemDB
 		for _, key in ipairs({ "slots", "bank", "opts", "log", "history", "collapsed" }) do
 			if type(saved[key]) ~= "table" then
 				saved[key] = {}
@@ -125,7 +125,7 @@ function handlers.PLAYER_LOGIN()
 	if not status.bagnon then
 		Log("Bagnon not found, only the default bags get numbers")
 	end
-	print(("|cff66ccffWhyDoIHaveThis|r %s loaded. Type |cffffffff/why|r to get started."):format(VERSION))
+	print(("|cff66ccffWhyDoIHaveThisItem|r %s loaded. Type |cffffffff/why|r to get started."):format(VERSION))
 end
 
 function handlers.PLAYER_ENTERING_WORLD()

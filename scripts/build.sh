@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build the addon exactly as a release would, then:
-#   1. zip it as .release/WhyDoIHaveThis-<version>.zip (one WhyDoIHaveThis/
+#   1. zip it as .release/WhyDoIHaveThisItem-<version>.zip (one WhyDoIHaveThisItem/
 #      folder inside, ready to unzip into Interface\AddOns), and
 #   2. install it into your game's AddOns folder.
 #
@@ -12,7 +12,7 @@
 set -euo pipefail
 
 PACKAGER_VERSION="v2.7.0" # keep in step with .github/workflows/release.yml
-ADDON="WhyDoIHaveThis"
+ADDON="WhyDoIHaveThisItem"
 DEFAULT_ADDONS_DIR="/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns"
 
 install=1
