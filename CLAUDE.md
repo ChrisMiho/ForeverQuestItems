@@ -32,13 +32,13 @@ Questie, BagBrother/Bagnon and RXPGuides all have Forever-specific code.
 
 ## Checks
 
-Run from the repo root. Both must pass before work is called done; CI runs the
-lint on every push.
+Run from the repo root. Lint and the smoke test must pass before work is called
+done; CI runs both on every push.
 
 | Task | Command (Git Bash) |
 |------|--------------------|
 | Lint | `cmd //c "luacheck.bat ."` (plain `luacheck .` on Linux and in CI) |
-| Syntax only | `luajit -e 'assert(loadfile("Core.lua"))'` |
+| Smoke test (loads the addon against a mock game API) | `luajit scripts/smoke_test.lua` |
 | Review the hand-picked list against QuestieDB | `python scripts/review_known_items.py` |
 | Build, zip and install into the game | `scripts/build.sh` |
 | Build and zip only | `scripts/build.sh --no-install` |
@@ -46,8 +46,11 @@ lint on every push.
 Every WoW API the code reads must be listed in `read_globals` in
 `.luacheckrc`, so that a typo in an API name fails lint.
 
-There are no unit tests: nearly everything touches the game. Passing lint
-proves the code parses and names real globals, nothing more.
+The smoke test loads the addon against a mock of the game API, walks login,
+the quest log, bags, bank, tooltips and every slash command, and checks that
+each kind of item gets the mark it should. Add a case there when adding a mark
+or a rule. It proves nothing errors on those paths; it cannot show how
+anything looks in game.
 
 ## Things only a human can check
 

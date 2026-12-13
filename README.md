@@ -129,8 +129,16 @@ Type `/why dump`, copy the text (Ctrl+A, Ctrl+C), and include it in a
 luacheck .
 ```
 
-CI runs the same check on every push and pull request. There are no unit
-tests: the addon is nearly all game API calls, so changes are tested in game.
+### Smoke test
+
+```bash
+luajit scripts/smoke_test.lua
+```
+
+Loads the addon against a mock of the game API and checks that nothing errors
+and that each kind of item gets the mark it should. CI runs the lint and the
+smoke test on every push and pull request. How things look still has to be
+checked in game.
 
 ### Reviewing the hand-picked list
 

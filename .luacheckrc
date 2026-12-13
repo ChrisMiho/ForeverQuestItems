@@ -7,6 +7,7 @@ exclude_files = {
 	".lua/",      -- Lua installed by CI (leafo/gh-actions-lua)
 	".luarocks/", -- LuaRocks installed by CI (leafo/gh-actions-luarocks)
 	".luacheckrc",
+	"scripts/", -- the smoke test fakes the game's globals on purpose
 }
 
 -- Globals this addon creates

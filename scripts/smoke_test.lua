@@ -1,0 +1,175 @@
+-- Smoke test: loads the addon against a mock of the game API and walks its main paths
+-- (login, quest log, bags, bank, tooltips, every slash command). It cannot show that the
+-- addon looks right in game, only that nothing errors and each kind of item gets the mark
+-- it should. Run from the repo root:  luajit scripts/smoke_test.lua   (or lua5.1)
+
+local repo = arg[1] or "."
+local printed, timers, frames = {}, {}, {}
+local realprint = print
+function print(...) local t = {} for i = 1, select("#", ...) do t[i] = tostring((select(i, ...))) end printed[#printed + 1] = table.concat(t, " ") end
+
+local FIELDS = { _lines = true, _link = true, _text = true, TitleText = true, Text = true, text = true, info = true, isBag = true, questID = true }
+local function widget(kind)
+	local o = { _kind = kind, _scripts = {}, _shown = true }
+	return setmetatable(o, { __index = function(t, k)
+		if FIELDS[k] then return nil end
+		if k == "SetScript" or k == "HookScript" then return function(self, name, fn) self._scripts[name] = fn end end
+		if k == "SetText" then return function(self, v) self._text = v end end
+		if k == "GetText" then return function(self) return self._text end end
+		if k == "AddLine" then return function(self, v) self._lines = self._lines or {}; self._lines[#self._lines + 1] = v end end
+		if k == "Show" then return function(self) self._shown = true end end
+		if k == "Hide" then return function(self) self._shown = false end end
+		if k == "SetShown" then return function(self, v) self._shown = v and true or false end end
+		if k == "IsShown" then return function(self) return self._shown end end
+		if k == "GetFrameLevel" then return function() return 1 end end
+		if k == "GetStringHeight" or k == "GetWidth" or k == "GetEffectiveScale" then return function() return 100 end end
+		if k == "GetCenter" then return function() return 50, 50 end end
+		if k == "HasScript" then return function() return true end end
+		if k == "GetChecked" then return function() return true end end
+		if k == "CreateFontString" or k == "CreateTexture" or k == "CreateAnimationGroup" then return function() return widget(k) end end
+		if k == "GetItem" then return function(self) return "x", self._link end end
+		return function() end
+	end })
+end
+function CreateFrame(kind, name) local f = widget(kind); frames[#frames + 1] = f; if name then _G[name] = f end; return f end
+UIParent, Minimap, GameTooltip, ChatFontNormal = widget("ui"), widget("minimap"), widget("tip"), widget("font")
+UISpecialFrames, SlashCmdList, STANDARD_TEXT_FONT, WOW_PROJECT_ID = {}, {}, "font", 18
+function hooksecurefunc(a, b, c) if type(a) == "table" then local old = a[b]; a[b] = function(...) old(...); c(...) end else local old = _G[a]; _G[a] = function(...) old(...); c(...) end end end
+function strtrim(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
+tinsert, sort, date = table.insert, table.sort, os.date
+function wipe(t) for k in pairs(t) do t[k] = nil end return t end
+function tContains(t, v) for _, x in ipairs(t) do if x == v then return true end end return false end
+function GetTime() return os.clock() end
+function GetLocale() return "enUS" end
+function GetBuildInfo() return "1.60.1", "71346", "", 16001 end
+function GetCursorPosition() return 10, 10 end
+function UnitRace() return "Orc", "Orc", 2 end
+function UnitClass() return "Warlock", "WARLOCK", 9 end
+function debugstack() return debug.traceback("", 2) end
+C_AddOns = { GetAddOnMetadata = function(_, key) return key == "Version" and "@project-version@" or nil end }
+C_Timer = { After = function(_, fn) timers[#timers + 1] = fn end }
+
+local ITEMS = { [501] = { "Bear Paw", 12 }, [502] = { "Rep Token", 12 }, [503] = { "Old Thing", 12 }, [504] = { "Mystery", 12 },
+	[505] = { "Hidden Quest Thing", 12 }, [506] = { "Kept Reward", 12 }, [507] = { "Linen Cloth", 7 },
+	[263439] = { "Deadwood Tribal Beads", 12 }, [12344] = { "Seal of Ascension", 4 }, [508] = { "Future Thing", 12 } }
+C_Item = {
+	GetItemInfo = function(id) local i = ITEMS[id]; if i then return i[1], "[" .. i[1] .. "]" end end,
+	GetItemInfoInstant = function(id) local i = ITEMS[id]; return id, nil, nil, nil, nil, i and i[2] end,
+}
+local bag = {}
+for id in pairs(ITEMS) do bag[#bag + 1] = id end
+table.sort(bag)
+C_Container = {
+	GetContainerNumSlots = function(b) return b == 0 and #bag or 0 end,
+	GetContainerItemInfo = function(b, s) return b == 0 and bag[s] and { itemID = bag[s], stackCount = 2 } or nil end,
+	GetContainerItemID = function(b, s) return b == 0 and bag[s] or nil end,
+}
+local LOG = { { title = "Mount Hyjal", isHeader = true }, { title = "Bear Necessities", questID = 100 }, { title = "Other", questID = 101 } }
+local completed = { [300] = true }
+C_QuestLog = {
+	GetNumQuestLogEntries = function() return #LOG end,
+	GetInfo = function(i) return LOG[i] end,
+	IsOnQuest = function(q) return q == 100 or q == 101 end,
+	GetTitleForQuestID = function(q) return "Quest " .. q end,
+	GetQuestObjectives = function(q) return q == 100 and { { type = "item", text = "Bear Paw: 0/5" } } or {} end,
+	IsQuestFlaggedCompleted = function(q) return completed[q] or false end,
+}
+local QUESTS = {
+	[100] = { name = "Bear Necessities", objectives = { nil, nil, { { 501 } } }, zoneOrSort = 616 },
+	[200] = { name = "Rep Turn-in", objectives = { nil, nil, { { 502 } } }, specialFlags = 1 },
+	[300] = { name = "Done Quest", objectives = { nil, nil, { { 503 }, { 506 } } } },
+	[400] = { name = "Hidden", objectives = { nil, nil, { { 505 } } } },
+	[500] = { name = "Later Quest", objectives = { nil, nil, { { 508 } } } },
+}
+local DBITEMS = { [506] = { questRewards = { 300 } } }
+function GetLibQuestieDB() return {
+	Quest = { Get = function(id, key) return QUESTS[id] and QUESTS[id][key] end,
+		GetAllIds = function() local t = {} for id in pairs(QUESTS) do t[id] = true end return t end },
+	Item = { Get = function(id, key) return DBITEMS[id] and DBITEMS[id][key] end },
+} end
+QuestieLoader = { ImportModule = function(_, name)
+	if name == "QuestieCorrections" then return { hiddenQuests = { [400] = true } } end
+	if name == "QuestiePlayer" then return { HasRequiredRace = function() return true end, HasRequiredClass = function() return true end } end
+	if name == "QuestieEvent" then return { IsEventQuest = function() return false end, GetEventNameFor = function() return "" end } end
+	return {}
+end }
+C_Map = { GetAreaInfo = function() return "Mount Hyjal" end }
+Bagnon = { Item = { Update = function() end } }
+
+local ns = {}
+for _, file in ipairs({ "KnownItems.lua", "Core.lua" }) do
+	assert(loadfile(repo .. "/" .. file))("WhyDoIHaveThis", ns)
+end
+
+local eventFrame
+for _, f in ipairs(frames) do if f._scripts.OnEvent then eventFrame = f end end
+assert(eventFrame, "no event frame")
+local function fire(...) eventFrame._scripts.OnEvent(eventFrame, ...) end
+local function runTimers() for _ = 1, 400 do local batch = timers; timers = {}; if #batch == 0 then break end for _, fn in ipairs(batch) do fn() end end end
+
+fire("ADDON_LOADED", "WhyDoIHaveThis"); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD"); fire("QUEST_LOG_UPDATE")
+runTimers()
+fire("BAG_UPDATE_DELAYED"); fire("QUEST_ACCEPTED", 2, 100); fire("QUEST_TURNED_IN", 300); fire("BANKFRAME_OPENED"); fire("BANKFRAME_CLOSED")
+fire("GET_ITEM_INFO_RECEIVED", 501, true)
+runTimers()
+
+-- stamp a fake Bagnon button per item and read what was written on it
+local function strip(s) return s and (s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T.-|t", "<icon>")) end
+local results = {}
+for _, id in ipairs(bag) do
+	local button = widget("button"); rawset(button, "info", { itemID = id })
+	local before = #frames
+	Bagnon.Item.Update(button)
+	local holder = frames[before + 1]
+	local label
+	if holder then for k, v in pairs(holder) do end end
+	results[id] = button
+end
+-- labels are font strings created from the holder: find them through SetText records
+local function markOf(id)
+	local button = widget("b"); rawset(button, "info", { itemID = id })
+	local made = {}
+	local realCreate = CreateFrame
+	CreateFrame = function(kind, name)
+		local f = realCreate(kind, name)
+		local mt = getmetatable(f)
+		local idx = mt.__index
+		mt.__index = function(t, k)
+			if k == "CreateFontString" then return function() local w = widget("fs"); made[#made + 1] = w; return w end end
+			return idx(t, k)
+		end
+		return f
+	end
+	Bagnon.Item.Update(button)
+	CreateFrame = realCreate
+	return made[1] and strip(made[1]._text) or "(none)"
+end
+local expect = { [501] = "1", [502] = "!", [503] = "X", [504] = "?", [505] = "<icon>", [506] = "!", [507] = "(none)",
+	[508] = "!", [263439] = "!", [12344] = "!" }
+local failed = 0
+for _, id in ipairs(bag) do
+	local got = markOf(id)
+	local ok = got == expect[id]
+	if not ok then failed = failed + 1 end
+	realprint(("%-4s %-7d %-24s mark %-8s expected %s"):format(ok and "ok" or "FAIL", id, ITEMS[id][1], got, expect[id]))
+end
+
+-- tooltip, slash commands, windows
+GameTooltip._link = "|Hitem:263439:0|h"; rawset(GameTooltip, "_lines", nil)
+GameTooltip._scripts.OnTooltipSetItem(GameTooltip)
+realprint("tooltip beads:", strip(table.concat(rawget(GameTooltip, "_lines") or { "(nothing)" }, " / ")))
+GameTooltip._link = "|Hitem:501:0|h"; rawset(GameTooltip, "_lines", nil)
+GameTooltip._scripts.OnTooltipSetItem(GameTooltip)
+realprint("tooltip paw:  ", strip(table.concat(rawget(GameTooltip, "_lines") or { "(nothing)" }, " / ")))
+for _, cmd in ipairs({ "", "", "guide", "guide", "dump", "help", "unknown", "unknown", "warn", "questlog", "minimap", "debug", "reset", "nonsense" }) do
+	SlashCmdList.WHYDOIHAVETHIS(cmd)
+end
+WhyDoIHaveThis_OnAddonCompartmentClick(nil, "LeftButton")
+runTimers()
+
+local errors = 0
+for _, line in ipairs(printed) do if line:find("error in") then errors = errors + 1; realprint("PRINTED:", strip(line)) end end
+for _, line in ipairs(WhyDoIHaveThisDB.log) do if line:find("ERROR") then realprint("LOGGED:", line) end end
+realprint("login line:", strip(printed[1] or ""))
+realprint(("spots: %d | history entries: %d | errors: %d | wrong marks: %d"):format(#WhyDoIHaveThisDB.slots, (function() local n = 0 for _ in pairs(WhyDoIHaveThisDB.history) do n = n + 1 end return n end)(), errors, failed))
+os.exit((errors > 0 or failed > 0) and 1 or 0)

@@ -5,11 +5,15 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-12
+
+More kinds of item are explained: dungeon keys and tools, repeatable and
+seasonal hand-ins, and quest rewards. The marks settle on three shapes.
+
 ### Added
 - Marks: a green `!` for access items. A hand-picked list (`KnownItems.lua`) covers things that open a dungeon or summon a boss, such as the Seal of Ascension, the Drakefire Amulet and the Scepter of Celebras, whatever kind of item they are. A quest-type item that a quest gave as a reward also gets it, and is never marked safe to destroy.
 - Marks: a purple `!` for items of holiday and seasonal event quests, with the event's name in the tooltip. This needs Questie; with QuestieDB alone they show the yellow `!`.
 - Marks: a warning triangle for an item whose quest is known but may not be available in this game. The grey `?` now only means that no quest is known for the item at all.
-
 - Marks: the hand-picked list also covers repeatable hand-ins the quest database does not know. The Deadwood Tribal Beads for the Barkskin furbolgs are the first, and now show the blue `!`.
 
 ### Changed
