@@ -22,7 +22,7 @@ or a bank dump you can see at a glance what to grab before flying out.
 | blue `!` | Keep: a hand-in for a repeatable quest. |
 | purple `!` | Keep: for a holiday or seasonal event quest (needs Questie). |
 | green `!` | Keep: it opens a dungeon, summons a boss, or is a quest reward you reuse. |
-| warning triangle | Not sure: a quest is known for the item, but may not be available in this game. Check the tooltip. |
+| warning triangle | Not sure: a quest is known for the item, but the addon cannot tell whether you still need it. Check the tooltip before destroying it. |
 | grey `?` | No data: no quest is known for this item. Keep it if unsure. |
 
 `X` means destroy, `!` means keep (the colour says why), `?` means the addon

@@ -28,7 +28,7 @@ It never deletes, sells or moves anything. It labels; you decide.
 | blue `!` | Keep: a hand-in for a repeatable quest. |
 | purple `!` | Keep: for a holiday or seasonal event quest. |
 | green `!` | Keep: it opens a dungeon, summons a boss, or is a quest reward you reuse. |
-| warning triangle | Not sure: a quest is known for it, but may not be in this game. |
+| warning triangle | Not sure: a quest is known for it, but the addon cannot tell whether you still need it. Check the tooltip. |
 | grey `?` | No data: no quest is known for it. Keep it if unsure. |
 
 ![What the marks mean](https://raw.githubusercontent.com/ChrisMiho/WhyDoIHaveThis/main/curseforge/images/02-marks.png)

@@ -36,7 +36,7 @@ MARKS = [
     ("!", "4da6ff", "Keep", "A hand-in for a repeatable quest."),
     ("!", "d580ff", "Keep", "For a holiday or seasonal event quest."),
     ("!", "7dff5a", "Keep", "It opens a dungeon, summons a boss, or is a quest reward you reuse."),
-    ("triangle", "ffb020", "Not sure", "A quest is known for it, but may not be in this game."),
+    ("triangle", "ffb020", "Not sure", "A quest is known for it, but not whether you still need it. Check the tooltip."),
     ("?", "999999", "No data", "No quest is known for it. Keep it if unsure."),
 ]
 
