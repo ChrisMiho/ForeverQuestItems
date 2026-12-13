@@ -11,10 +11,11 @@ exclude_files = {
 
 -- Globals this addon creates
 globals = {
-	"ForeverQuestItemsDB",
+	"WhyDoIHaveThisDB",
+	"WhyDoIHaveThis_OnAddonCompartmentClick",
 	"SlashCmdList",
-	"SLASH_FOREVERQUESTITEMS1",
-	"SLASH_FOREVERQUESTITEMS2",
+	"SLASH_WHYDOIHAVETHIS1",
+	"SLASH_WHYDOIHAVETHIS2",
 }
 
 -- WoW API this addon reads. Add each new API here as it is used,
@@ -35,6 +36,7 @@ read_globals = {
 	"Enum",
 	"GameTooltip",
 	"GetBuildInfo",
+	"GetCursorPosition",
 	"GetItemInfo",
 	"GetItemInfoInstant",
 	"GetLibQuestieDB",
@@ -43,6 +45,7 @@ read_globals = {
 	"GetTime",
 	"IsQuestFlaggedCompleted",
 	"KEYRING_CONTAINER",
+	"Minimap",
 	"NUM_BAG_SLOTS",
 	"NUM_BANKBAGSLOTS",
 	"NUM_TOTAL_EQUIPPED_BAG_SLOTS",

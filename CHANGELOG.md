@@ -5,11 +5,17 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Guide: a window that explains every mark on your items and in the quest log, with tick boxes for the options and a button for the checklist. Open it with `/why guide`.
+- Minimap button: left-click for the guide, right-click for the checklist, drag to move it. `/why minimap` hides it. The addon is also in the addon list next to the minimap.
+- Login: a chat line confirms the addon loaded and names the guide, checklist and help commands. On a character's first login, another points to the minimap button.
+
 ### Changed
+- Name: the addon is now called **WhyDoIHaveThis** (it was Forever Quest Items), and its chat command is `/why` instead of `/fqi`. `/whydoihavethis` works as the long form.
 - Marks: without QuestieDB, or when its item index cannot be built, a quest item no longer stays on "still checking" forever. It shows `?`, or what the addon itself remembers about it.
 - Performance: item data arriving for other addons no longer triggers a full refresh. Only items this addon was waiting on do.
 - Leftovers: remembered leftovers are forgotten once you no longer hold the item.
-- The version shown by `/fqi` and `/fqi dump` now comes from the release tag.
+- The version shown by `/why` and `/why dump` now comes from the release tag.
 
 ### Fixed
 - QuestieDB: a refused database version is asked for once per session, so QuestieDB's own warning is not repeated.
@@ -18,7 +24,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [0.7.0] - 2026-12-12
 
-The first version under version control. It gathers a day of prototyping.
+The first version under version control, then named Forever Quest Items. It gathers a day of prototyping.
 
 ### Added
 - Numbers: every quest in the log holds a numbered spot until it is turned in or abandoned. Its items carry the number on their bag and bank buttons, in Bagnon and in the default bags and bank.

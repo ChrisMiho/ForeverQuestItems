@@ -1,5 +1,5 @@
 --[[
-	Forever Quest Items
+	Why Do I Have This?
 	Every quest in the log holds a numbered spot until it is turned in or
 	abandoned. Items that belong to a quest get that number stamped on their
 	bag / bank button, so you can see at a glance what goes with what.
@@ -7,7 +7,7 @@
 
 local ADDON = ...
 
-local PREFIX = "|cff66ccffQuest Items:|r "
+local PREFIX = "|cff66ccffWhyDoIHaveThis:|r "
 
 -- The packager stamps the git tag into the TOC; a plain copy of the repo still has the token.
 local VERSION = C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(ADDON, "Version")
@@ -35,8 +35,8 @@ local stamped = setmetatable({}, { __mode = "k" }) -- quest log button -> state
 local settled = false         -- quest log is trustworthy (a while after login)
 local turnedIn = {}           -- questID -> true, quests handed in this session
 local bankOpen = false
-local listFrame, dumpFrame
-local status = {}             -- what got hooked / detected, shown in /fqi dump
+local listFrame, dumpFrame, guideFrame, minimapButton
+local status = {}             -- what got hooked / detected, shown in /why dump
 
 local Container = C_Container
 
@@ -82,7 +82,7 @@ local function OnError(where, err)
 	local key = where .. message
 	if not seenErrors[key] then -- tell the player once per distinct error, never spam
 		seenErrors[key] = true
-		print(PREFIX .. "|cffff5050error in " .. where .. "|r - type |cffffffff/fqi dump|r for details.")
+		print(PREFIX .. "|cffff5050error in " .. where .. "|r - type |cffffffff/why dump|r for details.")
 	end
 end
 
@@ -1195,7 +1195,7 @@ end
 
 local function ToggleList()
 	if not listFrame then
-		local f = NewWindow("ForeverQuestItemsFrame", "Quest Items", 460, 480)
+		local f = NewWindow("WhyDoIHaveThisFrame", "Why Do I Have This? - checklist", 460, 480)
 
 		local child = CreateFrame("Frame", nil, f.scroll)
 		child:SetSize(410, 10)
@@ -1222,7 +1222,7 @@ local function BuildDumpText()
 	local out = {}
 	local version, build, _, interface = GetBuildInfo()
 
-	out[#out + 1] = ("Forever Quest Items %s | client %s (%s) interface %s | project %s"):format(VERSION,
+	out[#out + 1] = ("WhyDoIHaveThis %s | client %s (%s) interface %s | project %s"):format(VERSION,
 		tostring(version), tostring(build), tostring(interface), tostring(WOW_PROJECT_ID))
 	out[#out + 1] = ("Questie: %s | Bagnon: %s | default bags: %s | quest log: %s"):format(tostring(status.questie),
 		tostring(status.bagnon), tostring(status.blizzard), tostring(status.questLog))
@@ -1272,7 +1272,7 @@ end
 
 local function ShowDump()
 	if not dumpFrame then
-		local f = NewWindow("ForeverQuestItemsDump", "Quest Items - debug (Ctrl+A, Ctrl+C to copy)", 620, 460)
+		local f = NewWindow("WhyDoIHaveThisDump", "Why Do I Have This? - debug (Ctrl+A, Ctrl+C to copy)", 620, 460)
 
 		local edit = CreateFrame("EditBox", nil, f.scroll)
 		edit:SetMultiLine(true)
@@ -1626,18 +1626,184 @@ local function HookTooltip()
 end
 
 
+--[[ Guide window and minimap button, for players who would rather click than type ]]--
+
+local function UpdateMinimapButton()
+	if not minimapButton then return end
+
+	local angle = math.rad(tonumber(db.opts.minimapAngle) or 215)
+	local radius = (Minimap:GetWidth() or 140) / 2 + 6
+	minimapButton:ClearAllPoints()
+	minimapButton:SetPoint("CENTER", Minimap, "CENTER", math.cos(angle) * radius, math.sin(angle) * radius)
+	minimapButton:SetShown(db.opts.minimap)
+end
+
+local function SetOption(key, value)
+	db.opts[key] = value and true or false
+	RefreshButtons()
+	StampQuestLog()
+	UpdateMinimapButton()
+	if guideFrame and guideFrame:IsShown() then
+		guideFrame:Refresh()
+	end
+end
+
+local function GuideText()
+	local function row(mark, text)
+		return ("   %s   |cffffffff%s|r"):format(mark, text)
+	end
+	return table.concat({
+		"|cffffd100On your items|r",
+		row("|cff40c8ff3|r", "For quest number 3. Each quest has its own number and colour."),
+		row("|cff40c8ff3|r|cffaaaaaa/|r|cffe68cff5|r", "Two quests use this item."),
+		row("|cffff3030X|r", "Safe to destroy: every quest that used it is finished."),
+		row("|cffffd100!|r", "Keep: a quest you have not picked up needs it, or it starts one."),
+		row("|cff999999?|r", "Unknown: no quest is known for it. Keep it if unsure."),
+		"   |cffaaaaaaHover an item for its quest and zone. Nothing is ever deleted for you.|r",
+		"",
+		"|cffffd100In your quest log|r",
+		row("|cff40c8ff#3|r", "The quest's number, kept until you turn in or drop the quest."),
+		row(BANK_ICON, "One of the quest's items is in your bank."),
+		"",
+		"|cffffd100Chat commands|r |cffaaaaaa(optional)|r",
+		"   /why |cffffffffchecklist|r     /why guide |cffffffffthis window|r     /why help |cffffffffall commands|r",
+	}, "\n")
+end
+
+local function ToggleGuide()
+	if not guideFrame then
+		local f = NewWindow("WhyDoIHaveThisGuide", "Why Do I Have This? - guide", 640, 400)
+		f.scroll:Hide() -- everything fits: the window is sized to its text instead
+
+		local text = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+		text:SetPoint("TOPLEFT", 18, -38)
+		text:SetWidth(604)
+		text:SetJustifyH("LEFT")
+		text:SetSpacing(5)
+		text:SetText(GuideText())
+		f:SetHeight(38 + (text:GetStringHeight() or 300) + 16 + 74)
+
+		local boxes = {}
+		local function checkbox(key, label, x, y)
+			local box = CreateFrame("CheckButton", nil, f, "UICheckButtonTemplate")
+			box:SetSize(24, 24)
+			box:SetPoint("BOTTOMLEFT", x, y)
+			local caption = box.Text or box.text
+			if not caption then
+				caption = box:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+				caption:SetPoint("LEFT", box, "RIGHT", 2, 0)
+			end
+			caption:SetText(label)
+			box:SetScript("OnClick", Safe("guide option", function(self)
+				SetOption(key, self:GetChecked())
+			end))
+			boxes[key] = box
+		end
+		checkbox("questlog", "Numbers in the quest log", 16, 44)
+		checkbox("warn", "Warn about quest items left in the bank", 300, 44)
+		checkbox("unknown", "X  !  ? marks on other quest items", 16, 16)
+		checkbox("minimap", "Minimap button", 300, 16)
+
+		local open = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+		open:SetSize(150, 24)
+		open:SetPoint("BOTTOMRIGHT", -16, 16)
+		open:SetText("Open checklist")
+		open:SetScript("OnClick", Safe("guide checklist", function()
+			if not (listFrame and listFrame:IsShown()) then
+				ToggleList()
+			end
+		end))
+
+		function f.Refresh()
+			for key, box in pairs(boxes) do
+				box:SetChecked(db.opts[key] and true or false)
+			end
+		end
+		guideFrame = f
+	end
+
+	guideFrame:SetShown(not guideFrame:IsShown())
+	guideFrame:Refresh()
+end
+
+local function CreateMinimapButton()
+	if minimapButton or not Minimap then return end
+
+	local b = CreateFrame("Button", "WhyDoIHaveThisMinimapButton", Minimap)
+	b:SetSize(31, 31)
+	b:SetFrameStrata("MEDIUM")
+	b:SetFrameLevel(8)
+	b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+	b:RegisterForDrag("LeftButton")
+	b:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+
+	local icon = b:CreateTexture(nil, "BACKGROUND")
+	icon:SetTexture("Interface\\Icons\\INV_Misc_Note_01")
+	icon:SetSize(20, 20)
+	icon:SetPoint("TOPLEFT", 7, -5)
+
+	local border = b:CreateTexture(nil, "OVERLAY")
+	border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+	border:SetSize(53, 53)
+	border:SetPoint("TOPLEFT")
+
+	b:SetScript("OnClick", Safe("minimap button", function(_, mouseButton)
+		if mouseButton == "RightButton" then
+			ToggleList()
+		else
+			ToggleGuide()
+		end
+	end))
+	b:SetScript("OnEnter", Safe("minimap button", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+		GameTooltip:AddLine("Why Do I Have This?")
+		GameTooltip:AddLine("Left-click: what the marks mean, and options", 1, 1, 1)
+		GameTooltip:AddLine("Right-click: checklist of quests and their items", 1, 1, 1)
+		GameTooltip:AddLine("Drag: move this button", .6, .6, .6)
+		GameTooltip:Show()
+	end))
+	b:SetScript("OnLeave", function()
+		GameTooltip:Hide()
+	end)
+
+	-- dragging slides the button around the edge of the minimap
+	local follow = Safe("minimap drag", function()
+		local mx, my = Minimap:GetCenter()
+		local px, py = GetCursorPosition()
+		local scale = Minimap:GetEffectiveScale()
+		if mx and my and px and py and scale and scale > 0 then
+			db.opts.minimapAngle = math.deg(math.atan2(py / scale - my, px / scale - mx))
+			UpdateMinimapButton()
+		end
+	end)
+	b:SetScript("OnDragStart", function(self)
+		self:SetScript("OnUpdate", follow)
+	end)
+	b:SetScript("OnDragStop", function(self)
+		self:SetScript("OnUpdate", nil)
+	end)
+
+	minimapButton = b
+	UpdateMinimapButton()
+end
+
+-- the addon list button next to the minimap (named in the .toc)
+function WhyDoIHaveThis_OnAddonCompartmentClick(_, mouseButton)
+	if not db then return end
+	Safe("addon list button", mouseButton == "RightButton" and ToggleList or ToggleGuide)()
+end
+
+
 --[[ Slash command ]]--
 
 local function Toggle(key, label)
-	db.opts[key] = not db.opts[key]
+	SetOption(key, not db.opts[key])
 	print(PREFIX .. label .. (db.opts[key] and " |cff7dff5aon|r" or " |cffff5050off|r"))
-	RefreshButtons()
-	StampQuestLog()
 end
 
-SLASH_FOREVERQUESTITEMS1 = "/fqi"
-SLASH_FOREVERQUESTITEMS2 = "/questitems"
-SlashCmdList.FOREVERQUESTITEMS = Safe("slash command", function(msg)
+SLASH_WHYDOIHAVETHIS1 = "/why"
+SLASH_WHYDOIHAVETHIS2 = "/whydoihavethis"
+SlashCmdList.WHYDOIHAVETHIS = Safe("slash command", function(msg)
 	msg = strtrim(msg or ""):lower()
 
 	if not db then
@@ -1650,6 +1816,10 @@ SlashCmdList.FOREVERQUESTITEMS = Safe("slash command", function(msg)
 		Toggle("warn", "Warning when quest items are left in the bank:")
 	elseif msg == "questlog" or msg == "log" then
 		Toggle("questlog", "Numbers in the quest log:")
+	elseif msg == "guide" or msg == "key" then
+		ToggleGuide()
+	elseif msg == "minimap" then
+		Toggle("minimap", "Minimap button:")
 	elseif msg == "debug" then
 		Toggle("debug", "Debug messages in chat:")
 	elseif msg == "dump" then
@@ -1660,13 +1830,15 @@ SlashCmdList.FOREVERQUESTITEMS = Safe("slash command", function(msg)
 		Sync()
 		print(PREFIX .. "all quests renumbered.")
 	else
-		print(PREFIX .. VERSION .. " - /fqi opens the checklist window")
-		print("   /fqi questlog - toggle numbers in the quest log (" .. BANK_ICON .. " = one of its items is in your bank)")
-		print("   /fqi unknown - toggle the X / ! / ? marks on quest items with no quest in your log")
-		print("   /fqi warn - toggle the 'still in your bank' warning")
-		print("   /fqi debug - toggle debug messages in chat")
-		print("   /fqi dump - window with the debug log, to copy when reporting a problem")
-		print("   /fqi reset - renumber every quest from 1")
+		print(PREFIX .. VERSION .. " - /why opens the checklist window")
+		print("   /why guide - what the marks mean, with clickable options")
+		print("   /why minimap - toggle the minimap button")
+		print("   /why questlog - toggle numbers in the quest log (" .. BANK_ICON .. " = one of its items is in your bank)")
+		print("   /why unknown - toggle the X / ! / ? marks on quest items with no quest in your log")
+		print("   /why warn - toggle the 'still in your bank' warning")
+		print("   /why debug - toggle debug messages in chat")
+		print("   /why dump - window with the debug log, to copy when reporting a problem")
+		print("   /why reset - renumber every quest from 1")
 	end
 end)
 
@@ -1689,14 +1861,14 @@ local handlers = {}
 
 function handlers.ADDON_LOADED(name)
 	if name == ADDON then
-		ForeverQuestItemsDB = type(ForeverQuestItemsDB) == "table" and ForeverQuestItemsDB or {}
-		local saved = ForeverQuestItemsDB
+		WhyDoIHaveThisDB = type(WhyDoIHaveThisDB) == "table" and WhyDoIHaveThisDB or {}
+		local saved = WhyDoIHaveThisDB
 		for _, key in ipairs({ "slots", "bank", "opts", "log", "history" }) do
 			if type(saved[key]) ~= "table" then
 				saved[key] = {}
 			end
 		end
-		for key, value in pairs({ unknown = true, warn = true, questlog = true, debug = false }) do
+		for key, value in pairs({ unknown = true, warn = true, questlog = true, debug = false, minimap = true }) do
 			if saved.opts[key] == nil then
 				saved.opts[key] = value
 			end
@@ -1723,8 +1895,15 @@ function handlers.PLAYER_LOGIN()
 	HookBlizzard()
 	HookTooltip()
 	HookQuestLog()
+	CreateMinimapButton()
 	if not status.bagnon then
 		Log("Bagnon not found, only the default bags get numbers")
+	end
+	print(PREFIX .. VERSION .. " loaded. |cffffffff/why guide|r explains the marks, |cffffffff/why|r opens the checklist, "
+		.. "|cffffffff/why help|r lists the commands.")
+	if not db.opts.welcomed then -- once per character
+		db.opts.welcomed = true
+		print(PREFIX .. "new here? Click the note icon on your minimap to see what the numbers and marks mean.")
 	end
 end
 

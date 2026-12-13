@@ -1,4 +1,4 @@
-# Forever Quest Items
+# Why Do I Have This?
 
 World of Warcraft: Forever addon (Lua 5.1, Interface 16001). It numbers the
 quests in the log and stamps each quest's number on its items in bags and bank.
@@ -50,12 +50,12 @@ proves the code parses and names real globals, nothing more.
 
 Nothing here can run the game. After a change, say plainly that it is
 untested in game, and list what the user should look at and what they should
-see. When something misbehaves, ask for the `/fqi dump` output. The same log
+see. When something misbehaves, ask for the `/why dump` output. The same log
 is saved on `/reload` in
-`WTF\Account\<account>\<realm>\<character>\SavedVariables\ForeverQuestItems.lua`
+`WTF\Account\<account>\<realm>\<character>\SavedVariables\WhyDoIHaveThis.lua`
 under the game folder, and can be read directly.
 
-The game loads the copy in `Interface\AddOns\ForeverQuestItems`, not this
+The game loads the copy in `Interface\AddOns\WhyDoIHaveThis`, not this
 repo. Install after every change, then the user types `/reload`.
 
 ## Rules the code does not show

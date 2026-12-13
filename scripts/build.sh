@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build the addon exactly as a release would, then:
-#   1. zip it as .release/ForeverQuestItems-<version>.zip (one ForeverQuestItems/
+#   1. zip it as .release/WhyDoIHaveThis-<version>.zip (one WhyDoIHaveThis/
 #      folder inside, ready to unzip into Interface\AddOns), and
 #   2. install it into your game's AddOns folder.
 #
@@ -12,7 +12,7 @@
 set -euo pipefail
 
 PACKAGER_VERSION="v2.6.1" # keep in step with .github/workflows/release.yml
-ADDON="ForeverQuestItems"
+ADDON="WhyDoIHaveThis"
 DEFAULT_ADDONS_DIR="/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns"
 
 install=1

@@ -1,4 +1,4 @@
-# Forever Quest Items
+# Why Do I Have This?
 
 A World of Warcraft: Forever addon that tells you which quest every quest item
 in your bags and bank belongs to.
@@ -28,19 +28,30 @@ after the number means one of that quest's items is sitting in your bank.
 **When you close the bank:** a chat warning lists any quest items you left
 behind.
 
+## The minimap button
+
+A note icon sits on the edge of your minimap. Left-click it for the guide: a
+key to every mark, plus tick boxes for the options. Right-click it for the
+checklist. Drag it to move it. The same two windows are in the addon list
+next to the minimap.
+
+Everything below can also be done from that guide window.
+
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `/fqi` | Opens the checklist: every numbered quest, its items, and how many are in your bags and bank. Unmatched quest items are listed below, grouped by mark. |
-| `/fqi questlog` | Toggles the numbers in the quest log. |
-| `/fqi unknown` | Toggles the `X` / `!` / `?` marks. |
-| `/fqi warn` | Toggles the bank warning. |
-| `/fqi debug` | Toggles debug messages in chat. |
-| `/fqi dump` | Opens a window with the addon's state and debug log, to copy into a bug report. |
-| `/fqi reset` | Renumbers every quest from 1. |
+| `/why` | Opens the checklist: every numbered quest, its items, and how many are in your bags and bank. Unmatched quest items are listed below, grouped by mark. |
+| `/why guide` | Opens the guide: what every mark means, and the options as tick boxes. |
+| `/why minimap` | Toggles the minimap button. |
+| `/why questlog` | Toggles the numbers in the quest log. |
+| `/why unknown` | Toggles the `X` / `!` / `?` marks. |
+| `/why warn` | Toggles the bank warning. |
+| `/why debug` | Toggles debug messages in chat. |
+| `/why dump` | Opens a window with the addon's state and debug log, to copy into a bug report. |
+| `/why reset` | Renumbers every quest from 1. |
 
-`/questitems` works in place of `/fqi`.
+`/whydoihavethis` works in place of `/why`. `/why help` lists the commands in chat.
 
 ## Requirements
 
@@ -54,10 +65,10 @@ behind.
 
 ## Install
 
-1. Download `ForeverQuestItems-<version>.zip` from the
+1. Download `WhyDoIHaveThis-<version>.zip` from the
    [Releases](../../releases) page.
 2. Unzip it into `World of Warcraft\_forever_\Interface\AddOns\`, so you end up
-   with `...\AddOns\ForeverQuestItems\ForeverQuestItems.toc`.
+   with `...\AddOns\WhyDoIHaveThis\WhyDoIHaveThis.toc`.
 3. Restart the game.
 
 Use the release zip, not GitHub's green "Code > Download ZIP" button: that
@@ -77,8 +88,8 @@ copy unzips to a folder with the wrong name and the game will not load it.
 
 ## Reporting a problem
 
-Type `/fqi dump`, copy the text (Ctrl+A, Ctrl+C), and include it in a
-[GitHub issue](https://github.com/ChrisMiho/ForeverQuestItems/issues).
+Type `/why dump`, copy the text (Ctrl+A, Ctrl+C), and include it in a
+[GitHub issue](https://github.com/ChrisMiho/WhyDoIHaveThis/issues).
 
 ## Development
 
@@ -106,9 +117,9 @@ scripts/build.sh
 
 Each build runs the same packager as a release, then:
 
-1. writes `.release/ForeverQuestItems-<version>.zip`, which holds one
-   `ForeverQuestItems` folder to unzip into `Interface\AddOns`, and
-2. replaces `Interface\AddOns\ForeverQuestItems` in your game with the build.
+1. writes `.release/WhyDoIHaveThis-<version>.zip`, which holds one
+   `WhyDoIHaveThis` folder to unzip into `Interface\AddOns`, and
+2. replaces `Interface\AddOns\WhyDoIHaveThis` in your game with the build.
    Type `/reload` in game to load it.
 
 `scripts/build.sh --no-install` skips step 2. If your game is not in the
