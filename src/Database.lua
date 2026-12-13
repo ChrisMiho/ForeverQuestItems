@@ -272,7 +272,7 @@ local function QuestState(QuestieDB, questID)
 	if ClosedToCharacter(QuestieDB, questID) then
 		return "never"
 	end
-	if repeatable then -- before the hidden check: Questie hides many repeatable hand-ins from its map
+	if repeatable then -- before the do-not-show check: Questie keeps many repeatable hand-ins off its map
 		return "repeat"
 	end
 

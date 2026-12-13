@@ -67,7 +67,7 @@ triangle for "not sure".
 | blue `!` | Keep | It is a hand-in for a repeatable or daily quest, by the database or by the hand-picked list. Such a quest is never "finished". |
 | purple `!` | Keep | It is for a holiday or seasonal event quest. Needs Questie, which knows the events; with QuestieDB alone these show yellow. |
 | green `!` | Keep | It is an access item on the hand-picked list, or it is a quest-type item that a quest gave as a reward and that would otherwise be `X` or `?`. |
-| warning triangle | Not sure | A quest is known for the item, but the addon cannot tell whether you still need it, so it says neither destroy nor keep. This happens when the quest database lists the quest but Questie marks it as hidden (withdrawn, not yet released, or otherwise unavailable). The tooltip names the quest. It is the game's own alert icon, the one mark that is not a letter, because it is the one case where the player should go and read. The wording shown to players is about the item ("not whether you still need it"), never about the game: saying the quest "may not be in this game" read as if the addon were not made for Forever. |
+| warning triangle | Not sure | A quest is known for the item, but the addon cannot tell whether you still need it, so it says neither destroy nor keep. This happens when the quest database lists the quest but the quest is on Questie's do-not-show list. That list (`hiddenQuests` in Questie's code, built from its quest blacklist) is nothing secret: the data is open. It names quests Questie chooses not to put on the map or tracker, because they were withdrawn, are not released yet, are duplicates, or cannot be completed. A quest on it may or may not be doable, which is exactly why the addon will not say destroy or keep. The tooltip names the quest. It is the game's own alert icon, the one mark that is not a letter, because it is the one case where the player should go and read. The wording shown to players is about the item ("not whether you still need it"), never about the game: saying the quest "may not be in this game" read as if the addon were not made for Forever. |
 | grey `?` | No data | No quest is known for the item at all. Kept quiet and grey on purpose: it is the common case for Forever's own quests, and a bag full of warning icons would cry wolf. |
 
 No mark is shown while the quest database is still loading.
@@ -85,7 +85,7 @@ order:
    leftover of a quest (then `X` if that quest was turned in, yellow if it was
    abandoned).
 6. A quest known, but the addon cannot tell whether it is still open to you
-   (Questie hides it): the warning triangle.
+   (it is on Questie's do-not-show list): the warning triangle.
 7. Otherwise, every quest is finished or closed: red `X`.
 
 Then, if the result is `X`, `?` or the triangle and the item is a quest reward,
@@ -173,7 +173,7 @@ cannot run the review, because QuestieDB is not in this repository.
 |---|---|---|
 | The game's quest log | always | Quests, objective text, the zone header a quest sits under |
 | QuestieDB | strongly recommended | Which items every quest uses, repeatable flags, rewards, race and class limits |
-| Questie | optional | Seasonal events, and which quests it hides as unavailable |
+| Questie | optional | Seasonal events, and its do-not-show list of quests |
 | Bagnon | optional | Numbers on Bagnon's buttons, and the bank contents it remembers between sessions |
 | The addon's own memory | always | Bank contents from your last visit, items a quest handed you, leftovers of quests that left the log |
 
