@@ -15,6 +15,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - Marks: an item shows no mark while the quest database is still loading, instead of a `?`.
 
 ### Fixed
+- Marks: an item whose mark was not known the first time its bag was drawn (the quest database still loading after login or a reload) now gets its mark as soon as it is known, instead of staying blank until the bag changed.
 - Marks: an item for a repeatable or daily quest now gets a blue `!` (keep), with "hand-in for a repeatable quest" in its tooltip and its own section in the checklist. It could show `?` before, because Questie hides many repeatable hand-ins.
 - Debugging: `/why dump` lists every quest tied to an unmatched item and how each was judged.
 

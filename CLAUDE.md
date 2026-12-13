@@ -78,6 +78,9 @@ repo. Install after every change, then the user types `/reload`.
 - **Nothing may raise a Lua error in the player's face.** Every event handler,
   hook, timer and slash command goes through `Safe()`, which logs the error
   and reports it once. New entry points do the same.
+- **An item's answer changes after its bag is drawn** (the database finishes
+  loading, item data arrives, a quest is accepted). Every button that holds an
+  item is kept in `buttons`, marked or not, so `RefreshButtons` can revisit it.
 - **Do not write fields onto Blizzard frames.** Keep per-frame state in the
   weak tables (`buttons`, `stamped`); writing a field taints the frame.
 - **QuestieDB is reached through `GetLibQuestieDB(contract, addonName)`,**

@@ -909,9 +909,16 @@ local function Decorate(button, itemID)
 		text = mark and mark.mark -- no mark while the database is still loading
 	end
 
+	-- Remember every button that holds an item, marked or not: its answer can change
+	-- later (the database finishes loading, a quest is accepted) without the bag redrawing.
 	if not state then
-		if not text then return end
+		if not itemID then return end
+		state = {}
+		buttons[button] = state
+	end
+	state.itemID = itemID
 
+	if text and not state.holder then
 		local holder = CreateFrame("Frame", nil, button)
 		holder:SetAllPoints(button)
 		holder:SetFrameLevel(button:GetFrameLevel() + 6)
@@ -925,15 +932,13 @@ local function Decorate(button, itemID)
 		shade:SetPoint("TOPLEFT", label, -2, 2)
 		shade:SetPoint("BOTTOMRIGHT", label, 2, -1)
 
-		state = { holder = holder, label = label }
-		buttons[button] = state
+		state.holder, state.label = holder, label
 	end
 
-	state.itemID = itemID
 	if text then
 		state.label:SetText(text)
 		state.holder:Show()
-	else
+	elseif state.holder then
 		state.holder:Hide()
 	end
 end
