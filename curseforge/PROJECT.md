@@ -71,9 +71,11 @@ and `optional-dependencies`).
 
 ## The first file
 
-Upload the zip from the latest GitHub release
+Upload the plain zip from the latest GitHub release
 (`WhyDoIHaveThis-<version>-forever.zip` from
-https://github.com/ChrisMiho/WhyDoIHaveThis/releases/latest).
+https://github.com/ChrisMiho/WhyDoIHaveThis/releases/latest). Do not upload the
+one ending in `-with-QuestieDB.zip`: on CurseForge QuestieDB is a required
+dependency and must not be bundled.
 
 | Field | Value |
 |---|---|

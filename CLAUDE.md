@@ -152,5 +152,8 @@ Traps:
 - A release is a pushed `v*` tag (see README, "Releasing"). Do not commit, tag
   or push unless asked.
 - Files left out of the addon zip are listed in `.pkgmeta`.
+- A release has two zips on GitHub: the plain one, which is also what goes to
+  CurseForge, and one with QuestieDB inside for installing by hand
+  (`scripts/bundle-questiedb.sh`, run by the release workflow).
 - The CurseForge listing text and images are in `curseforge/`. When a mark or
   command changes, the listing and its images go stale: say so.

@@ -80,8 +80,11 @@ Everything below can also be done from that guide window.
 
 ## Install
 
-1. Download `WhyDoIHaveThis-<version>.zip` from the
-   [Releases](../../releases) page.
+1. Download a zip from the [Releases](../../releases) page. There are two:
+   - `WhyDoIHaveThis-<version>-forever-with-QuestieDB.zip` holds this addon and
+     QuestieDB. Take it if you install by hand and do not have QuestieDB yet.
+   - `WhyDoIHaveThis-<version>-forever.zip` holds this addon only. Take it if
+     you already have QuestieDB, so that a newer copy is not overwritten.
 2. Unzip it into `World of Warcraft\_forever_\Interface\AddOns\`, so you end up
    with `...\AddOns\WhyDoIHaveThis\WhyDoIHaveThis.toc`.
 3. Restart the game.
@@ -206,13 +209,22 @@ otherwise. New files must be `git add`ed before they appear in a build.
    ```
 
 The Release workflow builds the zip and attaches it to a new GitHub release,
-with that version's changelog section as the notes.
+with the changelog as the notes. It then attaches a second zip that also holds
+the newest stable QuestieDB (`scripts/bundle-questiedb.sh`), and says so at the
+top of the notes. That second zip is for GitHub only.
 
 CurseForge is not set up yet. The listing text and images are ready in
 [`curseforge/`](curseforge/), and `curseforge/PROJECT.md` lists the two things
 that switch on automatic uploads: an `## X-Curse-Project-ID` line in the `.toc`
 and a `CF_API_KEY` repository secret. The release workflow already passes the
 secret to the packager.
+
+## Credits
+
+The quest data comes from [QuestieDB](https://github.com/Questie/QuestieDB), by
+the Questie team. The "with QuestieDB" release zip includes it unmodified, with
+its own licence (GPL-3.0). It is a separate addon and is not part of this
+repository.
 
 ## Licence
 

@@ -31,3 +31,14 @@ jobs:
           # CurseForge: nothing is uploaded there until the .toc has an
           # X-Curse-Project-ID line and this secret exists (curseforge/PROJECT.md).
           CF_API_KEY: ${{ secrets.CF_API_KEY }}
+
+      # A second zip on the GitHub release only, with QuestieDB inside, for people
+      # who install by hand. CurseForge gets the plain zip above and installs
+      # QuestieDB as a required dependency. If this step fails (QuestieDB's
+      # download is unavailable, say) the release above still stands.
+      - name: Attach a zip that includes QuestieDB
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: scripts/bundle-questiedb.sh "$TAG"
