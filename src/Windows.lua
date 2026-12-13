@@ -390,7 +390,8 @@ local function CreateMinimapButton()
 	b:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
 
 	local icon = b:CreateTexture(nil, "BACKGROUND")
-	icon:SetTexture("Interface\\AddOns\\WhyDoIHaveThis\\media\\minimap.png") -- round, drawn by scripts/make_listing_images.py
+	-- round, with clear corners; drawn by scripts/make_listing_images.py
+	icon:SetTexture("Interface\\AddOns\\WhyDoIHaveThis\\media\\minimap.png")
 	icon:SetSize(20, 20)
 	icon:SetPoint("TOPLEFT", 7, -5)
 
