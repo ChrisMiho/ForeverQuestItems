@@ -26,13 +26,13 @@ Tooltips, a checklist window and a bank warning say the same thing in words.
 | Label | Which items | When |
 |---|---|---|
 | **Number** | Any item at all, cloth and meat included | A quest in your log asks for it |
-| **Mark** | Quest-type items (item class 12), and items on the access list | It matches no quest in your log |
+| **Mark** | Quest-type items (item class 12), and items on the hand-picked list | It matches no quest in your log |
 
 This is the main line the addon draws. A stack of Runecloth is not marked just
 because a repeatable hand-in exists for it somewhere; it gets a number only if
 a quest sitting in your log needs it. Gear is never marked for being a quest
-reward. The one way a non-quest item gets a mark is by being on the access
-list (below).
+reward. The one way a non-quest item gets a mark is by being on the
+hand-picked list (below).
 
 ## Numbers
 
@@ -62,11 +62,11 @@ triangle for "not sure".
 
 | Mark | Meaning | Rule |
 |---|---|---|
-| red `X` | Safe to destroy | Every quest that uses the item is finished, or closed to this character (wrong race or class, or the exclusive alternative was completed). Never given to a quest reward or an access item. |
+| red `X` | Safe to destroy | Every quest that uses the item is finished, or closed to this character (wrong race or class, or the exclusive alternative was completed). Never given to a quest reward or a hand-picked item. |
 | yellow `!` | Keep | A quest you do not have still uses it, or the item starts a quest. Also the leftover of a quest you abandoned. |
-| blue `!` | Keep | It is a hand-in for a repeatable or daily quest. Such a quest is never "finished". |
+| blue `!` | Keep | It is a hand-in for a repeatable or daily quest, by the database or by the hand-picked list. Such a quest is never "finished". |
 | purple `!` | Keep | It is for a holiday or seasonal event quest. Needs Questie, which knows the events; with QuestieDB alone these show yellow. |
-| green `!` | Keep | It is on the access list, or it is a quest-type item that a quest gave as a reward and that would otherwise be `X` or `?`. |
+| green `!` | Keep | It is an access item on the hand-picked list, or it is a quest-type item that a quest gave as a reward and that would otherwise be `X` or `?`. |
 | warning triangle | Not sure | A quest is known for it, but Questie hides that quest as possibly not in this game. The tooltip names the quest. It is the game's own alert icon, the one mark that is not a letter, because it is the one case where the player should go and read. |
 | grey `?` | No data | No quest is known for the item at all. Kept quiet and grey on purpose: it is the common case for Forever's own quests, and a bag full of warning icons would cry wolf. |
 
@@ -77,7 +77,7 @@ No mark is shown while the quest database is still loading.
 An item can be tied to several quests. The most "keep it" answer wins, in this
 order:
 
-1. On the access list: green.
+1. On the hand-picked list: the mark its line names (green or blue).
 2. Any quest still open to you: yellow.
 3. Any repeatable quest: blue.
 4. Any seasonal quest: purple.
@@ -98,33 +98,45 @@ contradictory, the answer is a keep or a `?`, never an `X`.
 
 **The addon never deletes or moves anything.** It labels. The player decides.
 
-## The access list
+## The hand-picked list
 
-`AccessItems.lua` is a short, hand-picked list of items worth keeping because
-they open a dungeon, summon a boss, or are reused long after their quest: the
-Seal of Ascension, the Drakefire Amulet, the Scepter of Celebras and the like.
-They get the green `!` whatever kind of item they are, with a one-line note in
-the tooltip saying what the item is for.
+`KnownItems.lua` is a short, hand-picked list of items the quest database
+cannot explain by itself. Each line names the mark the item gets and carries a
+one-line note that the tooltip shows.
 
-Why a hand-picked list: nothing in the game's data says "this ring opens a
-dungeon". Marking every quest reward would mark every quest weapon and armor
-piece.
+Two kinds of line:
+
+- **`access` (green `!`)**: the item opens a dungeon, summons a boss, or is
+  reused long after its quest: the Seal of Ascension, the Drakefire Amulet, the
+  Scepter of Celebras and the like. These get the mark whatever kind of item
+  they are. Nothing in the game's data says "this ring opens a dungeon", and
+  marking every quest reward would mark every quest weapon and armor piece.
+- **`again` (blue `!`)**: the item is a hand-in for a repeatable quest that the
+  database does not know. Forever's own reputation hand-ins are the usual case:
+  the Deadwood Tribal Beads for the Barkskin furbolgs showed a grey `?` until
+  they were listed.
+
+A listed item wins over everything the database says about it.
 
 What belongs on it:
 
 - Items that open or summon something, or that you use again and again.
+- Repeatable hand-ins that show a grey `?` although you know what they are for.
 - Not real keys: they live in the keyring and explain themselves.
-- Not consumables you simply use up, and not gear that is merely good.
+- Not consumables you simply use up, not gear that is merely good, and not
+  trade goods such as cloth (see the number-versus-mark line above).
 
-How to add an item: one line in `AccessItems.lua` with the item's ID, its exact
-English name, and a short note. On an English client the name has the last
-word: a line whose ID and name disagree is ignored, and an item with a listed
-name is matched whatever its ID, so a wrong ID never marks the wrong item.
-`/why dump` lists every line that did not check out. On other languages the ID
-is trusted.
+How to add an item: one line in `KnownItems.lua` with its exact English name,
+the mark, a short note, and its item ID when known. On an English client the
+name decides: an item with a listed name is marked whatever ID is written, and
+an ID whose name disagrees is ignored, so a wrong ID never marks the wrong
+item. The ID is what makes a line work in other languages. `/why dump` lists
+every line with a missing or mismatched ID, and prints the ID of every
+unmatched quest item in your bags, which is where to find one.
 
-The list knows classic content. Anything World of Warcraft: Forever added is
-missing until someone notices and adds it.
+The list knows classic content and whatever has been reported since. It is
+expected to grow: each time a guildie finds a `?` on something they can
+explain, that is a line to add.
 
 ## Where the data comes from
 
@@ -149,8 +161,8 @@ in a quest's objectives, and every other quest item shows the grey `?`.
 - **A finished quest's leftover that a later quest reuses** is remembered as
   safe to destroy if the database does not know the later quest.
 - **Without Bagnon**, the bank is unknown until it has been opened once.
-- **Item names** in objective text and in the access list are only matched in
-  the client's own language; the access list's names are English.
+- **Item names** in objective text are only matched in the client's own
+  language, and the hand-picked list's names are English.
 
 ## Out of scope
 
@@ -158,12 +170,12 @@ in a quest's objectives, and every other quest item shows the grey `?`.
 - Tracking attunement steps, reputation totals or how much cloth you still owe.
   Attune and similar addons do that.
 - Marking gear, trade goods or reagents, other than by number for a quest in
-  the log, or by a line on the access list.
+  the log, or by a line on the hand-picked list.
 - Guiding you to quests. Questie does that.
 
 ## Ideas not built
 
-- A cap or pruning rule for the access list if it grows past a screenful.
+- Letting players add their own lines in game, instead of editing the file.
 - Per-account rather than per-character memory of the bank.
 - Other bag addons (Baganator, AdiBags, ElvUI bags).
-- Localised names for the access list.
+- Localised names for the hand-picked list.

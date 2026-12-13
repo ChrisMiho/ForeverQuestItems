@@ -94,13 +94,19 @@ copy unzips to a folder with the wrong name and the game will not load it.
   open it.
 - Numbers and bank contents are saved per character.
 
-## Dungeon keys and other access items
+## Items the addon knows by hand
 
-A short hand-picked list of items gets the green `!` whatever kind of item
-they are: the Seal of Ascension, the Drakefire Amulet, the Scepter of Celebras
-and similar. If one is missing, say so in an issue, or add a line to
-[`AccessItems.lua`](AccessItems.lua). The rules for what belongs there are in
-[`docs/DESIGN.md`](docs/DESIGN.md).
+The quest database does not know everything, so a short hand-picked list fills
+the gaps:
+
+- Dungeon keys and tools get the green `!` whatever kind of item they are: the
+  Seal of Ascension, the Drakefire Amulet, the Scepter of Celebras and similar.
+- Repeatable hand-ins the database misses get the blue `!`, such as the
+  Deadwood Tribal Beads.
+
+If an item shows a grey `?` and you know what it is for, say so in an issue,
+or add a line to [`KnownItems.lua`](KnownItems.lua). The rules for what belongs
+there are in [`docs/DESIGN.md`](docs/DESIGN.md).
 
 ## Reporting a problem
 

@@ -69,3 +69,8 @@ read_globals = {
 	"tinsert",
 	"wipe",
 }
+
+-- One item per line reads better than wrapped lines
+files["KnownItems.lua"] = {
+	max_line_length = false,
+}

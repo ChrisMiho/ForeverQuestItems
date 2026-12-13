@@ -67,14 +67,16 @@ repo. Install after every change, then the user types `/reload`.
   unsure, the answer is a keep or unknown mark. A wrong keep costs a bag slot;
   a wrong `X` costs the player a quest item. When several quests use an item,
   the most "keep it" answer wins.
-- **Marks are for quest-class items and the access list only.** Cloth, trade
+- **Marks are for quest-class items and the hand-picked list only.** Cloth, trade
   goods and gear get a number when a quest in the log asks for them, and never
   a mark. Tracking reputation or attunement progress is out of scope.
 - Every mark lives in the `MARKS` table: add a situation there, not as a
   special case in the tooltip, checklist or guide.
-- Dungeon keys and tools are a hand-picked list in `AccessItems.lua`. Item IDs
-  written from memory are often wrong: every line carries the item's exact
-  English name, which the addon checks in game.
+- Items the database cannot explain (dungeon keys, Forever's own repeatable
+  hand-ins) are a hand-picked list in `KnownItems.lua`. Item IDs written from
+  memory are often wrong: every line carries the item's exact English name,
+  which decides the match in game. When a player reports a wrong `?`, the fix
+  is usually one line there.
 - **Nothing may raise a Lua error in the player's face.** Every event handler,
   hook, timer and slash command goes through `Safe()`, which logs the error
   and reports it once. New entry points do the same.

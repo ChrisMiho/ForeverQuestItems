@@ -622,17 +622,20 @@ local MARKS = {
 local MARK_ORDER = { "safe", "future", "again", "event", "access", "unsure", "unknown" }
 
 
---[[ Access items: the hand-picked list in AccessItems.lua ]]--
+--[[ Known items: the hand-picked list in KnownItems.lua ]]--
 
-local accessByID, accessByName = {}, {}
-local accessCache = {} -- itemID -> entry | false, once the item's name is known
-local accessCount = 0
+local knownList = {}                 -- the usable lines of the list
+local knownByID, knownByName = {}, {}
+local knownCache = {}                -- itemID -> entry | false, once the item's name is known
 
-for _, entry in ipairs(type(ns) == "table" and type(ns.AccessItems) == "table" and ns.AccessItems or {}) do
-	if type(entry) == "table" and type(entry.id) == "number" and type(entry.name) == "string" then
-		accessByID[entry.id] = entry
-		accessByName[entry.name] = entry
-		accessCount = accessCount + 1
+for _, entry in ipairs(type(ns) == "table" and type(ns.KnownItems) == "table" and ns.KnownItems or {}) do
+	-- a line needs a name and a mark this addon has; anything else is skipped rather than trusted
+	if type(entry) == "table" and type(entry.name) == "string" and (entry.mark == "access" or entry.mark == "again") then
+		knownList[#knownList + 1] = entry
+		knownByName[entry.name] = entry
+		if type(entry.id) == "number" then
+			knownByID[entry.id] = entry
+		end
 	end
 end
 
@@ -640,47 +643,49 @@ end
 local locale = GetLocale and GetLocale()
 local ENGLISH = locale == "enUS" or locale == "enGB"
 
--- The list entry for an item, or nil. On an English client the name has the last word:
--- an ID whose name disagrees is ignored, and an item with a listed name counts whatever its ID.
-local function AccessEntry(itemID)
-	if type(itemID) ~= "number" or accessCount == 0 then return end
+-- The list entry for an item, or nil. On an English client the name decides: an item with a
+-- listed name counts whatever its ID, and an ID whose name disagrees is ignored.
+local function KnownEntry(itemID)
+	if type(itemID) ~= "number" or #knownList == 0 then return end
 
-	local cached = accessCache[itemID]
+	local cached = knownCache[itemID]
 	if cached ~= nil then
 		return cached or nil
 	end
 	if not ENGLISH then
-		return accessByID[itemID]
+		return knownByID[itemID]
 	end
 
 	local name = ItemName(itemID)
 	if not name then return end -- not loaded yet: ask again later
 
-	local entry = accessByName[name]
-	accessCache[itemID] = entry or false
+	local entry = knownByName[name]
+	knownCache[itemID] = entry or false
 	return entry
 end
 
 -- Which lines of the list check out, for /why dump
-local function AccessReport()
-	local good, bad = 0, {}
-	for id, entry in pairs(accessByID) do
-		local name = ItemName(id)
-		if not ENGLISH or name == entry.name then
+local function KnownReport()
+	local good, notes = 0, {}
+	for _, entry in ipairs(knownList) do
+		local name = entry.id and ItemName(entry.id)
+		if not entry.id then
+			notes[#notes + 1] = ("'%s' has no ID yet: it only works on an English client"):format(entry.name)
+		elseif not ENGLISH or name == entry.name then
 			good = good + 1
 		elseif name then
-			bad[#bad + 1] = ("%d is '%s', expected '%s'"):format(id, name, entry.name)
+			notes[#notes + 1] = ("%d is '%s', expected '%s'"):format(entry.id, name, entry.name)
 		else
-			bad[#bad + 1] = ("%d (%s) is not known to the client yet, or does not exist"):format(id, entry.name)
+			notes[#notes + 1] = ("%d (%s) is not known to the client yet, or does not exist"):format(entry.id, entry.name)
 		end
 	end
-	sort(bad)
-	return ("access list: %d of %d lines check out"):format(good, accessCount), bad
+	sort(notes)
+	return ("known items list: %d of %d lines check out"):format(good, #knownList), notes
 end
 
--- Items that can carry a mark: quest items, and anything on the access list
+-- Items that can carry a mark: quest items, and anything on the hand-picked list
 local function IsMarkable(itemID)
-	return IsQuestClass(itemID) or AccessEntry(itemID) ~= nil
+	return IsQuestClass(itemID) or KnownEntry(itemID) ~= nil
 end
 
 -- the quests that hand this item out as a reward, or nil
@@ -708,9 +713,9 @@ local function Classify(itemID)
 		return cached
 	end
 
-	local access = AccessEntry(itemID)
-	if access then
-		local result = { kind = "access", note = access.note, states = "on the access list" }
+	local known = KnownEntry(itemID)
+	if known then
+		local result = { kind = known.mark, note = known.note, states = "on the hand-picked list" }
 		classCache[itemID] = result
 		return result
 	end
@@ -1415,9 +1420,9 @@ local function BuildDumpText()
 		tostring(status.bagnon), tostring(status.blizzard), tostring(status.questLog))
 	out[#out + 1] = ("quest log buttons numbered: %s | item buttons tracked: %d | settled: %s | secret values: %s"):format(
 		tostring(status.stampCount), CountKeys(buttons), tostring(settled), tostring(issecretvalue ~= nil))
-	local accessLine, accessProblems = AccessReport()
-	out[#out + 1] = accessLine
-	for _, problem in ipairs(accessProblems) do
+	local knownLine, knownProblems = KnownReport()
+	out[#out + 1] = knownLine
+	for _, problem in ipairs(knownProblems) do
 		out[#out + 1] = "   " .. problem
 	end
 	out[#out + 1] = "item index: " .. (needIndex and (CountKeys(needIndex) .. " items")
