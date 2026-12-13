@@ -194,7 +194,7 @@ realprint("tooltip beads:", strip(table.concat(rawget(GameTooltip, "_lines") or 
 GameTooltip._link = "|Hitem:501:0|h"; rawset(GameTooltip, "_lines", nil)
 GameTooltip._scripts.OnTooltipSetItem(GameTooltip)
 realprint("tooltip paw:  ", strip(table.concat(rawget(GameTooltip, "_lines") or { "(nothing)" }, " / ")))
-for _, cmd in ipairs({ "", "", "guide", "guide", "dump", "help", "unknown", "unknown", "warn", "questlog", "minimap", "debug", "reset", "nonsense" }) do
+for _, cmd in ipairs({ "", "", "guide", "guide", "list", "list", "checklist", "dump", "help", "unknown", "unknown", "warn", "questlog", "minimap", "debug", "reset", "nonsense" }) do
 	SlashCmdList.WHYDOIHAVETHIS(cmd)
 end
 WhyDoIHaveThis_OnAddonCompartmentClick(nil, "LeftButton")

@@ -1838,7 +1838,7 @@ local function GuideText()
 		row(BANK_ICON, "One of the quest's items is in your bank."),
 		"",
 		"|cffffd100Chat commands|r |cffaaaaaa(optional)|r",
-		"   /why |cffffffffchecklist|r     /why guide |cffffffffthis window|r     /why help |cffffffffall commands|r",
+		"   /why |cffffffffthis window|r     /why list |cffffffffchecklist|r     /why help |cffffffffall commands|r",
 	}) do
 		lines[#lines + 1] = line
 	end
@@ -1983,7 +1983,9 @@ SlashCmdList.WHYDOIHAVETHIS = Safe("slash command", function(msg)
 
 	if not db then
 		print(PREFIX .. "not loaded yet.")
-	elseif msg == "" or msg == "list" then
+	elseif msg == "" or msg == "guide" or msg == "key" then
+		ToggleGuide()
+	elseif msg == "list" or msg == "checklist" then
 		ToggleList()
 	elseif msg == "unknown" then
 		Toggle("unknown", "X ! ? marks on items that match no quest in your log:")
@@ -1991,8 +1993,6 @@ SlashCmdList.WHYDOIHAVETHIS = Safe("slash command", function(msg)
 		Toggle("warn", "Warning when quest items are left in the bank:")
 	elseif msg == "questlog" or msg == "log" then
 		Toggle("questlog", "Numbers in the quest log:")
-	elseif msg == "guide" or msg == "key" then
-		ToggleGuide()
 	elseif msg == "minimap" then
 		Toggle("minimap", "Minimap button:")
 	elseif msg == "debug" then
@@ -2005,8 +2005,8 @@ SlashCmdList.WHYDOIHAVETHIS = Safe("slash command", function(msg)
 		Sync()
 		print(PREFIX .. "all quests renumbered.")
 	else
-		print(PREFIX .. VERSION .. " - /why opens the checklist window")
-		print("   /why guide - what the marks mean, with clickable options")
+		print(PREFIX .. VERSION .. " - /why opens the guide: what the marks mean, with clickable options")
+		print("   /why list - checklist of every quest, its items, and where they are")
 		print("   /why minimap - toggle the minimap button")
 		print("   /why questlog - toggle numbers in the quest log (" .. BANK_ICON .. " = one of its items is in your bank)")
 		print("   /why unknown - toggle the X ! ? marks on items with no quest in your log")
@@ -2074,7 +2074,7 @@ function handlers.PLAYER_LOGIN()
 	if not status.bagnon then
 		Log("Bagnon not found, only the default bags get numbers")
 	end
-	print(("|cff66ccffWhyDoIHaveThis|r %s loaded. Type |cffffffff/why guide|r to get started."):format(VERSION))
+	print(("|cff66ccffWhyDoIHaveThis|r %s loaded. Type |cffffffff/why|r to get started."):format(VERSION))
 end
 
 function handlers.PLAYER_ENTERING_WORLD()
