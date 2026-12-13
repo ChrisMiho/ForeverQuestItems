@@ -13,7 +13,7 @@ asks for it. Fields CurseForge words differently are easy to match by meaning.
 | Summary | `Shows which quest every quest item in your bags and bank is for, and which ones are safe to destroy.` |
 | Main category | Quests & Leveling |
 | Additional categories | Bags & Inventory |
-| License | MIT License |
+| License | GNU General Public License version 3 (GPLv3) |
 | Language | English |
 
 The summary is 100 characters. If the name with a question mark is refused or
