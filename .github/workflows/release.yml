@@ -1,6 +1,6 @@
 name: Release
 
-# Runs when a version tag such as v0.8.0 is pushed. The packager stamps the
+# Runs when a version tag such as v1.0.0 is pushed. The packager stamps the
 # version into the .toc, builds the zip and attaches it to a GitHub release.
 on:
   push:

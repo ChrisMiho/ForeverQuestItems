@@ -1899,10 +1899,7 @@ function handlers.PLAYER_LOGIN()
 	if not status.bagnon then
 		Log("Bagnon not found, only the default bags get numbers")
 	end
-	print(PREFIX .. VERSION .. " loaded. "
-		.. (db.opts.minimap and "Click the note icon on your minimap or type " or "Type ")
-		.. "|cffffffff/why guide|r to see what the marks mean. |cffffffff/why|r opens the checklist, "
-		.. "|cffffffff/why help|r lists the commands.")
+	print(("|cff66ccffWhyDoIHaveThis|r %s loaded. Type |cffffffff/why guide|r to get started."):format(VERSION))
 end
 
 function handlers.PLAYER_ENTERING_WORLD()

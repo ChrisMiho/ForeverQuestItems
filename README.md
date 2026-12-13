@@ -136,8 +136,8 @@ otherwise. New files must be `git add`ed before they appear in a build.
 3. Tag and push the tag:
 
    ```bash
-   git tag v0.8.0
-   git push origin v0.8.0
+   git tag v1.0.0
+   git push origin v1.0.0
    ```
 
 The Release workflow builds the zip and attaches it to a new GitHub release,

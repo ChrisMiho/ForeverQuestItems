@@ -5,10 +5,15 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-12
+
+The first release. The addon gets its name, a guide window and a minimap
+button, so it can be used without typing a command.
+
 ### Added
 - Guide: a window that explains every mark on your items and in the quest log, with tick boxes for the options and a button for the checklist. Open it with `/why guide`.
 - Minimap button: left-click for the guide, right-click for the checklist, drag to move it. `/why minimap` hides it. The addon is also in the addon list next to the minimap.
-- Login: one chat line confirms the addon loaded, points to the minimap button and names the guide, checklist and help commands.
+- Login: one short chat line gives the addon's name and version and the command to get started, `/why guide`.
 
 ### Changed
 - Name: the addon is now called **WhyDoIHaveThis** (it was Forever Quest Items), and its chat command is `/why` instead of `/fqi`. `/whydoihavethis` works as the long form.
