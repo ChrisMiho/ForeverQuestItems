@@ -5,6 +5,9 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- Windows: the guide and the checklist no longer open on top of each other. Opening one closes the other, including through the guide's "Open checklist" button.
+
 ### Changed
 - Commands: `/why` now opens the guide, the window that explains everything. The checklist moved to `/why list`. The minimap button is unchanged: left-click for the guide, right-click for the checklist.
 - Guide: the lines explaining the numbers on items now say plainly that the number is the quest's number in your quest log.

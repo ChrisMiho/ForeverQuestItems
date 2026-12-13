@@ -1361,6 +1361,7 @@ local function NewWindow(name, title, width, height)
 	f:SetSize(width, height)
 	f:SetPoint("CENTER", 0, 40)
 	f:SetFrameStrata("HIGH")
+	f:SetToplevel(true) -- clicking a window brings it in front of the other
 	f:SetMovable(true)
 	f:EnableMouse(true)
 	f:SetClampedToScreen(true)
@@ -1404,6 +1405,9 @@ local function ToggleList()
 	end
 
 	listFrame:SetShown(not listFrame:IsShown())
+	if listFrame:IsShown() and guideFrame then
+		guideFrame:Hide() -- the two windows sit in the same place: only one at a time
+	end
 	RefreshList()
 end
 
@@ -1885,7 +1889,9 @@ local function ToggleGuide()
 		open:SetText("Open checklist")
 		open:SetScript("OnClick", Safe("guide checklist", function()
 			if not (listFrame and listFrame:IsShown()) then
-				ToggleList()
+				ToggleList() -- which also closes this window
+			else
+				f:Hide()
 			end
 		end))
 
@@ -1898,6 +1904,9 @@ local function ToggleGuide()
 	end
 
 	guideFrame:SetShown(not guideFrame:IsShown())
+	if guideFrame:IsShown() and listFrame then
+		listFrame:Hide() -- only one of the two windows at a time
+	end
 	guideFrame:Refresh()
 end
 
