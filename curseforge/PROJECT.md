@@ -57,12 +57,17 @@ Upload in this order. The first is the one shown in search results.
 
 | Addon | Relation | Why |
 |---|---|---|
-| Questie | Optional dependency | Supplies the quest database. Strongly recommended. |
-| QuestieDB | Optional dependency, if it has its own CurseForge page | The database on its own is enough. |
-| Bagnon | Optional dependency | Numbers on Bagnon's buttons, and its memory of the bank. |
+| [QuestieDB](https://www.curseforge.com/wow/addons/questiedb) | **Required dependency** | The quest database. The CurseForge app then installs it with the addon and keeps it updated by itself. |
+| [Questie](https://www.curseforge.com/wow/addons/questie) | Optional dependency | Adds seasonal event information. |
+| [Bagnon](https://www.curseforge.com/wow/addons/bagnon) | Optional dependency | Numbers on Bagnon's buttons, and its memory of the bank. |
 
-None of them is a required dependency: the addon loads and numbers items
-without any of them.
+QuestieDB is required, not bundled. It stays its own addon with its own
+updates, so players get its newest quest data without a new release of this
+addon. This is how Questie itself lists it.
+
+Set the relations by hand for the first file. After automatic uploads are
+switched on, `.pkgmeta` sets them on every release (`required-dependencies`
+and `optional-dependencies`).
 
 ## The first file
 

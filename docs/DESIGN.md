@@ -227,13 +227,19 @@ between the two is a possible later addition.
 | Source | Needed? | Gives |
 |---|---|---|
 | The game's quest log | always | Quests, objective text, the zone header a quest sits under |
-| QuestieDB | strongly recommended | Which items every quest uses, repeatable flags, rewards, race and class limits, quest chains, and what drops or holds each item |
+| QuestieDB | required, installed separately | Which items every quest uses, repeatable flags, rewards, race and class limits, quest chains, and what drops or holds each item |
 | Questie | optional | Seasonal events, and its do-not-show list of quests |
 | Bagnon | optional | Numbers on Bagnon's buttons, and the bank contents it remembers between sessions |
 | The addon's own memory | always | Bank contents from your last visit, items a quest handed you, leftovers of quests that left the log |
 
-QuestieDB alone must be enough. Without it, numbers still work for items named
-in a quest's objectives, and every other quest item shows the grey `?`.
+QuestieDB is required and never bundled. It is listed as a required dependency
+on CurseForge, which installs and updates it alongside this addon, so players
+always have its newest data without a release of this addon. In the `.toc` it
+is an optional dependency (this is also how Questie declares it): that still
+loads QuestieDB first, and it lets the addon load and explain itself when
+QuestieDB is missing, instead of being silently disabled by the game. In that
+case numbers still work for items named in a quest's objectives, and every
+other quest item shows the grey `?`. Questie itself is not needed.
 
 ## Known gaps
 

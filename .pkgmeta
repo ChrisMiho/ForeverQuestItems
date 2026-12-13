@@ -7,6 +7,15 @@ ignore:
   - curseforge
   - CLAUDE.md
 
+# What CurseForge lists and installs alongside this addon. These are CurseForge
+# project slugs. QuestieDB is never bundled: it is its own addon, so players
+# always get its newest data without a new release of this one.
+required-dependencies:
+  - questiedb
+optional-dependencies:
+  - questie
+  - bagnon
+
 manual-changelog:
   filename: CHANGELOG.md
   markup-type: markdown

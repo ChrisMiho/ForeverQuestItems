@@ -111,8 +111,10 @@ What the addon may do:
 - **Nothing may raise a Lua error in the player's face.** Every event handler,
   hook, timer and slash command goes through `Safe()`, which logs the error
   and reports it once. New entry points do the same.
-- QuestieDB alone must be enough. Questie and Bagnon are optional extras, and
-  the addon must work with neither.
+- QuestieDB is required but never bundled or copied: it is a separate addon
+  that updates on its own (a required dependency on CurseForge, an optional
+  one in the `.toc` so the addon can still load and say what is missing).
+  Questie and Bagnon are optional extras, and the addon must work with neither.
 
 Where things go:
 

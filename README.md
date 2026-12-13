@@ -65,11 +65,16 @@ Everything below can also be done from that guide window.
 
 ## Requirements
 
-- **QuestieDB** (strongly recommended). It is the quest database the addon
-  reads to learn which items belong to which quest. Installing Questie gives
-  you QuestieDB; QuestieDB alone is enough.
-- Without QuestieDB the numbers still work for items named in a quest's
-  objectives, but every other quest item shows `?`.
+- **[QuestieDB](https://www.curseforge.com/wow/addons/questiedb) is required.**
+  It is the quest database the addon reads to learn which items belong to
+  which quest, where they come from, and which quests are finished. It is a
+  separate addon and is never bundled with this one, so it updates on its own
+  and the addon always works from its newest data. The CurseForge app installs
+  it for you; if you install by hand, install it too. Installing Questie also
+  gives you QuestieDB, but Questie itself is not needed.
+- If QuestieDB is missing, the addon still loads and says so in chat. Numbers
+  then only work for items named in a quest's objectives, and every other
+  quest item shows `?`.
 - **Bagnon** is optional. With it, the numbers appear on Bagnon's buttons, and
   the bank contents Bagnon remembers are used before you have visited the bank.
 

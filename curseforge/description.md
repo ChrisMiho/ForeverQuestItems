@@ -47,7 +47,7 @@ Type `/why`, or click the gold question mark on your minimap. That opens the gui
 
 ## What you need
 
-- **Questie** (or QuestieDB alone) is strongly recommended. Its quest database is how the addon knows which items belong to which quest. Without it, numbers still work for items named in a quest's objectives, but every other quest item shows the grey `?`.
+- **[QuestieDB](https://www.curseforge.com/wow/addons/questiedb) is required.** It is the quest database: how the addon knows which items belong to which quest, where they drop, and which quests are finished. The CurseForge app installs it for you and keeps it up to date on its own, so the addon always works from the newest quest data. If you install by hand, install QuestieDB too. You do not need Questie itself, though it adds the names of seasonal events.
 - **Bagnon** is optional. The numbers appear on Bagnon's buttons, and the bank contents Bagnon remembers are used before you have visited the bank. Without Bagnon the addon uses the default bags and bank, and learns your bank the first time you open it.
 
 ## Good to know
