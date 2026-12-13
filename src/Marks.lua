@@ -52,7 +52,8 @@ local MARKS = {
 	unsure = {
 		mark = WARNING_ICON, -- the one mark that is not a letter: a quest is named, so read the tooltip
 		tip = "|cffff9a3cNot sure|r - a quest is known for it, but not whether you still need it:",
-		group = WARNING_ICON .. "  |cffff9a3cNot sure|r |cffaaaaaa- a quest is known for it, but not whether you still need it|r",
+		group = WARNING_ICON .. "  |cffff9a3cNot sure|r "
+			.. "|cffaaaaaa- a quest is known for it, but not whether you still need it|r",
 		guide = "Not sure: a quest is known for it, but not whether you still need it. Check the tooltip.",
 	},
 	unknown = {
