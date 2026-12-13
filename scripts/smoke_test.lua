@@ -4,6 +4,18 @@
 -- it should. Run from the repo root:  luajit scripts/smoke_test.lua   (or lua5.1)
 
 local repo = arg[1] or "."
+
+-- The game (and LuaJIT) pass extra arguments through xpcall; plain Lua 5.1 does not.
+do
+	local _, echoed = xpcall(function(value) return value end, function() end, 1)
+	if echoed ~= 1 then
+		local plain = xpcall
+		function xpcall(fn, handler, ...)
+			local args, count = { ... }, select("#", ...)
+			return plain(function() return fn(unpack(args, 1, count)) end, handler)
+		end
+	end
+end
 local printed, timers, frames = {}, {}, {}
 local realprint = print
 function print(...) local t = {} for i = 1, select("#", ...) do t[i] = tostring((select(i, ...))) end printed[#printed + 1] = table.concat(t, " ") end
