@@ -35,7 +35,7 @@ It never deletes, sells or moves anything. It labels; you decide.
 
 ## Getting started
 
-Type `/why`, or click the note icon on your minimap. That opens the guide: a key to every mark, with tick boxes for the options. You do not need to remember any other command.
+Type `/why`, or click the gold question mark on your minimap. That opens the guide: a key to every mark, with tick boxes for the options. You do not need to remember any other command.
 
 | Command | What it does |
 |---|---|

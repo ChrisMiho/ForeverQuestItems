@@ -4,7 +4,7 @@
 ## Author: ChrisMiho
 ## Version: @project-version@
 ## Category: Quests
-## IconTexture: Interface\Icons\INV_Misc_Note_01
+## IconTexture: Interface\AddOns\WhyDoIHaveThis\media\icon.png
 ## OptionalDeps: QuestieDB, Questie, BagBrother, Bagnon
 ## AddonCompartmentFunc: WhyDoIHaveThis_OnAddonCompartmentClick
 ## SavedVariablesPerCharacter: WhyDoIHaveThisDB

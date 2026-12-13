@@ -2,7 +2,8 @@
 """Build the images for the CurseForge listing.
 
 Reads the cleaned screenshots in curseforge/screenshots/ (names already blurred)
-and writes the finished images to curseforge/images/.
+and writes the finished images to curseforge/images/. It also writes the two
+icons the addon shows in game (addon list and minimap button) to media/.
 
     python scripts/make_listing_images.py
 
@@ -281,16 +282,34 @@ def image_logo():
     image.save(os.path.join(OUT, "logo.png"))
 
 
+def image_game_icons():
+    """The icons the addon itself shows in game. The game wants power-of-two sizes."""
+    media = os.path.join(ROOT, "media")
+    os.makedirs(media, exist_ok=True)
+
+    # addon list icon: the logo, square
+    Image.open(os.path.join(OUT, "logo.png")).resize((128, 128), Image.LANCZOS).save(os.path.join(media, "icon.png"))
+
+    # minimap button: round, with clear corners, and only the question mark (the 3 is unreadable that small)
+    big = 256
+    image = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    draw.ellipse((4, 4, big - 4, big - 4), fill=(16, 17, 22, 255))
+    draw.text((big / 2, big / 2 + 6), "?", font=font(250, bold=True), fill=GOLD, anchor="mm", stroke_width=8, stroke_fill=(0, 0, 0))
+    image.resize((64, 64), Image.LANCZOS).save(os.path.join(media, "minimap.png"))
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     missing = [name for name in ("bags.png", "checklist.png") if not os.path.exists(os.path.join(SHOTS, name))]
     if missing:
         print("missing screenshots in %s: %s" % (SHOTS, ", ".join(missing)))
         return 1
-    for build in (image_bags, image_marks, image_checklist, image_how, image_logo):
+    for build in (image_bags, image_marks, image_checklist, image_how, image_logo, image_game_icons):
         build()
     for name in sorted(os.listdir(OUT)):
         print("wrote curseforge/images/" + name)
+    print("wrote media/icon.png and media/minimap.png")
     return 0
 
 
