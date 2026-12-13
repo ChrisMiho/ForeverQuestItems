@@ -9,45 +9,82 @@ if ns.disabled then return end -- unsupported client, see Util.lua
 local CountKeys, ItemLink, ItemName, Safe, VERSION = ns.CountKeys, ns.ItemLink, ns.ItemName, ns.Safe, ns.VERSION
 local buttons, status, QuestLabel, Classify = ns.buttons, ns.status, ns.QuestLabel, ns.Classify
 local IsMarkable, KnownReport, MARKS, MARK_ORDER = ns.IsMarkable, ns.KnownReport, ns.MARKS, ns.MARK_ORDER
-local Describe, Lookup, CountBags, RefreshButtons = ns.Describe, ns.Lookup, ns.CountBags, ns.RefreshButtons
+local Lookup, CountBags, RefreshButtons = ns.Lookup, ns.CountBags, ns.RefreshButtons
 local BANK_ICON, StampQuestLog = ns.BANK_ICON, ns.StampQuestLog
+local Secret, Tag, ItemSource = ns.Secret, ns.Tag, ns.ItemSource
 
 local listFrame, dumpFrame, guideFrame, minimapButton
 
 
---[[ Checklist ]]--
+--[[ Checklist: one collapsible section per zone, like the quest log ]]--
 
-local function BuildListText()
+local OTHER = "\001other" -- section key for quest items that match no quest; cannot collide with a zone name
+local PLUS, MINUS = "Interface\\Buttons\\UI-PlusButton-Up", "Interface\\Buttons\\UI-MinusButton-Up"
+local LIST_WIDTH = 410
+
+-- How far along each counted item of a quest is, by item name, read from the quest's own
+-- objectives ("Item Name: 3/8" or "3/8 Item Name").
+local function ObjectiveProgress(questID)
+	local progress = {}
+	if not (C_QuestLog and C_QuestLog.GetQuestObjectives) then return progress end
+
+	local objectives = C_QuestLog.GetQuestObjectives(questID)
+	for _, objective in pairs(type(objectives) == "table" and objectives or {}) do
+		local text = objective.text
+		if objective.type == "item" and type(text) == "string" and not Secret(text) then
+			local name = text:match("^(.-):%s*%d+%s*/%s*%d+") or text:match("^%d+%s*/%s*%d+%s+(.+)$")
+			local have, need = text:match("(%d+)%s*/%s*(%d+)")
+			name = name and strtrim(name)
+			if name and name ~= "" and have and need then
+				progress[name] = { have = tonumber(have), need = tonumber(need) }
+			end
+		end
+	end
+	return progress
+end
+
+local function QuestIsReady(questID)
+	if C_QuestLog and C_QuestLog.IsComplete then
+		local ok, complete = pcall(C_QuestLog.IsComplete, questID)
+		return ok and complete == true
+	end
+	return false
+end
+
+-- The zone the player is standing in, to list it first
+local function CurrentZone()
+	local zone = GetRealZoneText and GetRealZoneText()
+	return type(zone) == "string" and not Secret(zone) and zone or nil
+end
+
+-- Returns the sections to show, in order: { key, title, summary, text }
+local function ChecklistSections()
 	local bags = CountBags()
-	local out = {}
-	local order = {}
+	local zones, order = {}, {}
+
+	local spots = {}
 	for n in pairs(ns.db.slots) do
-		order[#order + 1] = n
+		spots[#spots + 1] = n
 	end
-	sort(order)
+	sort(spots)
 
-	local function where(itemID)
-		local inBags, inBank = bags[itemID] or 0, ns.db.bank[itemID] or 0
-		local parts = {}
-		if inBags > 0 then
-			parts[#parts + 1] = ("|cff7dff5abags %d|r"):format(inBags)
-		end
-		if inBank > 0 then
-			parts[#parts + 1] = ("|cffff5050BANK %d|r"):format(inBank)
-		end
-		return #parts > 0 and table.concat(parts, "  ") or "|cff777777none|r"
-	end
-
-	for _, n in ipairs(order) do
+	for _, n in ipairs(spots) do
 		local slot = ns.db.slots[n]
-		out[#out + 1] = Describe(n)
+		local zone = slot.zone or "Other quests"
+		local section = zones[zone]
+		if not section then
+			section = { key = zone, title = zone, quests = 0, need = 0, bank = 0, empty = 0, lines = {} }
+			zones[zone] = section
+			order[#order + 1] = zone
+		end
+		section.quests = section.quests + 1
 
-		local shownNames, any = {}, false
+		-- the quest's items: those the database names, plus held items matched by objective name
 		local ids = {}
 		for itemID in pairs(slot.items or {}) do
 			ids[itemID] = true
 		end
-		for _, source in ipairs({ bags, ns.db.bank }) do -- items matched by objective name only
+		for _, source in ipairs({ bags, ns.db.bank }) do
 			for itemID in pairs(source) do
 				local name = ItemName(itemID)
 				if name and slot.names and slot.names[name] then
@@ -56,6 +93,8 @@ local function BuildListText()
 			end
 		end
 
+		local progress = ObjectiveProgress(slot.id)
+		local itemLines, shownNames, questNeeds = {}, {}, false
 		for itemID in pairs(ids) do
 			local name = ItemName(itemID)
 			if name then
@@ -63,70 +102,215 @@ local function BuildListText()
 			elseif C_Item and C_Item.RequestLoadItemDataByID then
 				C_Item.RequestLoadItemDataByID(itemID)
 			end
-			out[#out + 1] = ("        %s   %s"):format(ItemLink(itemID) or name or ("item " .. itemID), where(itemID))
-			any = true
+
+			local counted = name and progress[name]
+			local inBags, inBank = bags[itemID] or 0, ns.db.bank[itemID] or 0
+			local state
+			if counted then
+				local done = counted.have >= counted.need
+				state = ("|cff%s%d/%d|r"):format(done and "7dff5a" or "aaaaaa", counted.have, counted.need)
+			elseif inBags > 0 then
+				state = ("|cff7dff5ain bags %d|r"):format(inBags)
+			else
+				state = "|cff777777none|r"
+			end
+			if inBank > 0 then
+				state = state .. ("  |cffff5050%d in bank|r"):format(inBank)
+				section.bank = section.bank + 1
+			end
+
+			local line = ("      %s   %s"):format(ItemLink(itemID) or name or ("item " .. itemID), state)
+			local missing = (counted and counted.have < counted.need) or (not counted and inBags == 0)
+			if missing and inBank == 0 then
+				questNeeds = true
+				local from = ItemSource(itemID)
+				if from then
+					line = line .. "\n            |cff6fb7ff" .. from .. "|r"
+				end
+			end
+			itemLines[#itemLines + 1] = line
 		end
 		for name in pairs(slot.names or {}) do
 			if not shownNames[name] then
-				out[#out + 1] = ("        %s   |cff777777none|r"):format(name)
-				any = true
+				local counted = progress[name]
+				itemLines[#itemLines + 1] = ("      %s   |cff777777%s|r"):format(name,
+					counted and (counted.have .. "/" .. counted.need) or "none")
+				questNeeds = questNeeds or not counted or counted.have < counted.need
 			end
 		end
-		if not any then
-			out[#out + 1] = "        |cff777777no quest items known|r"
+
+		if #itemLines == 0 then
+			section.empty = section.empty + 1
+		else
+			sort(itemLines)
+			local ready = QuestIsReady(slot.id)
+			section.lines[#section.lines + 1] = ("%s  |cffffffff%s|r%s"):format(Tag(n), slot.title or ("Quest " .. slot.id),
+				ready and "  |cff7dff5aready|r" or "")
+			for _, line in ipairs(itemLines) do
+				section.lines[#section.lines + 1] = line
+			end
+			if questNeeds and not ready then
+				section.need = section.need + 1
+			end
 		end
 	end
 
-	if #order == 0 then
-		out[1] = "|cff777777Your quest log is empty.|r"
+	-- the zone you are in first, then the rest by name
+	local here = CurrentZone()
+	sort(order, function(a, b)
+		if (a == here) ~= (b == here) then
+			return a == here
+		end
+		return a < b
+	end)
+
+	local sections = {}
+	for _, zone in ipairs(order) do
+		local section = zones[zone]
+		if section.empty > 0 then
+			section.lines[#section.lines + 1] = ("|cff777777+ %d %s with no items|r"):format(section.empty,
+				section.empty == 1 and "quest" or "quests")
+		end
+		local summary = ("%d %s"):format(section.quests, section.quests == 1 and "quest" or "quests")
+		if section.need > 0 then
+			summary = summary .. (", %d still need items"):format(section.need)
+		end
+		if section.bank > 0 then
+			summary = summary .. (", |cffff5050%d in bank|r"):format(section.bank)
+		end
+		sections[#sections + 1] = { key = zone, title = zone, summary = summary, text = table.concat(section.lines, "\n") }
 	end
 
-	-- quest items that belong to nothing in the log
-	local groups = { wait = {} }
-	local listed = {}
+	-- quest items that belong to nothing in the log, grouped by mark
+	local groups, listed, total = { wait = {} }, {}, 0
 	for _, source in ipairs({ bags, ns.db.bank }) do
 		for itemID in pairs(source) do
 			if not listed[itemID] and IsMarkable(itemID) and not Lookup(itemID) then
 				listed[itemID] = true
+				total = total + 1
 				local class = Classify(itemID)
-				local line = ("        %s   %s"):format(ItemLink(itemID) or ItemName(itemID) or ("item " .. itemID), where(itemID))
+				local inBags, inBank = bags[itemID] or 0, ns.db.bank[itemID] or 0
+				local where = (inBags > 0 and ("|cff7dff5ain bags %d|r"):format(inBags) or "")
+					.. (inBank > 0 and ("  |cffff5050%d in bank|r"):format(inBank) or "")
+				local line = ("      %s   %s"):format(ItemLink(itemID) or ItemName(itemID) or ("item " .. itemID), where)
 				if class.note then
-					line = line .. "\n              |cffaaaaaa" .. class.note .. "|r"
+					line = line .. "\n            |cffaaaaaa" .. class.note .. "|r"
 				elseif class.quests and class.quests[1] then
-					line = line .. "\n              |cffaaaaaa" .. (class.starts and "starts " or "") ..
+					line = line .. "\n            |cffaaaaaa" .. (class.starts and "starts " or "") ..
 						(class.reward and "reward from " or "") ..
 						QuestLabel(class.starts or class.quests[1]) .. "|r"
 				elseif class.label then
-					line = line .. "\n              |cffaaaaaa" .. class.label .. "|r"
+					line = line .. "\n            |cffaaaaaa" .. class.label .. "|r"
 				end
 				groups[class.kind] = groups[class.kind] or {}
 				tinsert(groups[class.kind], line)
 			end
 		end
 	end
-	for _, kind in ipairs(MARK_ORDER) do
-		local lines = groups[kind]
-		if lines then
-			sort(lines)
-			out[#out + 1] = ""
-			out[#out + 1] = MARKS[kind].group
-			for _, line in ipairs(lines) do
-				out[#out + 1] = line
+	if total > 0 then
+		local lines = {}
+		for _, kind in ipairs(MARK_ORDER) do
+			if groups[kind] then
+				sort(groups[kind])
+				lines[#lines + 1] = MARKS[kind].group
+				for _, line in ipairs(groups[kind]) do
+					lines[#lines + 1] = line
+				end
 			end
 		end
+		if #groups.wait > 0 then
+			lines[#lines + 1] = ("|cff999999Still checking %d more quest items...|r"):format(#groups.wait)
+		end
+		sections[#sections + 1] = {
+			key = OTHER, title = "Items for no quest in your log",
+			summary = ("%d %s"):format(total, total == 1 and "item" or "items"), text = table.concat(lines, "\n"),
+		}
 	end
-	if #groups.wait > 0 then
-		out[#out + 1] = ""
-		out[#out + 1] = ("|cff999999Still checking %d more quest items...|r"):format(#groups.wait)
+	return sections
+end
+
+local headers, bodies = {}, {}
+
+local function SectionHeader(parent, index)
+	local header = headers[index]
+	if header then return header end
+
+	header = CreateFrame("Button", nil, parent)
+	header:SetSize(LIST_WIDTH, 22)
+
+	local shade = header:CreateTexture(nil, "BACKGROUND")
+	shade:SetAllPoints(header)
+	shade:SetColorTexture(1, 1, 1, .07)
+	local glow = header:CreateTexture(nil, "HIGHLIGHT")
+	glow:SetAllPoints(header)
+	glow:SetColorTexture(1, 1, 1, .08)
+
+	header.icon = header:CreateTexture(nil, "ARTWORK")
+	header.icon:SetSize(14, 14)
+	header.icon:SetPoint("LEFT", 4, 0)
+	header.title = header:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	header.title:SetPoint("LEFT", 24, 0)
+	header.count = header:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	header.count:SetPoint("RIGHT", -6, 0)
+
+	-- this is our own frame, so keeping the section key on it taints nothing
+	header:SetScript("OnClick", Safe("checklist section", function(self)
+		if self.key then
+			ns.db.collapsed[self.key] = not ns.db.collapsed[self.key] or nil
+			ns.RefreshList()
+		end
+	end))
+	headers[index] = header
+	return header
+end
+
+local function SectionBody(parent, index)
+	local body = bodies[index]
+	if not body then
+		body = parent:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+		body:SetWidth(LIST_WIDTH - 26)
+		body:SetJustifyH("LEFT")
+		body:SetSpacing(3)
+		bodies[index] = body
 	end
-	return table.concat(out, "\n")
+	return body
 end
 
 function ns.RefreshList()
-	if listFrame and listFrame:IsShown() then
-		listFrame.text:SetText(BuildListText())
-		listFrame.child:SetHeight(listFrame.text:GetStringHeight() + 10)
+	if not (listFrame and listFrame:IsShown()) then return end
+
+	local sections = ChecklistSections()
+	local child, y = listFrame.child, -4
+	listFrame.empty:SetShown(#sections == 0)
+
+	for index, section in ipairs(sections) do
+		local collapsed = ns.db.collapsed[section.key]
+		local header = SectionHeader(child, index)
+		header.key = section.key
+		header.icon:SetTexture(collapsed and PLUS or MINUS)
+		header.title:SetText(section.title)
+		header.count:SetText(section.summary)
+		header:ClearAllPoints()
+		header:SetPoint("TOPLEFT", 0, y)
+		header:Show()
+		y = y - 26
+
+		local body = SectionBody(child, index)
+		if collapsed then
+			body:Hide()
+		else
+			body:SetText(section.text)
+			body:ClearAllPoints()
+			body:SetPoint("TOPLEFT", 22, y)
+			body:Show()
+			y = y - (body:GetStringHeight() or 0) - 12
+		end
 	end
+	for index = #sections + 1, #headers do
+		headers[index]:Hide()
+		bodies[index]:Hide()
+	end
+	child:SetHeight(-y + 10)
 end
 
 local function NewWindow(name, title, width, height)
@@ -164,16 +348,15 @@ local function ToggleList()
 		local f = NewWindow("WhyDoIHaveThisFrame", "Why Do I Have This? - checklist", 460, 480)
 
 		local child = CreateFrame("Frame", nil, f.scroll)
-		child:SetSize(410, 10)
+		child:SetSize(LIST_WIDTH, 10)
 		f.scroll:SetScrollChild(child)
 
-		local text = child:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-		text:SetPoint("TOPLEFT", 4, -4)
-		text:SetWidth(402)
-		text:SetJustifyH("LEFT")
-		text:SetSpacing(3)
+		local empty = child:CreateFontString(nil, "OVERLAY", "GameFontDisable")
+		empty:SetPoint("TOPLEFT", 4, -4)
+		empty:SetText("Your quest log is empty.")
+		empty:Hide()
 
-		f.child, f.text = child, text
+		f.child, f.empty = child, empty
 		listFrame = f
 	end
 
@@ -449,6 +632,7 @@ end
 
 -- Shared with the other files
 ns.ToggleList = ToggleList
+ns.ChecklistSections = ChecklistSections -- for the smoke test
 ns.ShowDump = ShowDump
 ns.SetOption = SetOption
 ns.ToggleGuide = ToggleGuide

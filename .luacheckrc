@@ -44,6 +44,7 @@ read_globals = {
 	"GetLocale",
 	"GetNumQuestLogEntries",
 	"GetQuestLogTitle",
+	"GetRealZoneText",
 	"GetTime",
 	"IsQuestFlaggedCompleted",
 	"KEYRING_CONTAINER",

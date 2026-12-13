@@ -40,7 +40,7 @@ Type `/why`, or click the gold question mark on your minimap. That opens the gui
 | Command | What it does |
 |---|---|
 | `/why` | The guide: what every mark means, and the options. |
-| `/why list` | The checklist: every quest, its items, and how many are in your bags and bank. |
+| `/why list` | The checklist: your quests by zone, each item's progress, what is in the bank, and where to get what you are missing. |
 | `/why help` | Every command. |
 
 ![The checklist](https://raw.githubusercontent.com/ChrisMiho/WhyDoIHaveThis/main/curseforge/images/03-checklist.png)

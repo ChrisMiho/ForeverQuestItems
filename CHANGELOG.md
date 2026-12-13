@@ -5,6 +5,13 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- Checklist: quests are grouped by zone, as in the quest log, with the zone you are in first. Click a zone to collapse it; it stays that way between sessions. Each zone's header shows how many quests it has, how many still need items, and how many items are in the bank.
+- Checklist: each item shows how far along it is (`3/8`) instead of only a bag count. Quests with no items fold into one line per zone.
+
+### Added
+- Checklist: an item you still need, and do not have in the bank, shows where it comes from: what drops, holds or sells it, and the zone.
+
 ## [1.0.4] - 2026-12-13
 
 No change to the addon itself.

@@ -34,6 +34,10 @@ To replace or add one: crop it to the addon's own window, blur any character,
 guild or friend name (the bag title carries the character's name), save it in
 `screenshots/`, and rebuild.
 
+**`checklist.png` is out of date.** It shows the checklist before it was
+grouped into collapsible zones, so image 03 no longer matches the addon. Take a
+new screenshot of `/why list` and rebuild.
+
 Worth taking, to make the listing stronger:
 
 1. **The guide window** (`/why`). The existing screenshot of it predates the

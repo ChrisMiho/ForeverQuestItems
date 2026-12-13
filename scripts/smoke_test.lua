@@ -59,6 +59,7 @@ function wipe(t) for k in pairs(t) do t[k] = nil end return t end
 function tContains(t, v) for _, x in ipairs(t) do if x == v then return true end end return false end
 function GetTime() return os.clock() end
 function GetLocale() return "enUS" end
+function GetRealZoneText() return "Mount Hyjal" end
 function GetBuildInfo() return "1.60.1", "71346", "", 16001 end
 function GetCursorPosition() return 10, 10 end
 function UnitRace() return "Orc", "Orc", 2 end
@@ -72,13 +73,15 @@ local ITEMS = { [501] = { "Bear Paw", 12 }, [502] = { "Rep Token", 12 }, [503] =
 	[263439] = { "Deadwood Tribal Beads", 12 }, [12344] = { "Seal of Ascension", 4 }, [508] = { "Future Thing", 12 },
 	-- leftovers the database knows nothing about: only the addon's own memory ties them to a quest
 	[509] = { "Plain Leftover", 12 }, [510] = { "Chain Leftover", 12 }, [511] = { "Twin Leftover", 12 },
-	[512] = { "Confirmed Junk", 12 } }
+	[512] = { "Confirmed Junk", 12 },
+	[513] = { "Wolf Fang", 12 } } -- needed by quest 101, not in the bags: the checklist says where to get it
+local NOT_HELD = { [513] = true }
 C_Item = {
 	GetItemInfo = function(id) local i = ITEMS[id]; if i then return i[1], "[" .. i[1] .. "]" end end,
 	GetItemInfoInstant = function(id) local i = ITEMS[id]; return id, nil, nil, nil, nil, i and i[2] end,
 }
 local bag = {}
-for id in pairs(ITEMS) do bag[#bag + 1] = id end
+for id in pairs(ITEMS) do if not NOT_HELD[id] then bag[#bag + 1] = id end end
 table.sort(bag)
 -- bag 0 is the backpack; bag 5 is the first bank bag (4 equipped bags in this mock) and holds a Bear Paw
 local containers = { [0] = bag, [5] = { 501 } }
@@ -97,11 +100,16 @@ C_QuestLog = {
 	GetInfo = function(i) return LOG[i] end,
 	IsOnQuest = function(q) return q == 100 or q == 101 end,
 	GetTitleForQuestID = function(q) return "Quest " .. q end,
-	GetQuestObjectives = function(q) return q == 100 and { { type = "item", text = "Bear Paw: 0/5" } } or {} end,
+	GetQuestObjectives = function(q)
+		if q == 100 then return { { type = "item", text = "Bear Paw: 0/5" } } end
+		if q == 101 then return { { type = "item", text = "Wolf Fang: 1/3" } } end
+		return {}
+	end,
 	IsQuestFlaggedCompleted = function(q) return completed[q] or false end,
 }
 local QUESTS = {
 	[100] = { name = "Bear Necessities", objectives = { nil, nil, { { 501 } } }, zoneOrSort = 616 },
+	[101] = { name = "Other", objectives = { nil, nil, { { 513 } } }, zoneOrSort = 616 },
 	[200] = { name = "Rep Turn-in", objectives = { nil, nil, { { 502 } } }, specialFlags = 1 },
 	[300] = { name = "Done Quest", objectives = { nil, nil, { { 503 }, { 506 } } } },
 	[400] = { name = "Hidden", objectives = { nil, nil, { { 505 } } } },
@@ -111,12 +119,17 @@ local QUESTS = {
 	[601] = { name = "Chain Second", preQuestSingle = { 600 } },
 }
 -- two different items are both called "Twin Leftover"
-local DBITEMS = { [506] = { questRewards = { 300 } }, [511] = { name = "Twin Leftover" }, [9511] = { name = "Twin Leftover" } }
+local DBITEMS = { [506] = { questRewards = { 300 } }, [511] = { name = "Twin Leftover" }, [9511] = { name = "Twin Leftover" },
+	[501] = { npcDrops = { 7001, 7002, 7003 } }, [513] = { npcDrops = { 7001, 7002, 7003 } } } -- two kinds of bear
+local DBNPCS = { [7001] = { name = "Angry Bear", zoneID = 616 }, [7002] = { name = "Angry Bear", zoneID = 616 },
+	[7003] = { name = "Sleepy Bear", zoneID = 616 } }
 function GetLibQuestieDB() return {
 	Quest = { Get = function(id, key) return QUESTS[id] and QUESTS[id][key] end,
 		GetAllIds = function() local t = {} for id in pairs(QUESTS) do t[id] = true end return t end },
 	Item = { Get = function(id, key) return DBITEMS[id] and DBITEMS[id][key] end,
 		GetAllIds = function() local t = {} for id in pairs(DBITEMS) do t[id] = true end return t end },
+	Npc = { Get = function(id, key) return DBNPCS[id] and DBNPCS[id][key] end },
+	Object = { Get = function() end },
 } end
 QuestieLoader = { ImportModule = function(_, name)
 	if name == "QuestieCorrections" then return { hiddenQuests = { [400] = true } } end
@@ -234,6 +247,36 @@ for _, cmd in ipairs({ "", "", "guide", "guide", "list", "list", "checklist", "d
 end
 WhyDoIHaveThis_OnAddonCompartmentClick(nil, "LeftButton")
 runTimers()
+
+-- the checklist: one collapsible section per zone
+SlashCmdList.WHYDOIHAVETHIS("list")
+local sectionHeaders = {}
+for _, f in ipairs(frames) do
+	if f._kind == "Button" and f._scripts.OnClick and rawget(f, "key") then sectionHeaders[#sectionHeaders + 1] = f end
+end
+local hyjal
+for _, h in ipairs(sectionHeaders) do if rawget(h, "key") == "Mount Hyjal" then hyjal = h end end
+local checklistOk = hyjal ~= nil
+if hyjal then
+	local summary = strip(hyjal.count._text or "")
+	realprint("checklist header: Mount Hyjal | " .. summary)
+	checklistOk = summary == "2 quests, 1 still need items, 1 in bank"
+	local body = ""
+	for _, section in ipairs(ns.ChecklistSections()) do
+		if section.key == "Mount Hyjal" then body = strip(section.text) end
+	end
+	realprint("checklist body:   " .. body:gsub("%s*\n%s*", " | "))
+	-- progress from the objective, the bank count, and where to get what is missing
+	checklistOk = checklistOk and body:find("Wolf Fang%]?%s+1/3") ~= nil and body:find("Angry Bear +1 more, Mount Hyjal", 1, true) ~= nil
+		and body:find("2 in bank", 1, true) ~= nil
+	hyjal._scripts.OnClick(hyjal)
+	checklistOk = checklistOk and WhyDoIHaveThisDB.collapsed["Mount Hyjal"] == true
+	hyjal._scripts.OnClick(hyjal)
+	checklistOk = checklistOk and WhyDoIHaveThisDB.collapsed["Mount Hyjal"] == nil
+end
+if not checklistOk then failed = failed + 1 end
+realprint((checklistOk and "ok  " or "FAIL") .. " checklist: zone section, its summary, and collapsing")
+SlashCmdList.WHYDOIHAVETHIS("list")
 
 local warned = false
 for _, line in ipairs(printed) do if line:find("still in your bank") then warned = true end end

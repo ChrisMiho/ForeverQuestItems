@@ -52,7 +52,7 @@ Everything below can also be done from that guide window.
 | Command | What it does |
 |---|---|
 | `/why` | Opens the guide: what every mark means, and the options as tick boxes. |
-| `/why list` | Opens the checklist: every numbered quest, its items, and how many are in your bags and bank. Unmatched quest items are listed below, grouped by mark. |
+| `/why list` | Opens the checklist: your quests grouped by zone, each zone collapsible, with every item's progress, what is in the bank, and where to get what you are missing. Quest items for no quest in your log are listed last, grouped by mark. |
 | `/why minimap` | Toggles the minimap button. |
 | `/why questlog` | Toggles the numbers in the quest log. |
 | `/why unknown` | Toggles the marks on quest items that match no quest in your log. |

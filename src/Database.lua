@@ -8,6 +8,7 @@ if ns.disabled then return end -- unsupported client, see Util.lua
 
 local CountKeys, IsCompleted, IsOnQuest, Log = ns.CountKeys, ns.IsCompleted, ns.IsOnQuest, ns.Log
 local QuestTitle, Safe, seenErrors, slotOf, status = ns.QuestTitle, ns.Safe, ns.seenErrors, ns.slotOf, ns.status
+local ItemName = ns.ItemName
 
 local questieDB
 
@@ -38,6 +39,8 @@ local function GetQuestieDB()
 				QueryItemSingle = lib.Item.Get,
 				QuestPointers = okIds and type(ids) == "table" and ids or nil,
 				ItemPointers = type(lib.Item.GetAllIds) == "function" and select(2, pcall(lib.Item.GetAllIds, true)) or nil,
+				QueryNPCSingle = type(lib.Npc) == "table" and lib.Npc.Get or nil,
+				QueryObjectSingle = type(lib.Object) == "table" and lib.Object.Get or nil,
 			}
 			state = "ready, QuestieDB " .. (_G.QuestieLoader and "with Questie" or "standalone")
 		else
@@ -353,6 +356,68 @@ local function QuestState(QuestieDB, questID)
 	return "open"
 end
 
+--[[ Where an item comes from ]]--
+
+local sourceCache = {} -- itemID -> text | false
+
+-- "Wormwing Harpy +6 more, Mount Hyjal": what drops, holds or sells an item, and the zone, or nil.
+-- Zone-level guidance only. Putting it on the map is Questie's job.
+local function ItemSource(itemID)
+	local cached = sourceCache[itemID]
+	if cached ~= nil then
+		return cached or nil
+	end
+
+	local QuestieDB = GetQuestieDB()
+	if not (QuestieDB and QuestieDB.QueryItemSingle) then return end
+
+	local function field(key)
+		local ok, value = pcall(QuestieDB.QueryItemSingle, itemID, key)
+		return ok and type(value) == "table" and value or nil
+	end
+
+	local function describe(ids, query, prefix)
+		if not (ids and query) then return end
+
+		local names, seen, zone = {}, {}, nil
+		for _, id in ipairs(ids) do
+			local ok, name = pcall(query, id, "name")
+			if ok and type(name) == "string" and name ~= "" and not seen[name] then
+				seen[name] = true
+				names[#names + 1] = name
+				if not zone then
+					local okZone, zoneID = pcall(query, id, "zoneID")
+					if okZone and type(zoneID) == "number" and zoneID > 0 and C_Map and C_Map.GetAreaInfo then
+						local zoneName = C_Map.GetAreaInfo(zoneID)
+						zone = type(zoneName) == "string" and zoneName ~= "" and zoneName or nil
+					end
+				end
+			end
+		end
+		if #names == 0 then return end
+
+		local text = prefix .. names[1] .. (#names > 1 and (" +" .. (#names - 1) .. " more") or "")
+		return zone and (text .. ", " .. zone) or text
+	end
+
+	local text = describe(field("npcDrops"), QuestieDB.QueryNPCSingle, "")
+		or describe(field("objectDrops"), QuestieDB.QueryObjectSingle, "")
+		or describe(field("vendors"), QuestieDB.QueryNPCSingle, "sold by ")
+	if not text then
+		for _, containerID in ipairs(field("itemDrops") or {}) do
+			local name = ItemName(containerID)
+			if name then
+				text = "inside " .. name
+				break
+			end
+		end
+	end
+
+	sourceCache[itemID] = text or false
+	return text
+end
+
+
 -- The first quest later in the same chain that this character has not finished, or nil.
 -- "Later" follows both the chain link on a quest and every quest that names it as a prerequisite.
 local function UnfinishedLater(QuestieDB, questID)
@@ -417,6 +482,7 @@ ns.BuildNeedIndex = BuildNeedIndex
 ns.RelatedQuests = RelatedQuests
 ns.QuestState = QuestState
 ns.RewardQuests = RewardQuests
+ns.ItemSource = ItemSource
 ns.UnfinishedLater = UnfinishedLater
 ns.QuestieQuery = QuestieQuery
 ns.ZoneFromQuestie = ZoneFromQuestie

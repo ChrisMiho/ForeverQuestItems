@@ -89,7 +89,7 @@ function handlers.ADDON_LOADED(name)
 	if name == ADDON then
 		WhyDoIHaveThisDB = type(WhyDoIHaveThisDB) == "table" and WhyDoIHaveThisDB or {}
 		local saved = WhyDoIHaveThisDB
-		for _, key in ipairs({ "slots", "bank", "opts", "log", "history" }) do
+		for _, key in ipairs({ "slots", "bank", "opts", "log", "history", "collapsed" }) do
 			if type(saved[key]) ~= "table" then
 				saved[key] = {}
 			end

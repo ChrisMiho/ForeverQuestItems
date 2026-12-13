@@ -199,12 +199,34 @@ QuestieDB and Questie apply in Lua when the game starts are not evaluated, so
 an item fixed only by a correction still reads as "still needed". GitHub's CI
 cannot run the review, because QuestieDB is not in this repository.
 
+## The checklist
+
+`/why list` shows the same information as the stamps, as a list.
+
+- **One section per zone**, named as in the quest log, the zone you are standing
+  in first. A section collapses on a click, and stays collapsed between
+  sessions. Its header sums it up: how many quests, how many still need items,
+  how many items are sitting in the bank.
+- **Per item:** how far along it is (`3/8`, from the quest's own objective),
+  how many are in the bank, and, when you still need some and none are in the
+  bank, where it comes from: what drops, holds or sells it, and the zone
+  ("Wormwing Harpy +6 more, Mount Hyjal"). That is zone-level guidance from the
+  quest database; putting it on the map is Questie's job.
+- **Quests with no items** fold into one line per zone, so they do not bury
+  the ones that matter.
+- **Items for no quest in your log** come last, in their own section, grouped
+  by mark.
+
+Grouping by "what to do next" (grab from the bank, still to get, ready) was the
+other layout considered. Zones won because they match the quest log; a switch
+between the two is a possible later addition.
+
 ## Where the data comes from
 
 | Source | Needed? | Gives |
 |---|---|---|
 | The game's quest log | always | Quests, objective text, the zone header a quest sits under |
-| QuestieDB | strongly recommended | Which items every quest uses, repeatable flags, rewards, race and class limits |
+| QuestieDB | strongly recommended | Which items every quest uses, repeatable flags, rewards, race and class limits, quest chains, and what drops or holds each item |
 | Questie | optional | Seasonal events, and its do-not-show list of quests |
 | Bagnon | optional | Numbers on Bagnon's buttons, and the bank contents it remembers between sessions |
 | The addon's own memory | always | Bank contents from your last visit, items a quest handed you, leftovers of quests that left the log |
