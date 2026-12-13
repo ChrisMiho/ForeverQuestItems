@@ -11,7 +11,7 @@
 # the WOW_ADDONS_DIR environment variable.
 set -euo pipefail
 
-PACKAGER_VERSION="v2.6.1" # keep in step with .github/workflows/release.yml
+PACKAGER_VERSION="v2.7.0" # keep in step with .github/workflows/release.yml
 ADDON="WhyDoIHaveThis"
 DEFAULT_ADDONS_DIR="/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns"
 

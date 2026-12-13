@@ -1,0 +1,233 @@
+--[[
+	Slash commands and game events: where everything is started.
+--]]
+
+local ADDON, ns = ...
+if ns.disabled then return end -- unsupported client, see Util.lua
+
+local After, Log, PREFIX, Safe, Secret, VERSION = ns.After, ns.Log, ns.PREFIX, ns.Safe, ns.Secret, ns.VERSION
+local classCache, earlyLog, lookupCache, pending = ns.classCache, ns.earlyLog, ns.lookupCache, ns.pending
+local status, turnedIn, wanted, GetQuestieDB = ns.status, ns.turnedIn, ns.wanted, ns.GetQuestieDB
+local QueueRefresh, QueueSync, RebuildIndex = ns.QueueRefresh, ns.QueueSync, ns.RebuildIndex
+local RememberBags, Sync, WatchForGivenItems = ns.RememberBags, ns.Sync, ns.WatchForGivenItems
+local AdoptBagnonBank, CountBags, HookBagnon = ns.AdoptBagnonBank, ns.CountBags, ns.HookBagnon
+local HookBlizzard, ScanBank, WarnLeftInBank = ns.HookBlizzard, ns.ScanBank, ns.WarnLeftInBank
+local BANK_ICON, HookQuestLog, HookTooltip = ns.BANK_ICON, ns.HookQuestLog, ns.HookTooltip
+local CreateMinimapButton, SetOption, ShowDump = ns.CreateMinimapButton, ns.SetOption, ns.ShowDump
+local ToggleGuide, ToggleList = ns.ToggleGuide, ns.ToggleList
+
+
+--[[ Slash command ]]--
+
+local function Toggle(key, label)
+	SetOption(key, not ns.db.opts[key])
+	print(PREFIX .. label .. (ns.db.opts[key] and " |cff7dff5aon|r" or " |cffff5050off|r"))
+end
+
+SLASH_WHYDOIHAVETHIS1 = "/why"
+
+SLASH_WHYDOIHAVETHIS2 = "/whydoihavethis"
+
+SlashCmdList.WHYDOIHAVETHIS = Safe("slash command", function(msg)
+	msg = strtrim(msg or ""):lower()
+
+	if not ns.db then
+		print(PREFIX .. "not loaded yet.")
+	elseif msg == "" or msg == "guide" or msg == "key" then
+		ToggleGuide()
+	elseif msg == "list" or msg == "checklist" then
+		ToggleList()
+	elseif msg == "unknown" then
+		Toggle("unknown", "X ! ? marks on items that match no quest in your log:")
+	elseif msg == "warn" then
+		Toggle("warn", "Warning when quest items are left in the bank:")
+	elseif msg == "questlog" or msg == "log" then
+		Toggle("questlog", "Numbers in the quest log:")
+	elseif msg == "minimap" then
+		Toggle("minimap", "Minimap button:")
+	elseif msg == "debug" then
+		Toggle("debug", "Debug messages in chat:")
+	elseif msg == "dump" then
+		ShowDump()
+	elseif msg == "reset" then
+		wipe(ns.db.slots)
+		Log("reset: all spots cleared by the player")
+		Sync()
+		print(PREFIX .. "all quests renumbered.")
+	else
+		print(PREFIX .. VERSION .. " - /why opens the guide: what the marks mean, with clickable options")
+		print("   /why list - checklist of every quest, its items, and where they are")
+		print("   /why minimap - toggle the minimap button")
+		print("   /why questlog - toggle numbers in the quest log (" .. BANK_ICON .. " = one of its items is in your bank)")
+		print("   /why unknown - toggle the X ! ? marks on items with no quest in your log")
+		print("   /why warn - toggle the 'still in your bank' warning")
+		print("   /why debug - toggle debug messages in chat")
+		print("   /why dump - window with the debug log, to copy when reporting a problem")
+		print("   /why reset - renumber every quest from 1")
+	end
+end)
+
+
+--[[ Events ]]--
+
+local frame = CreateFrame("Frame")
+
+for _, event in ipairs({
+	"ADDON_LOADED", "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "GET_ITEM_INFO_RECEIVED",
+	"QUEST_LOG_UPDATE", "QUEST_ACCEPTED", "QUEST_REMOVED", "QUEST_TURNED_IN",
+	"BAG_UPDATE_DELAYED", "PLAYERBANKSLOTS_CHANGED", "BANKFRAME_OPENED", "BANKFRAME_CLOSED",
+}) do
+	-- an event this client lacks must not break the rest
+	if not pcall(frame.RegisterEvent, frame, event) then
+		Log("event not available on this client:", event)
+	end
+end
+
+local handlers = {}
+
+function handlers.ADDON_LOADED(name)
+	if name == ADDON then
+		WhyDoIHaveThisDB = type(WhyDoIHaveThisDB) == "table" and WhyDoIHaveThisDB or {}
+		local saved = WhyDoIHaveThisDB
+		for _, key in ipairs({ "slots", "bank", "opts", "log", "history" }) do
+			if type(saved[key]) ~= "table" then
+				saved[key] = {}
+			end
+		end
+		for key, value in pairs({ unknown = true, warn = true, questlog = true, debug = false, minimap = true }) do
+			if saved.opts[key] == nil then
+				saved.opts[key] = value
+			end
+		end
+		for n, slot in pairs(saved.slots) do -- drop anything damaged rather than erroring on it forever
+			if type(n) ~= "number" or type(slot) ~= "table" or type(slot.id) ~= "number" then
+				saved.slots[n] = nil
+			end
+		end
+
+		ns.db = saved
+		Log("---- session start,", VERSION, "----")
+		for _, line in ipairs(earlyLog) do
+			ns.db.log[#ns.db.log + 1] = line
+		end
+		wipe(earlyLog)
+		RebuildIndex()
+	end
+	HookBagnon()
+end
+
+function handlers.PLAYER_LOGIN()
+	HookBagnon()
+	HookBlizzard()
+	HookTooltip()
+	HookQuestLog()
+	CreateMinimapButton()
+	if not status.bagnon then
+		Log("Bagnon not found, only the default bags get numbers")
+	end
+	print(("|cff66ccffWhyDoIHaveThis|r %s loaded. Type |cffffffff/why|r to get started."):format(VERSION))
+end
+
+function handlers.PLAYER_ENTERING_WORLD()
+	RememberBags()
+	QueueSync(1)
+	if not ns.settled then
+		After(10, "settle", function()
+			ns.settled = true
+			Log("quest log settled, spots of finished quests may now be freed")
+			if not ns.scannedThisSession then
+				AdoptBagnonBank("login")
+			end
+			if next(ns.db.bank) then -- only once the bank is known, or banked leftovers would be forgotten
+				local held = CountBags()
+				for itemID in pairs(ns.db.history) do
+					if not held[itemID] and not ns.db.bank[itemID] then
+						ns.db.history[itemID] = nil
+					end
+				end
+			end
+			if not GetQuestieDB() then
+				print(PREFIX .. "QuestieDB is not installed. Numbers still work for items listed in a quest's objectives, "
+					.. "but the safe-to-destroy and keep marks need QuestieDB.")
+			end
+			QueueSync()
+		end)
+	end
+end
+
+function handlers.QUEST_ACCEPTED(a, b)
+	local questID = type(b) == "number" and b or a -- (logIndex, questID) or (questID)
+	if type(questID) == "number" then
+		pending[questID] = true
+		WatchForGivenItems(questID)
+	end
+	QueueSync()
+end
+
+function handlers.QUEST_TURNED_IN(questID)
+	if type(questID) == "number" then
+		turnedIn[questID] = true
+	end
+	QueueSync()
+end
+
+function handlers.QUEST_LOG_UPDATE()
+	QueueSync()
+end
+
+handlers.QUEST_REMOVED = handlers.QUEST_LOG_UPDATE
+
+function handlers.BANKFRAME_OPENED()
+	ns.bankOpen = true
+	ScanBank()
+	ns.RefreshList()
+end
+
+function handlers.BANKFRAME_CLOSED()
+	if ns.bankOpen then
+		ns.bankOpen = false
+		After(.5, "bank closed", function()
+			if not ns.scannedThisSession then -- our own scan saw nothing: Bagnon just saved the bank, use that
+				AdoptBagnonBank("own scan found nothing")
+			end
+			WarnLeftInBank()
+			ns.RefreshList()
+		end)
+	end
+end
+
+function handlers.BAG_UPDATE_DELAYED()
+	if ns.db then
+		RememberBags()
+		ScanBank()
+		ns.RefreshList()
+	end
+end
+
+handlers.PLAYERBANKSLOTS_CHANGED = handlers.BAG_UPDATE_DELAYED
+
+function handlers.GET_ITEM_INFO_RECEIVED(itemID, success)
+	-- fires for every item any addon asks about: only react to the ones we were waiting for
+	if type(itemID) ~= "number" or Secret(itemID) or not wanted[itemID] then return end
+
+	if success == false then
+		wanted[itemID] = false -- no such item: do not wait for it again
+		return
+	end
+	wanted[itemID] = nil
+	lookupCache[itemID], classCache[itemID], ns.bankSpots = nil, nil, nil
+	QueueRefresh()
+end
+
+for event, handler in pairs(handlers) do
+	handlers[event] = Safe(event, handler)
+end
+
+HookBagnon() -- as early as possible, before Bagnon builds its first button
+
+frame:SetScript("OnEvent", function(_, event, ...)
+	local handler = handlers[event]
+	if handler and (ns.db or event == "ADDON_LOADED") then
+		handler(...)
+	end
+end)

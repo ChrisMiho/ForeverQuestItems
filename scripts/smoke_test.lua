@@ -77,10 +77,15 @@ C_Item = {
 local bag = {}
 for id in pairs(ITEMS) do bag[#bag + 1] = id end
 table.sort(bag)
+-- bag 0 is the backpack; bag 5 is the first bank bag (4 equipped bags in this mock) and holds a Bear Paw
+local containers = { [0] = bag, [5] = { 501 } }
 C_Container = {
-	GetContainerNumSlots = function(b) return b == 0 and #bag or 0 end,
-	GetContainerItemInfo = function(b, s) return b == 0 and bag[s] and { itemID = bag[s], stackCount = 2 } or nil end,
-	GetContainerItemID = function(b, s) return b == 0 and bag[s] or nil end,
+	GetContainerNumSlots = function(b) return containers[b] and #containers[b] or 0 end,
+	GetContainerItemInfo = function(b, s)
+		local id = containers[b] and containers[b][s]
+		return id and { itemID = id, stackCount = 2 } or nil
+	end,
+	GetContainerItemID = function(b, s) return containers[b] and containers[b][s] or nil end,
 }
 local LOG = { { title = "Mount Hyjal", isHeader = true }, { title = "Bear Necessities", questID = 100 }, { title = "Other", questID = 101 } }
 local completed = { [300] = true }
@@ -122,10 +127,16 @@ QuestScrollFrame = widget("questlist")
 rawset(QuestScrollFrame, "titleFramePool", { EnumerateActive = function() return pairs({ [titleRow] = true }) end })
 function QuestLogQuests_Update() end
 
-local ns = {}
-for _, file in ipairs({ "KnownItems.lua", "Core.lua" }) do
-	assert(loadfile(repo .. "/" .. file))("WhyDoIHaveThis", ns)
+-- load the files the .toc lists, in its order, the way the game does
+local ns, loaded = {}, 0
+for line in io.lines(repo .. "/WhyDoIHaveThis.toc") do
+	line = line:gsub("\r", "")
+	if line ~= "" and not line:find("^#") then
+		assert(loadfile(repo .. "/" .. line:gsub("\\", "/")))("WhyDoIHaveThis", ns)
+		loaded = loaded + 1
+	end
 end
+assert(loaded > 1, "the .toc lists no files")
 
 local eventFrame
 for _, f in ipairs(frames) do if f._scripts.OnEvent then eventFrame = f end end
@@ -183,7 +194,8 @@ end
 QuestLogQuests_Update()
 QuestLogQuests_Update() -- twice: the number must not stack
 local titleText, objectiveText = strip(titleRow.Text:GetText()), strip(objectiveRow.Text:GetText())
-local logOk = titleText == "#1 [58] Bear Necessities" and objectiveText == "0/5 Bear Paw"
+-- the banker icon is there because a Bear Paw sits in the mock bank
+local logOk = titleText == "#1 <icon> [58] Bear Necessities" and objectiveText == "0/5 Bear Paw"
 if not logOk then failed = failed + 1 end
 realprint((logOk and "ok  " or "FAIL") .. " quest log title: '" .. tostring(titleText) .. "' objective: '" .. tostring(objectiveText) .. "'")
 
@@ -199,6 +211,14 @@ for _, cmd in ipairs({ "", "", "guide", "guide", "list", "list", "checklist", "d
 end
 WhyDoIHaveThis_OnAddonCompartmentClick(nil, "LeftButton")
 runTimers()
+
+local warned = false
+for _, line in ipairs(printed) do if line:find("still in your bank") then warned = true end end
+if not warned then failed = failed + 1 end
+realprint((warned and "ok  " or "FAIL") .. " bank warning printed after closing the bank")
+local bankCount = WhyDoIHaveThisDB.bank[501]
+if bankCount ~= 2 then failed = failed + 1 end
+realprint((bankCount == 2 and "ok  " or "FAIL") .. " bank contents remembered: Bear Paw x" .. tostring(bankCount))
 
 local errors = 0
 for _, line in ipairs(printed) do if line:find("error in") then errors = errors + 1; realprint("PRINTED:", strip(line)) end end

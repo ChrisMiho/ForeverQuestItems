@@ -76,18 +76,45 @@ under the game folder, and can be read directly.
 The game loads the copy in `Interface\AddOns\WhyDoIHaveThis`, not this
 repo. Install after every change, then the user types `/reload`.
 
+## How the files share code
+
+The addon is `KnownItems.lua` (data) plus the files in `src/`, loaded in the
+order the `.toc` lists them. The header comment of each file says what it owns.
+
+- A new file must be listed in the `.toc`, and the game only notices a new file
+  on a full restart, not on `/reload`. Tell the user when a change adds one.
+- Every file starts with `local _, ns = ...` and `if ns.disabled then return end`.
+  Nothing is shared through globals.
+- A file exports what others need at its end (`ns.Lookup = Lookup`). A later
+  file imports it as a local at its top. A call from an earlier file into a
+  later one goes through `ns` at the call site (`ns.RefreshList()`), because
+  the later file has not loaded yet when the earlier one is read.
+- A value that several files change (`ns.db`, `ns.settled`, `ns.bankSpots`...)
+  lives only on `ns` and is never copied into a local: the list is at the top
+  of `src/Util.lua`. Shared tables are filled and wiped, never replaced.
+
 ## Rules the code does not show
 
-- **The addon never deletes or moves an item.** It only marks them.
+What the addon may do:
+
+- **It never deletes or moves an item.** It only marks them.
 - **A red `X` (safe to destroy) must be earned.** When the data is missing or
   unsure, the answer is a keep or unknown mark. A wrong keep costs a bag slot;
   a wrong `X` costs the player a quest item. When several quests use an item,
   the most "keep it" answer wins.
-- **Marks are for quest-class items and the hand-picked list only.** Cloth, trade
-  goods and gear get a number when a quest in the log asks for them, and never
-  a mark. Tracking reputation or attunement progress is out of scope.
-- Every mark lives in the `MARKS` table: add a situation there, not as a
-  special case in the tooltip, checklist or guide.
+- **Marks are for quest-class items and the hand-picked list only.** Cloth,
+  trade goods and gear get a number when a quest in the log asks for them, and
+  never a mark. Tracking reputation or attunement progress is out of scope.
+- **Nothing may raise a Lua error in the player's face.** Every event handler,
+  hook, timer and slash command goes through `Safe()`, which logs the error
+  and reports it once. New entry points do the same.
+- QuestieDB alone must be enough. Questie and Bagnon are optional extras, and
+  the addon must work with neither.
+
+Where things go:
+
+- Every mark lives in the `MARKS` table (`src/Marks.lua`): add a situation
+  there, not as a special case in the tooltip, checklist or guide.
 - Items the database cannot explain (dungeon keys, Forever's own repeatable
   hand-ins) are a hand-picked list in `KnownItems.lua`. Item IDs written from
   memory are often wrong: every line carries the item's exact English name,
@@ -95,21 +122,19 @@ repo. Install after every change, then the user types `/reload`.
   is usually one line there. After adding or changing a line, run the review
   script: it reads the installed QuestieDB, corrects IDs, and says when the
   database has caught up with a line so that it can be removed.
-- **Nothing may raise a Lua error in the player's face.** Every event handler,
-  hook, timer and slash command goes through `Safe()`, which logs the error
-  and reports it once. New entry points do the same.
+
+Traps:
+
 - **An item's answer changes after its bag is drawn** (the database finishes
   loading, item data arrives, a quest is accepted). Every button that holds an
   item is kept in `buttons`, marked or not, so `RefreshButtons` can revisit it.
 - **Do not write fields onto Blizzard frames.** Keep per-frame state in the
   weak tables (`buttons`, `stamped`); writing a field taints the frame.
 - **In game, QuestieDB is reached through `GetLibQuestieDB(contract, addonName)`.**
-  Outside the game its data can be read from its `.toc` (base64 CBOR rows, see
+  Ask once: a refused contract warns the player on every call. Outside the
+  game its data can be read from its `.toc` (base64 CBOR rows, see
   `scripts/review_known_items.py`), which is how to look up an item ID or check
-  what the database knows about a quest without asking the user. Ask once: a refused
-  contract warns the player on every call.
-- QuestieDB alone must be enough. Questie and Bagnon are optional extras, and
-  the addon must work with neither.
+  what the database knows about a quest without asking the user.
 - Saved variables are per character. Old saves must keep loading: default any
   new field in `ADDON_LOADED` instead of assuming it is there.
 
@@ -122,3 +147,5 @@ repo. Install after every change, then the user types `/reload`.
 - A release is a pushed `v*` tag (see README, "Releasing"). Do not commit, tag
   or push unless asked.
 - Files left out of the addon zip are listed in `.pkgmeta`.
+- The CurseForge listing text and images are in `curseforge/`. When a mark or
+  command changes, the listing and its images go stale: say so.

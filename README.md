@@ -115,6 +115,17 @@ Type `/why dump`, copy the text (Ctrl+A, Ctrl+C), and include it in a
 
 ## Development
 
+### Layout
+
+| Path | What it is |
+|------|------------|
+| `WhyDoIHaveThis.toc` | What the game loads, in order. Every new file must be listed here. |
+| `KnownItems.lua` | The hand-picked list of items the quest database cannot explain. |
+| `src/` | The addon. Each file's header comment says what it owns. |
+| `scripts/` | Build, smoke test and list review. Not shipped. |
+| `docs/DESIGN.md` | The rules: what gets a number or a mark, and why. Not shipped. |
+| `curseforge/` | Listing text and images for the CurseForge page. Not shipped. |
+
 ### Tools
 
 - Git and the GitHub CLI
