@@ -214,8 +214,9 @@ cannot run the review, because QuestieDB is not in this repository.
   quest database; putting it on the map is Questie's job.
 - **Quests with no items** fold into one line per zone, so they do not bury
   the ones that matter.
-- **Items for no quest in your log** come last, in their own section, grouped
-  by mark.
+- **Items for no quest in your log** come last, under a plain label, with one
+  collapsible section per mark (safe to destroy, each kind of keep, not sure,
+  no data), so the kinds you do not care about can be folded away.
 
 Grouping by "what to do next" (grab from the bank, still to get, ready) was the
 other layout considered. Zones won because they match the quest log; a switch

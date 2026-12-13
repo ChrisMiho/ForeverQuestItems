@@ -266,6 +266,16 @@ if hyjal then
 		if section.key == "Mount Hyjal" then body = strip(section.text) end
 	end
 	realprint("checklist body:   " .. body:gsub("%s*\n%s*", " | "))
+	-- items for no quest: one section per mark, the first one carrying the divider label
+	local marks, labelled = {}, 0
+	for _, section in ipairs(ns.ChecklistSections()) do
+		if section.key:sub(1, 1) == "\001" then
+			marks[#marks + 1] = strip(section.title) .. " (" .. section.summary .. ")"
+			labelled = labelled + (section.label and 1 or 0)
+		end
+	end
+	realprint("checklist marks:  " .. table.concat(marks, " | "))
+	checklistOk = checklistOk and #marks >= 4 and labelled == 1 and marks[1]:find("X  Safe to destroy", 1, true) ~= nil
 	-- progress from the objective, the bank count, and where to get what is missing
 	checklistOk = checklistOk and body:find("Wolf Fang%]?%s+1/3") ~= nil and body:find("Angry Bear +1 more, Mount Hyjal", 1, true) ~= nil
 		and body:find("2 in bank", 1, true) ~= nil

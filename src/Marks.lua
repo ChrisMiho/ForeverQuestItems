@@ -18,49 +18,48 @@ local WARNING_ICON = "|TInterface\\DialogFrame\\UI-Dialog-Icon-AlertNew:14:14|t"
 -- One entry per situation an item can be in when it matches nothing in the log.
 -- X destroy, ! keep (the colour says why), ? no data, and a warning triangle for "not sure".
 --   mark: what is stamped on the item   tip: first tooltip line
---   group: checklist heading            guide: the line in the guide window
+--   name: checklist section heading     guide: the line in the guide window
 local MARKS = {
 	safe = {
 		mark = "|cffff3030X|r",
 		tip = "|cffff3030Safe to destroy|r - its quest is finished:",
-		group = "|cffff3030X  Safe to destroy|r |cffaaaaaa- every quest that uses it is finished|r",
+		name = "Safe to destroy",
 		guide = "Safe to destroy: every quest that used it is finished.",
 	},
 	future = {
 		mark = "|cffffd100!|r",
 		tip = "|cffffd100Keep|r - for a quest you do not have yet:",
-		group = "|cffffd100!  Keep|r |cffaaaaaa- for a quest you do not have yet|r",
+		name = "Keep: for a quest you do not have yet",
 		guide = "Keep: a quest you have not picked up needs it, or it starts one.",
 	},
 	again = {
 		mark = "|cff4da6ff!|r", -- blue, like the game's own marker for repeatable quests
 		tip = "|cff4da6ffKeep|r - hand-in for a repeatable quest:",
-		group = "|cff4da6ff!  Keep|r |cffaaaaaa- hand-in for a repeatable quest|r",
+		name = "Keep: hand-in for a repeatable quest",
 		guide = "Keep: a hand-in for a repeatable quest.",
 	},
 	event = {
 		mark = "|cffd580ff!|r",
 		tip = "|cffd580ffKeep|r - for a seasonal event quest:",
-		group = "|cffd580ff!  Keep|r |cffaaaaaa- for a seasonal event quest|r",
+		name = "Keep: for a seasonal event quest",
 		guide = "Keep: for a holiday or seasonal event quest.",
 	},
 	access = {
 		mark = "|cff7dff5a!|r",
 		tip = "|cff7dff5aKeep|r - you still use this:",
-		group = "|cff7dff5a!  Keep|r |cffaaaaaa- opens a dungeon, summons a boss, or is a quest reward you reuse|r",
+		name = "Keep: opens something, or a reward you reuse",
 		guide = "Keep: it opens a dungeon, summons a boss, or is a quest reward you reuse.",
 	},
 	unsure = {
 		mark = WARNING_ICON, -- the one mark that is not a letter: a quest is named, so read the tooltip
 		tip = "|cffff9a3cNot sure|r - a quest is known for it, but not whether you still need it:",
-		group = WARNING_ICON .. "  |cffff9a3cNot sure|r "
-			.. "|cffaaaaaa- a quest is known for it, but not whether you still need it|r",
+		name = "Not sure",
 		guide = "Not sure: a quest is known for it, but not whether you still need it. Check the tooltip.",
 	},
 	unknown = {
 		mark = "|cff999999?|r",
 		tip = "|cff999999No data|r - no quest is known for this item, keep it if unsure",
-		group = "|cff999999?  No data|r |cffaaaaaa- no quest is known for it, keep if unsure|r",
+		name = "No data",
 		guide = "No data: no quest is known for it. Keep it if unsure.",
 	},
 }

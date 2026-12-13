@@ -18,7 +18,7 @@ local listFrame, dumpFrame, guideFrame, minimapButton
 
 --[[ Checklist: one collapsible section per zone, like the quest log ]]--
 
-local OTHER = "\001other" -- section key for quest items that match no quest; cannot collide with a zone name
+local OTHER = "\001" -- prefix of the section keys for items that match no quest; cannot collide with a zone name
 local PLUS, MINUS = "Interface\\Buttons\\UI-PlusButton-Up", "Interface\\Buttons\\UI-MinusButton-Up"
 local LIST_WIDTH = 410
 
@@ -182,12 +182,11 @@ local function ChecklistSections()
 	end
 
 	-- quest items that belong to nothing in the log, grouped by mark
-	local groups, listed, total = { wait = {} }, {}, 0
+	local groups, listed = { wait = {} }, {}
 	for _, source in ipairs({ bags, ns.db.bank }) do
 		for itemID in pairs(source) do
 			if not listed[itemID] and IsMarkable(itemID) and not Lookup(itemID) then
 				listed[itemID] = true
-				total = total + 1
 				local class = Classify(itemID)
 				local inBags, inBank = bags[itemID] or 0, ns.db.bank[itemID] or 0
 				local where = (inBags > 0 and ("|cff7dff5ain bags %d|r"):format(inBags) or "")
@@ -207,29 +206,34 @@ local function ChecklistSections()
 			end
 		end
 	end
-	if total > 0 then
-		local lines = {}
-		for _, kind in ipairs(MARK_ORDER) do
-			if groups[kind] then
-				sort(groups[kind])
-				lines[#lines + 1] = MARKS[kind].group
-				for _, line in ipairs(groups[kind]) do
-					lines[#lines + 1] = line
-				end
-			end
+	-- one section per mark, so each kind can be folded away by itself
+	local first = true
+	for _, kind in ipairs(MARK_ORDER) do
+		local lines = groups[kind]
+		if lines then
+			sort(lines)
+			sections[#sections + 1] = {
+				key = OTHER .. kind,
+				title = MARKS[kind].mark .. "  " .. MARKS[kind].name,
+				summary = ("%d %s"):format(#lines, #lines == 1 and "item" or "items"),
+				text = table.concat(lines, "\n"),
+				label = first and "Items for no quest in your log" or nil,
+			}
+			first = false
 		end
-		if #groups.wait > 0 then
-			lines[#lines + 1] = ("|cff999999Still checking %d more quest items...|r"):format(#groups.wait)
-		end
+	end
+	if #groups.wait > 0 then
 		sections[#sections + 1] = {
-			key = OTHER, title = "Items for no quest in your log",
-			summary = ("%d %s"):format(total, total == 1 and "item" or "items"), text = table.concat(lines, "\n"),
+			key = OTHER .. "wait", title = "|cff999999Still checking...|r",
+			summary = ("%d %s"):format(#groups.wait, #groups.wait == 1 and "item" or "items"),
+			text = table.concat(groups.wait, "\n"),
+			label = first and "Items for no quest in your log" or nil,
 		}
 	end
 	return sections
 end
 
-local headers, bodies = {}, {}
+local headers, bodies, labels = {}, {}, {}
 
 local function SectionHeader(parent, index)
 	local header = headers[index]
@@ -283,7 +287,21 @@ function ns.RefreshList()
 	local child, y = listFrame.child, -4
 	listFrame.empty:SetShown(#sections == 0)
 
+	local labelCount = 0
 	for index, section in ipairs(sections) do
+		if section.label then -- a plain line that introduces the sections after it
+			labelCount = labelCount + 1
+			local label = labels[labelCount]
+			if not label then
+				label = child:CreateFontString(nil, "OVERLAY", "GameFontDisable")
+				labels[labelCount] = label
+			end
+			label:SetText(section.label)
+			label:ClearAllPoints()
+			label:SetPoint("TOPLEFT", 4, y - 10)
+			label:Show()
+			y = y - 32
+		end
 		local collapsed = ns.db.collapsed[section.key]
 		local header = SectionHeader(child, index)
 		header.key = section.key
@@ -309,6 +327,9 @@ function ns.RefreshList()
 	for index = #sections + 1, #headers do
 		headers[index]:Hide()
 		bodies[index]:Hide()
+	end
+	for index = labelCount + 1, #labels do
+		labels[index]:Hide()
 	end
 	child:SetHeight(-y + 10)
 end
