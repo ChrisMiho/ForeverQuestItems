@@ -39,6 +39,7 @@ lint on every push.
 |------|--------------------|
 | Lint | `cmd //c "luacheck.bat ."` (plain `luacheck .` on Linux and in CI) |
 | Syntax only | `luajit -e 'assert(loadfile("Core.lua"))'` |
+| Review the hand-picked list against QuestieDB | `python scripts/review_known_items.py` |
 | Build, zip and install into the game | `scripts/build.sh` |
 | Build and zip only | `scripts/build.sh --no-install` |
 
@@ -76,9 +77,9 @@ repo. Install after every change, then the user types `/reload`.
   hand-ins) are a hand-picked list in `KnownItems.lua`. Item IDs written from
   memory are often wrong: every line carries the item's exact English name,
   which decides the match in game. When a player reports a wrong `?`, the fix
-  is usually one line there. Lines are removed again when QuestieDB catches
-  up: ask the user for their `/why review` output after a QuestieDB update
-  (the database cannot be read outside the game).
+  is usually one line there. After adding or changing a line, run the review
+  script: it reads the installed QuestieDB, corrects IDs, and says when the
+  database has caught up with a line so that it can be removed.
 - **Nothing may raise a Lua error in the player's face.** Every event handler,
   hook, timer and slash command goes through `Safe()`, which logs the error
   and reports it once. New entry points do the same.
@@ -87,8 +88,10 @@ repo. Install after every change, then the user types `/reload`.
   item is kept in `buttons`, marked or not, so `RefreshButtons` can revisit it.
 - **Do not write fields onto Blizzard frames.** Keep per-frame state in the
   weak tables (`buttons`, `stamped`); writing a field taints the frame.
-- **QuestieDB is reached through `GetLibQuestieDB(contract, addonName)`,**
-  never by reading its data files (they are encoded). Ask once: a refused
+- **In game, QuestieDB is reached through `GetLibQuestieDB(contract, addonName)`.**
+  Outside the game its data can be read from its `.toc` (base64 CBOR rows, see
+  `scripts/review_known_items.py`), which is how to look up an item ID or check
+  what the database knows about a quest without asking the user. Ask once: a refused
   contract warns the player on every call.
 - QuestieDB alone must be enough. Questie and Bagnon are optional extras, and
   the addon must work with neither.

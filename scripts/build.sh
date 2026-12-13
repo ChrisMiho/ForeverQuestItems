@@ -26,6 +26,17 @@ done
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
 
+# --- Hand-picked list review ---------------------------------------------------
+# QuestieDB keeps growing: say which lines of KnownItems.lua it has caught up
+# with. Informational, it never stops a build.
+python_bin="$(command -v python3 || command -v python || true)"
+if [ -n "$python_bin" ]; then
+	"$python_bin" scripts/review_known_items.py || true
+else
+	echo "python not found: skipped the known items review"
+fi
+echo
+
 # --- Packager (pinned) -------------------------------------------------------
 mkdir -p .release
 packager=".release/release.sh"

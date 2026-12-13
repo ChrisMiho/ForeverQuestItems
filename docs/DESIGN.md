@@ -130,9 +130,9 @@ How to add an item: one line in `KnownItems.lua` with its exact English name,
 the mark, a short note, and its item ID when known. On an English client the
 name decides: an item with a listed name is marked whatever ID is written, and
 an ID whose name disagrees is ignored, so a wrong ID never marks the wrong
-item. The ID is what makes a line work in other languages. `/why dump` lists
-every line with a missing or mismatched ID, and prints the ID of every
-unmatched quest item in your bags, which is where to find one.
+item. The ID is what makes a line work in other languages. A line can start
+out with a name only: the review script below looks the name up and prints the
+ID to write.
 
 The list knows classic content and whatever has been reported since. It is
 expected to grow: each time a guildie finds a `?` on something they can
@@ -140,25 +140,31 @@ explain, that is a line to add.
 
 ### Keeping the list honest
 
-A hand-picked line is a patch over a gap in the quest database. When QuestieDB
-fills the gap, the line should go, so that the database's answer (which knows
-the quest's name, zone and state) is used instead. The addon checks this
-itself, because the database can only be read in game:
+A hand-picked line is a patch over a gap in the quest database. QuestieDB keeps
+growing, and when it fills the gap the line should go, so that the database's
+answer (which knows the quest's name, zone and state) is used instead.
 
-- **`/why review`** lists every line with a verdict: *still needed* (the
-  database has no quest for the item), *the database now knows this* (the line
-  can go), *the database now says something else* (decide which is right), or
-  *kept by hand* for access items, which no database can know.
-- **It runs by itself** once after login whenever the installed QuestieDB
-  version differs from the one last reviewed. The result goes to the debug
-  log. A copy run straight from the repository (version `dev`) also prints one
-  chat line when a line has become unnecessary; released copies stay silent.
-- **It finds missing IDs.** When you hold an item that a line matches by name
-  only, or whose written ID is wrong, the review prints the ID to write.
+This is checked at build time, not in game. Players never run anything.
+`scripts/review_known_items.py` reads QuestieDB's data straight out of the
+installed addon's `.toc` file and gives a verdict per line:
 
-The upkeep, then: after a QuestieDB update, log in, type `/why review`, remove
-the lines the database has caught up with, write in any IDs it reports, and
-add a changelog line. `/why dump` includes the same review.
+- *still needed*: the database has no quest for the item;
+- *the database now knows this*: it lists a repeatable quest for the item, so
+  the line can go;
+- *the database ties it to other quests*: it knows the item but not as a
+  repeatable hand-in, so someone decides which is right;
+- *kept by hand*: access items, which no quest database can identify;
+- *wrong or missing ID*: with the ID the database has for that name.
+
+`scripts/build.sh` runs the review before every build and prints the result. It
+never stops a build. Lines that need attention are marked `!`; `--strict` makes
+the script exit non-zero for use in a release checklist.
+
+The upkeep, then: update QuestieDB, run a build, and act on the lines marked
+`!`. The script only sees the data baked into the `.toc`; corrections that
+QuestieDB and Questie apply in Lua when the game starts are not evaluated, so
+an item fixed only by a correction still reads as "still needed". GitHub's CI
+cannot run the review, because QuestieDB is not in this repository.
 
 ## Where the data comes from
 

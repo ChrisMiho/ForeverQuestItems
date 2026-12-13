@@ -16,11 +16,13 @@
 	  an item when its name is on this list, whatever ID is written here, so a
 	  wrong ID can never mark the wrong item. The ID may be left out when it is
 	  not known yet; it is what makes the line work in other languages.
-	  /why dump lists every line whose ID is missing or does not check out, and
-	  prints the ID of every unmatched quest item in your bags.
+	  scripts/review_known_items.py looks every name up in QuestieDB and prints
+	  the ID to write, so a line can start out with a name only.
 	- Keep the note to one short sentence that says what the item is for.
 	- Real keys stay off: they live in the keyring and speak for themselves.
 	- What belongs here and what does not is written down in docs/DESIGN.md.
+	- QuestieDB keeps growing. scripts/review_known_items.py (run by every build)
+	  says which lines it has caught up with; those lines should then go.
 --]]
 
 local _, ns = ...
@@ -36,8 +38,8 @@ ns.KnownItems = {
 	-- Boss summons and tools
 	{ id = 9240, name = "Mallet of Zul'Farrak", mark = "access", note = "Summons Gahz'rilla in Zul'Farrak." },
 	{ id = 21986, name = "Banner of Provocation", mark = "access", note = "Summons Theldren in the Blackrock Depths arena." },
-	{ id = 22057, name = "Brazier of Beckoning", mark = "access", note = "Summons the dungeon set bosses." },
-	{ id = 22056, name = "Brazier of Invocation", mark = "access", note = "Summons the dungeon set bosses." },
+	{ id = 22056, name = "Brazier of Beckoning", mark = "access", note = "Summons the dungeon set bosses." },
+	{ id = 22057, name = "Brazier of Invocation", mark = "access", note = "Summons the dungeon set bosses." },
 	{ id = 18746, name = "Divination Scryer", mark = "access", note = "Used for the dungeon set boss summons." },
 	{ id = 22115, name = "Extra-Dimensional Ghost Revealer", mark = "access", note = "Shows the ghosts of the dungeon set quests." },
 
@@ -48,5 +50,5 @@ ns.KnownItems = {
 	{ id = 13544, name = "Spectral Essence", mark = "access", note = "Shows the ghosts of Caer Darrow." },
 
 	-- Repeatable hand-ins the quest database does not know (Forever's own content)
-	{ name = "Deadwood Tribal Beads", mark = "again", note = "Hand-in for reputation with the Barkskin furbolgs." },
+	{ id = 263439, name = "Deadwood Tribal Beads", mark = "again", note = "Hand-in for reputation with the Barkskin furbolgs." },
 }

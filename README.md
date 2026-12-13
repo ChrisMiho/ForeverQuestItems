@@ -57,7 +57,6 @@ Everything below can also be done from that guide window.
 | `/why warn` | Toggles the bank warning. |
 | `/why debug` | Toggles debug messages in chat. |
 | `/why dump` | Opens a window with the addon's state and debug log, to copy into a bug report. |
-| `/why review` | Checks the hand-picked item list against the quest database, for whoever maintains the list. |
 | `/why reset` | Renumbers every quest from 1. |
 
 `/whydoihavethis` works in place of `/why`. `/why help` lists the commands in chat.
@@ -121,6 +120,7 @@ Type `/why dump`, copy the text (Ctrl+A, Ctrl+C), and include it in a
 - Git and the GitHub CLI
 - LuaJIT and LuaRocks (Lua 5.1, same as the game)
 - `luarocks install luacheck`
+- Python 3, for the list review
 - Git Bash (comes with Git for Windows) for the scripts in `scripts/`
 
 ### Lint
@@ -131,6 +131,17 @@ luacheck .
 
 CI runs the same check on every push and pull request. There are no unit
 tests: the addon is nearly all game API calls, so changes are tested in game.
+
+### Reviewing the hand-picked list
+
+```bash
+python scripts/review_known_items.py
+```
+
+Checks every line of `KnownItems.lua` against the QuestieDB installed in your
+game: wrong or missing item IDs, and lines the database has caught up with
+since they were written. It needs Python 3 and nothing else. Every build runs
+it first.
 
 ### Build
 

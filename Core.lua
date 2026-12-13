@@ -661,9 +661,6 @@ local function KnownEntry(itemID)
 
 	local entry = knownByName[name]
 	knownCache[itemID] = entry or false
-	if entry and entry.id ~= itemID and db and db.learnedIDs then
-		db.learnedIDs[entry.name] = itemID -- the list has no ID, or a wrong one: /why review reports it
-	end
 	return entry
 end
 
@@ -710,13 +707,13 @@ end
 
 -- Sorts a markable item that matches nothing in the log into one of the MARKS kinds,
 -- or "wait" while the quest database or its item index is not ready yet.
-local function Classify(itemID, databaseOnly)
-	local cached = not databaseOnly and classCache[itemID]
+local function Classify(itemID)
+	local cached = classCache[itemID]
 	if cached then
 		return cached
 	end
 
-	local known = not databaseOnly and KnownEntry(itemID)
+	local known = KnownEntry(itemID)
 	if known then
 		local result = { kind = known.mark, note = known.note, states = "on the hand-picked list" }
 		classCache[itemID] = result
@@ -782,92 +779,8 @@ local function Classify(itemID, databaseOnly)
 	end
 
 	result.states = table.concat(states, ",") -- for /why dump
-	if not databaseOnly then
-		classCache[itemID] = result
-	end
+	classCache[itemID] = result
 	return result
-end
-
-
---[[ Reviewing the hand-picked list against the quest database ]]--
-
-local function QuestieDBVersion()
-	local get = C_AddOns and C_AddOns.GetAddOnMetadata
-	if not get then return end
-	local ok, version = pcall(get, "QuestieDB", "Version")
-	return ok and type(version) == "string" and version ~= "" and version or nil
-end
-
--- One line per entry of the list: is it still needed, or does the database cover it now?
--- Returns the lines and how many entries the database has caught up with; nil while it is loading.
-local function ReviewKnownItems()
-	if not (GetQuestieDB() and needIndex) then return end
-
-	local lines, covered = {}, 0
-	for _, entry in ipairs(knownList) do
-		local itemID = db.learnedIDs[entry.name] or entry.id
-		local verdict
-
-		if not itemID then
-			verdict = "ID unknown. Hold the item once and its ID is recorded here."
-		elseif entry.mark == "access" then
-			verdict = "kept by hand (the database cannot know an item opens something)"
-		else
-			local answer = Classify(itemID, true)
-			if answer.kind == "wait" then
-				verdict = "the database is still loading"
-			elseif answer.kind == "unknown" then
-				verdict = "still needed: the database has no quest for it"
-			elseif answer.kind == entry.mark then
-				covered = covered + 1
-				verdict = ("THE DATABASE NOW KNOWS THIS (%s). The line can go."):format(answer.states or "")
-			else
-				covered = covered + 1
-				verdict = ("THE DATABASE NOW SAYS '%s' (%s). Check which is right."):format(answer.kind, answer.states or "")
-			end
-		end
-
-		if itemID and entry.id ~= itemID then
-			verdict = verdict .. ("  [write id = %d on this line]"):format(itemID)
-		end
-		lines[#lines + 1] = ("%-6s  %s: %s"):format(entry.mark, entry.name, verdict)
-	end
-	return lines, covered
-end
-
-local function ReviewText()
-	local out = {
-		("Hand-picked list review | QuestieDB %s | last reviewed against %s"):format(
-			tostring(QuestieDBVersion()), tostring(db.reviewed)),
-	}
-	local lines, covered = ReviewKnownItems()
-	if not lines then
-		out[#out + 1] = "The quest database is not loaded (yet). Try again in a few seconds."
-	else
-		out[#out + 1] = ("%d lines, %d of them the database has caught up with"):format(#lines, covered)
-		for _, line in ipairs(lines) do
-			out[#out + 1] = "   " .. line
-		end
-	end
-	return table.concat(out, "\n")
-end
-
--- Runs by itself once the database is ready, whenever QuestieDB's version has changed
-local function ReviewIfDatabaseChanged()
-	local version = QuestieDBVersion()
-	if not version or version == db.reviewed then return end
-
-	local lines, covered = ReviewKnownItems()
-	if not lines then return end
-
-	Log("QuestieDB went from", db.reviewed, "to", version, "- hand-picked list reviewed:", covered, "of", #lines,
-		"lines may no longer be needed")
-	db.reviewed = version
-	-- only whoever runs the addon straight from the repository looks after the list
-	if covered > 0 and VERSION == "dev" then
-		print(PREFIX .. ("QuestieDB updated: %d hand-picked lines may no longer be needed. "):format(covered)
-			.. "Type |cffffffff/why review|r.")
-	end
 end
 
 -- "Quest name (Zone)" for a quest that is not in the log
@@ -1044,7 +957,6 @@ end
 local RefreshList -- defined with the checklist window
 
 function OnIndexBuilt()
-	ReviewIfDatabaseChanged()
 	bankSpots = nil
 	wipe(lookupCache)
 	wipe(classCache)
@@ -1508,8 +1420,6 @@ local function BuildDumpText()
 		tostring(status.bagnon), tostring(status.blizzard), tostring(status.questLog))
 	out[#out + 1] = ("quest log buttons numbered: %s | item buttons tracked: %d | settled: %s | secret values: %s"):format(
 		tostring(status.stampCount), CountKeys(buttons), tostring(settled), tostring(issecretvalue ~= nil))
-	out[#out + 1] = ReviewText()
-	out[#out + 1] = ""
 	local knownLine, knownProblems = KnownReport()
 	out[#out + 1] = knownLine
 	for _, problem in ipairs(knownProblems) do
@@ -1557,7 +1467,7 @@ local function BuildDumpText()
 	return table.concat(out, "\n")
 end
 
-local function ShowDump(text)
+local function ShowDump()
 	if not dumpFrame then
 		local f = NewWindow("WhyDoIHaveThisDump", "Why Do I Have This? - debug (Ctrl+A, Ctrl+C to copy)", 620, 460)
 
@@ -1573,7 +1483,7 @@ local function ShowDump(text)
 		dumpFrame = f
 	end
 
-	dumpFrame.edit:SetText(text or BuildDumpText())
+	dumpFrame.edit:SetText(BuildDumpText())
 	dumpFrame:Show()
 	dumpFrame.edit:SetFocus()
 	dumpFrame.edit:HighlightText()
@@ -2117,8 +2027,6 @@ SlashCmdList.WHYDOIHAVETHIS = Safe("slash command", function(msg)
 		Toggle("minimap", "Minimap button:")
 	elseif msg == "debug" then
 		Toggle("debug", "Debug messages in chat:")
-	elseif msg == "review" then
-		ShowDump(ReviewText())
 	elseif msg == "dump" then
 		ShowDump()
 	elseif msg == "reset" then
@@ -2135,7 +2043,6 @@ SlashCmdList.WHYDOIHAVETHIS = Safe("slash command", function(msg)
 		print("   /why warn - toggle the 'still in your bank' warning")
 		print("   /why debug - toggle debug messages in chat")
 		print("   /why dump - window with the debug log, to copy when reporting a problem")
-		print("   /why review - check the hand-picked item list against the quest database")
 		print("   /why reset - renumber every quest from 1")
 	end
 end)
@@ -2161,7 +2068,7 @@ function handlers.ADDON_LOADED(name)
 	if name == ADDON then
 		WhyDoIHaveThisDB = type(WhyDoIHaveThisDB) == "table" and WhyDoIHaveThisDB or {}
 		local saved = WhyDoIHaveThisDB
-		for _, key in ipairs({ "slots", "bank", "opts", "log", "history", "learnedIDs" }) do
+		for _, key in ipairs({ "slots", "bank", "opts", "log", "history" }) do
 			if type(saved[key]) ~= "table" then
 				saved[key] = {}
 			end

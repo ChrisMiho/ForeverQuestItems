@@ -12,8 +12,6 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 - Marks: the hand-picked list also covers repeatable hand-ins the quest database does not know. The Deadwood Tribal Beads for the Barkskin furbolgs are the first, and now show the blue `!`.
 
-- Upkeep: `/why review` checks every line of the hand-picked list against the quest database and says which lines it has caught up with, and which item IDs are missing. It also runs by itself when QuestieDB's version changes.
-
 ### Changed
 - Marks: `X` means destroy, `!` means keep (the colour says why) and `?` means no data. The tooltip always gives the reason.
 - Marks: an item shows no mark while the quest database is still loading, instead of a `?`.
