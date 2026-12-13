@@ -1,4 +1,4 @@
-![Why do I have this? Every quest item in your bags and bank says which quest it is for.](https://raw.githubusercontent.com/ChrisMiho/WhyDoIHaveThis/main/curseforge/images/01-bags.png)
+![Why do I have this item? Every quest item in your bags and bank says which quest it is for.](https://raw.githubusercontent.com/ChrisMiho/WhyDoIHaveThis/main/curseforge/images/01-bags.png)
 
 # Why Do I Have This Item?
 
@@ -16,7 +16,7 @@ This addon answers one question for every quest item you own: **why do I have th
 
 It never deletes, sells or moves anything. It labels; you decide.
 
-![How it works](https://raw.githubusercontent.com/ChrisMiho/WhyDoIHaveThis/main/curseforge/images/04-how-it-works.png)
+![How it works](https://raw.githubusercontent.com/ChrisMiho/WhyDoIHaveThis/main/curseforge/images/02-how-it-works.png)
 
 ## The marks
 
@@ -31,7 +31,7 @@ It never deletes, sells or moves anything. It labels; you decide.
 | warning triangle | Not sure: a quest is known for it, but the addon cannot tell whether you still need it. Check the tooltip. |
 | grey `?` | No data: no quest is known for it. Keep it if unsure. |
 
-![What the marks mean](https://raw.githubusercontent.com/ChrisMiho/WhyDoIHaveThis/main/curseforge/images/02-marks.png)
+![What the marks mean](https://raw.githubusercontent.com/ChrisMiho/WhyDoIHaveThis/main/curseforge/images/03-marks.png)
 
 ## Getting started
 
@@ -40,10 +40,20 @@ Type `/why`, or click the gold question mark on your minimap. That opens the gui
 | Command | What it does |
 |---|---|
 | `/why` | The guide: what every mark means, and the options. |
-| `/why list` | The checklist: your quests by zone, each item's progress, what is in the bank, and where to get what you are missing. |
+| `/why list` | The checklist, described below. |
 | `/why help` | Every command. |
 
-![The checklist](https://raw.githubusercontent.com/ChrisMiho/WhyDoIHaveThis/main/curseforge/images/03-checklist.png)
+## The checklist
+
+`/why list`, or a right-click on the minimap button, opens one window with every quest that has items:
+
+- **Grouped by zone**, like your quest log, with the zone you are standing in first. Click a zone to fold it away; it stays folded next time.
+- **Progress on every item**: `3/6` means three of six collected, and a quest you can hand in says "ready".
+- **Where to get what you are missing**: what drops, holds or sells the item, and in which zone.
+- **What is in the bank**, in red, on the item and on its zone's header.
+- **Quest items for no quest in your log** come last, one foldable section per mark.
+
+![The checklist: quests by zone, with progress and where to find items](https://raw.githubusercontent.com/ChrisMiho/WhyDoIHaveThis/main/curseforge/images/04-checklist.png)
 
 ## What you need
 

@@ -1,15 +1,141 @@
-# CurseForge listing
+# CurseForge listing kit
 
-What is needed to list the addon on CurseForge, and to keep the listing in
-step with the addon. None of this ships in the addon zip.
+Everything the CurseForge project needs, in the order the form asks for it.
+Work down this page. None of this ships in the addon zip.
 
-| File | What it is |
+| What | Where |
 |---|---|
-| `PROJECT.md` | Every field of the project form, with the value to paste. Start here. |
-| `description.md` | The project description, in Markdown. |
-| `images/logo.png` | The project logo, 400 x 400. |
-| `images/01` to `04` | The gallery images, 1600 x 900. |
-| `screenshots/` | The real screenshots the images are built from, cropped to the addon's windows, with names blurred. |
+| Summary (the short description) | [`summary.txt`](summary.txt) |
+| Description (the long one) | [`description.md`](description.md) |
+| Logo | [`images/logo.png`](images/logo.png) |
+| Gallery images, numbered in upload order | [`images/`](images/) |
+| Every other field | this page |
+
+`screenshots/` holds the raw material the images are built from. Nothing in it
+is uploaded.
+
+## 1. Basics
+
+| Field | Value |
+|---|---|
+| Game | World of Warcraft |
+| Project type | Addons |
+| Name | `Why Do I Have This Item?` |
+| Summary | the one line in `summary.txt` (100 characters) |
+| Main category | Quests & Leveling |
+| Additional categories | Bags & Inventory |
+| License | GNU General Public License version 3 (GPLv3) |
+| Language | English |
+
+If the name with a question mark is refused or the web address comes out
+oddly, use `WhyDoIHaveThisItem`.
+
+## 2. Logo
+
+Upload `images/logo.png` (400 x 400).
+
+## 3. Description
+
+Switch the editor to Markdown and paste the whole of `description.md`.
+
+Its four images load straight from this GitHub repository, so nothing has to
+be uploaded or linked by hand for the description. Two things follow from
+that:
+
+- **Push to `main` before pasting.** The description shows whatever images are
+  on GitHub's `main` branch. A rebuilt image appears on CurseForge by itself
+  once it is pushed, though it can take a few minutes for the old copy to
+  expire.
+- **The addresses contain the repository's name** (`ChrisMiho/WhyDoIHaveThis`).
+  If the repository is renamed on GitHub, replace that name throughout
+  `description.md` and here, and paste the description again.
+
+If CurseForge ever refuses images from another site, upload the gallery
+images first and swap each `https://raw.githubusercontent.com/...` address for
+the one CurseForge gives that image.
+
+## 4. Gallery images
+
+Upload the four numbered files in `images/` in order. The first is the one
+shown in search results.
+
+| File | Title | Description |
+|---|---|---|
+| `01-bags.png` | Every quest item says which quest it is for | A real bag: numbers on the items of quests in the log, marks on the rest. |
+| `02-how-it-works.png` | How it works | Quests get a number, their items carry it, the rest get a mark. |
+| `03-marks.png` | What the marks mean | The full key: X to destroy, ! to keep, ? for no data. |
+| `04-checklist.png` | The checklist | Your quests by zone, with each item's progress, what is in the bank, and where to get what is missing. |
+
+## 5. Links
+
+| Field | Value |
+|---|---|
+| Source | `https://github.com/ChrisMiho/WhyDoIHaveThis` |
+| Issues | `https://github.com/ChrisMiho/WhyDoIHaveThis/issues` |
+| Wiki | leave empty |
+
+## 6. Relations
+
+| Addon | Relation | Why |
+|---|---|---|
+| [QuestieDB](https://www.curseforge.com/wow/addons/questiedb) | **Required dependency** | The quest database. The CurseForge app installs it with the addon and keeps it updated by itself. |
+| [Questie](https://www.curseforge.com/wow/addons/questie) | Optional dependency | Adds seasonal event information. |
+| [Bagnon](https://www.curseforge.com/wow/addons/bagnon) | Optional dependency | Numbers on Bagnon's buttons, and its memory of the bank. |
+
+QuestieDB is required, not bundled. It stays its own addon with its own
+updates, so players get its newest quest data without a new release of this
+addon. This is how Questie itself lists it.
+
+Set the relations by hand for the first file. After automatic uploads are
+switched on, `.pkgmeta` sets them on every release.
+
+## 7. The first file
+
+Upload the plain zip from the latest GitHub release
+(`WhyDoIHaveThisItem-<version>-forever.zip` from
+https://github.com/ChrisMiho/WhyDoIHaveThis/releases/latest). Do not upload the
+one ending in `-with-QuestieDB.zip`: on CurseForge QuestieDB is a required
+dependency and must not be bundled.
+
+| Field | Value |
+|---|---|
+| Display name | the version, for example `v1.0.5` |
+| Release type | Release |
+| Game version | the World of Warcraft: Forever version that matches Interface 16001 |
+| Changelog | the matching section of `CHANGELOG.md`, type Markdown |
+
+## 8. Once the project is approved: automatic uploads
+
+Releases can then go to CurseForge by themselves. The release workflow already
+passes the key to the packager; it needs these two things from you, and
+uploads nothing until both are there.
+
+1. **Project ID.** It is on the project's page ("Project ID", a number). Add
+   this line to `WhyDoIHaveThisItem.toc`, below `## Version`:
+
+   ```
+   ## X-Curse-Project-ID: <the number>
+   ```
+
+2. **API token.** On CurseForge, create one under your account's API tokens.
+   In the GitHub repository go to Settings, Secrets and variables, Actions, and
+   add a repository secret named `CF_API_KEY` with the token as its value.
+
+From then on, pushing a version tag publishes to GitHub and CurseForge
+together. Check the first automatic upload by hand: the packager has to
+recognise the Forever game version, and the first run is the test of that.
+
+---
+
+# Keeping the listing current
+
+The listing goes stale when a mark, a command or a window changes. Then:
+
+1. Update `description.md` (and `summary.txt` if the pitch changed).
+2. Rebuild the images, below.
+3. Commit and push. The description's images update by themselves.
+4. Paste `description.md` into CurseForge again if its text changed.
+5. Upload the changed gallery images again; the gallery does not follow GitHub.
 
 ## Rebuilding the images
 
@@ -17,39 +143,33 @@ step with the addon. None of this ships in the addon zip.
 python scripts/make_listing_images.py
 ```
 
-It needs Python 3 and Pillow (`pip install pillow`). Images 01 and 03 are built
-around the screenshots in `screenshots/`; 02 and 04 are drawn by the script.
-The marks and their colours are repeated at the top of the script: when a mark
-changes in `src/Marks.lua`, change it there too and rebuild.
+It needs Python 3 and Pillow (`pip install pillow`). `01` and `04` are built
+around the screenshots in `screenshots/`; `02`, `03` and the logo are drawn by
+the script. The marks and their colours are repeated at the top of the script:
+when a mark changes in `src/Marks.lua`, change it there too and rebuild. The
+script also writes the two in-game icons in `media/`.
 
 ## Screenshots
 
-Only two real screenshots are in use, because they were the only current ones
-that showed the addon working:
+| File | Shows | Used in |
+|---|---|---|
+| `bags.png` | Bagnon's inventory with numbers, `X`, `!` and `?` on items | `01` |
+| `checklist-zone.png` | The checklist with one zone open | `04` |
+| `checklist-zones.png` | The checklist with every zone folded | `04` |
 
-- `bags.png`: Bagnon's inventory, with numbers, `X`, `!` and `?` on items.
-- `checklist.png`: the checklist window.
+To replace one: crop the screenshot to the inside of the addon's window,
+leaving out the title bar (the bag's carries the character's name) and
+blurring any other character, guild or friend name. Save it under the same
+name and rebuild. The callout circles on `01` sit at fixed spots on
+`bags.png`: after replacing it, move them (`callouts` in `image_bags`).
 
-To replace or add one: crop it to the addon's own window, blur any character,
-guild or friend name (the bag title carries the character's name), save it in
-`screenshots/`, and rebuild.
+Not yet shown anywhere, and worth a screenshot each:
 
-**`checklist.png` is out of date.** It shows the checklist before it was
-grouped into collapsible zones, so image 03 no longer matches the addon. Take a
-new screenshot of `/why list` and rebuild.
-
-Worth taking, to make the listing stronger:
-
-1. **The guide window** (`/why`). The existing screenshot of it predates the
-   reworded lines and the `/why` change, so it is not used.
-2. **The quest log** with numbers on the titles and a banker icon on one.
-3. **A tooltip on a numbered item**, showing the quest number, zone and name.
-4. **A tooltip on a red `X` item**, showing "Safe to destroy" and the quest.
-5. **The default bags, without Bagnon.** The description says they are
+1. **The bottom of the checklist**: quest items for no quest in the log, one
+   foldable section per mark. The screenshots here predate that change.
+2. **The guide window** (`/why`).
+3. **The quest log** with numbers on the titles and a banker icon on one.
+4. **A tooltip on a numbered item**, showing the quest number, zone and name.
+5. **A tooltip on a red `X` item**, showing "Safe to destroy" and the quest.
+6. **The default bags, without Bagnon.** The description says they are
    supported, and nobody has yet looked at them in game.
-
-## Keeping it current
-
-The listing goes stale when a mark, a command or a window changes. After such a
-change: update `description.md`, rebuild the images, and paste the description
-into CurseForge again. The gallery images have to be uploaded again by hand.

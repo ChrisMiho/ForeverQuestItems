@@ -29,7 +29,7 @@ jobs:
         env:
           GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
           # CurseForge: nothing is uploaded there until the .toc has an
-          # X-Curse-Project-ID line and this secret exists (curseforge/PROJECT.md).
+          # X-Curse-Project-ID line and this secret exists (curseforge/README.md).
           CF_API_KEY: ${{ secrets.CF_API_KEY }}
 
       # A second zip on the GitHub release only, with QuestieDB inside, for people

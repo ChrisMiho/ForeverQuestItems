@@ -9,8 +9,9 @@ icons the addon shows in game (addon list and minimap button) to media/.
 
 Needs Pillow (pip install pillow). The marks and their colours are repeated
 here from src/Marks.lua and src/Util.lua: when a mark changes there, change it
-here and run this again. Images 02 and 04 are drawn by this script; 01 and 03
-are built around real screenshots.
+here and run this again. Images 02 and 03 are drawn by this script; 01 and 04
+are built around real screenshots. The numbers in the file names are the order
+to upload them in.
 """
 
 import os
@@ -152,17 +153,17 @@ def pin(draw, centre, number, radius=17):
 
 def image_bags():
     image, draw = canvas()
-    heading(draw, "Why do I have this?", "Every quest item in your bags and bank says which quest it is for.")
+    heading(draw, "Why do I have this item?", "Every quest item in your bags and bank says which quest it is for.")
     shot = Image.open(os.path.join(SHOTS, "bags.png")).convert("RGB")
     box, scale = framed(image, shot, (70, 200), 600)
     draw = ImageDraw.Draw(image)
 
     # (position of the mark in the screenshot, stamp, colour, title, text)
     callouts = [
-        ((255, 345), "6", PALETTE[5], "A number is a quest", "This item is for quest #6 in your quest log. The number stays the same until that quest is done."),
-        ((196, 403), "X", "ff3030", "Safe to destroy", "Every quest that used this item is finished."),
-        ((138, 403), "!", "4da6ff", "Keep", "This is a hand-in for a repeatable quest. The colour of the ! tells you why to keep an item."),
-        ((428, 345), "?", "999999", "No data", "No quest is known for this item, so the addon does not guess."),
+        ((82, 246), "6", PALETTE[5], "A number is a quest", "This item is for quest #6 in your quest log. The number stays the same until that quest is done."),
+        ((315, 303), "X", "ff3030", "Safe to destroy", "Every quest that used this item is finished."),
+        ((255, 303), "!", "4da6ff", "Keep", "This is a hand-in for a repeatable quest. The colour of the ! tells you why to keep an item."),
+        ((489, 303), "?", "999999", "No data", "No quest is known for this item, so the addon does not guess."),
     ]
     left, top, gap = box[2] + 60, 196, 152
     for index, (point, stamp, colour, title, text) in enumerate(callouts):
@@ -204,34 +205,40 @@ def image_marks():
         draw.text((704, y + 34), text, font=font(22), fill=TEXT)
         y += 73
     footer(draw, "Hover over any item to see its quest, zone and reason. The addon never deletes anything.")
-    image.save(os.path.join(OUT, "02-marks.png"))
+    image.save(os.path.join(OUT, "03-marks.png"))
 
 
 def image_checklist():
     image, draw = canvas()
-    heading(draw, "The checklist", "One window with every quest, its items, and where they are.")
-    shot = Image.open(os.path.join(SHOTS, "checklist.png")).convert("RGB")
-    box, _ = framed(image, shot, (W - 70 - round(shot.width * 610 / shot.height), 200), 610)
+    heading(draw, "The checklist", "Every quest by zone: what you have, what is missing, and where to get it.")
+    zone = Image.open(os.path.join(SHOTS, "checklist-zone.png")).convert("RGB")
+    zones = Image.open(os.path.join(SHOTS, "checklist-zones.png")).convert("RGB")
+    box, _ = framed(image, zone, (W - 70 - round(zone.width * 610 / zone.height), 200), 610)
     draw = ImageDraw.Draw(image)
+    right = box[0] - 60
 
     points = [
-        ("Numbered like your quest log", "Each quest shows its number and the zone it is listed under."),
-        ("Bags and bank", "See how many of each item you carry, and what is still sitting in the bank."),
-        ("Nothing left behind", "If you close the bank with quest items still inside, a chat message lists them."),
-        ("Everything else, sorted", "Quest items that match no quest are listed underneath, grouped by mark."),
+        ("Progress on every item", "3/6 means three of six collected. A quest you can hand in says ready."),
+        ("Where to get what is missing", "The blue line names what drops, holds or sells the item, and the zone."),
+        ("Nothing left in the bank", "Items sitting in the bank show in red, on the item and on its zone."),
     ]
-    y = 210
+    y = 204
     for index, (title, text) in enumerate(points):
         colour = rgb(PALETTE[index % len(PALETTE)])
-        draw.ellipse((70, y + 4, 114, y + 48), fill=(16, 17, 22), outline=colour, width=3)
-        draw.text((92, y + 25), str(index + 1), font=font(24, bold=True), fill=colour, anchor="mm")
-        draw.text((136, y), title, font=font(32, bold=True), fill=TEXT)
-        y = paragraph(draw, (136, y + 46), text, font(24), MUTED, box[0] - 136 - 60, spacing=6) + 40
-    panel(draw, (70, H - 196, box[0] - 60, H - 106), radius=12)
-    draw.text((96, H - 170), "/why list", font=font(30, bold=True), fill=GOLD)
-    draw.text((250, H - 166), "or right-click the minimap button", font=font(24), fill=TEXT)
-    footer(draw, "")
-    image.save(os.path.join(OUT, "03-checklist.png"))
+        draw.ellipse((70, y + 2, 110, y + 42), fill=(16, 17, 22), outline=colour, width=3)
+        draw.text((90, y + 21), str(index + 1), font=font(22, bold=True), fill=colour, anchor="mm")
+        draw.text((130, y - 2), title, font=font(29, bold=True), fill=TEXT)
+        y = paragraph(draw, (130, y + 40), text, font(22), MUTED, right - 130, spacing=5) + 22
+
+    # the same window with every zone folded
+    strip_h = 246
+    strip_w = round(zones.width * strip_h / zones.height)
+    top = H - 84 - strip_h
+    draw.text((70, top - 46), "Fold a zone away with a click. Each one says what it still needs.", font=font(22, bold=True), fill=GOLD)
+    framed(image, zones, (76, top), strip_h)
+    draw = ImageDraw.Draw(image)
+    footer(draw, "/why list, or right-click the minimap button")
+    image.save(os.path.join(OUT, "04-checklist.png"))
 
 
 def image_how():
@@ -265,7 +272,7 @@ def image_how():
             text = "Quest items that match no quest in your log get a mark instead. Hover over one to see why."
         paragraph(draw, (x + 30, inner_top + 230), text, font(24), TEXT, card_w - 60)
     footer(draw, "The addon only labels items. It never deletes or moves anything.")
-    image.save(os.path.join(OUT, "04-how-it-works.png"))
+    image.save(os.path.join(OUT, "02-how-it-works.png"))
 
 
 def image_logo():
@@ -301,7 +308,7 @@ def image_game_icons():
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    missing = [name for name in ("bags.png", "checklist.png") if not os.path.exists(os.path.join(SHOTS, name))]
+    missing = [name for name in ("bags.png", "checklist-zone.png", "checklist-zones.png") if not os.path.exists(os.path.join(SHOTS, name))]
     if missing:
         print("missing screenshots in %s: %s" % (SHOTS, ", ".join(missing)))
         return 1
