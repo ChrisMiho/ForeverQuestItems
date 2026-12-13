@@ -6,7 +6,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Fixed
-- Marks: an item for a repeatable or daily quest now shows `!` (keep), with "for a repeatable quest" in its tooltip. It could show `?` before, because Questie hides many repeatable hand-ins.
+- Marks: an item for a repeatable or daily quest now gets its own blue `!` (keep), with "hand-in for a repeatable quest" in its tooltip and its own section in the checklist. It could show `?` before, because Questie hides many repeatable hand-ins.
 - Debugging: `/why dump` lists every quest tied to an unmatched item and how each was judged.
 
 ## [1.0.0] - 2026-12-12

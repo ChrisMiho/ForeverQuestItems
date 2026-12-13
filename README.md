@@ -16,7 +16,8 @@ or a bank dump you can see at a glance what to grab before flying out.
 |---|---|
 | coloured number | The item belongs to the quest with that number. `3/7` means two quests use it. |
 | red `X` | Safe to destroy: every quest that uses the item is finished or closed to your character. |
-| yellow `!` | Keep: a quest you do not have yet uses it, the item starts a quest, or its quest is repeatable. |
+| yellow `!` | Keep: a quest you do not have yet uses it, or the item starts a quest. |
+| blue `!` | Keep: a hand-in for a repeatable quest. |
 | grey `?` | Unknown: no quest is known for this item. Keep it if unsure. |
 
 **In item tooltips:** the quest number, the zone the quest is under in your

@@ -744,9 +744,12 @@ local function Decorate(button, itemID)
 		end
 		text = table.concat(parts, "|cffaaaaaa/|r") .. (#slots > 2 and "|cffaaaaaa+|r" or "")
 	elseif itemID and db and db.opts.unknown and IsQuestClass(itemID) then
-		local kind = Classify(itemID).kind
+		local class = Classify(itemID)
+		local kind = class.kind
 		if kind == "safe" then
 			text = "|cffff3030X|r"
+		elseif kind == "future" and class.repeatable then
+			text = "|cff4da6ff!|r" -- blue, like the game's own marker for repeatable quests
 		elseif kind == "future" then
 			text = "|cffffd100!|r"
 		else
@@ -1144,7 +1147,7 @@ local function BuildListText()
 	end
 
 	-- quest items that belong to nothing in the log
-	local groups = { safe = {}, future = {}, unknown = {}, wait = {} }
+	local groups = { safe = {}, future = {}, again = {}, unknown = {}, wait = {} }
 	local listed = {}
 	for _, source in ipairs({ bags, db.bank }) do
 		for itemID in pairs(source) do
@@ -1154,18 +1157,18 @@ local function BuildListText()
 				local line = ("        %s   %s"):format(ItemLink(itemID) or ItemName(itemID) or ("item " .. itemID), where(itemID))
 				if class.quests and class.quests[1] then
 					line = line .. "\n              |cffaaaaaa" .. (class.starts and "starts " or "") ..
-						(class.repeatable and "repeatable: " or "") ..
 						QuestLabel(class.starts or class.quests[1]) .. "|r"
 				elseif class.label then
 					line = line .. "\n              |cffaaaaaa" .. class.label .. "|r"
 				end
-				tinsert(groups[class.kind], line)
+				tinsert(groups[class.repeatable and "again" or class.kind], line)
 			end
 		end
 	end
 	for _, group in ipairs({
 		{ "safe", "|cffff3030X  Safe to destroy|r |cffaaaaaa- every quest that uses it is finished|r" },
-		{ "future", "|cffffd100!  Keep|r |cffaaaaaa- for a quest you do not have yet, or a repeatable one|r" },
+		{ "future", "|cffffd100!  Keep|r |cffaaaaaa- for a quest you do not have yet|r" },
+		{ "again", "|cff4da6ff!  Keep|r |cffaaaaaa- hand-in for a repeatable quest|r" },
 		{ "unknown", "|cff999999?  Unknown|r |cffaaaaaa- no quest is known for it, keep if unsure|r" },
 		{ "wait", "|cff999999?  Still checking...|r" },
 	}) do
@@ -1613,7 +1616,7 @@ local function AddTooltipLines(tooltip, itemID)
 			tooltip:AddLine("|cffff3030Safe to destroy|r - its quest is finished:")
 		elseif class.kind == "future" then
 			tooltip:AddLine(class.starts and "|cffffd100Keep|r - it starts a quest:"
-				or class.repeatable and "|cffffd100Keep|r - for a repeatable quest:"
+				or class.repeatable and "|cff4da6ffKeep|r - hand-in for a repeatable quest:"
 				or class.dropped and "|cffffd100Keep|r - from a quest you abandoned:"
 				or "|cffffd100Keep|r - for a quest you do not have yet:")
 		elseif class.kind == "wait" then
@@ -1683,7 +1686,8 @@ local function GuideText()
 		row("|cff40c8ff3|r", "For quest number 3. Each quest has its own number and colour."),
 		row("|cff40c8ff3|r|cffaaaaaa/|r|cffe68cff5|r", "Two quests use this item."),
 		row("|cffff3030X|r", "Safe to destroy: every quest that used it is finished."),
-		row("|cffffd100!|r", "Keep: a quest you do not have needs it, it starts one, or its quest is repeatable."),
+		row("|cffffd100!|r", "Keep: a quest you have not picked up needs it, or it starts one."),
+		row("|cff4da6ff!|r", "Keep: a hand-in for a repeatable quest."),
 		row("|cff999999?|r", "Unknown: no quest is known for it. Keep it if unsure."),
 		"   |cffaaaaaaHover an item for its quest and zone. Nothing is ever deleted for you.|r",
 		"",
