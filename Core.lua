@@ -6,9 +6,19 @@
 --]]
 
 local ADDON = ...
-local VERSION = "v0.7.0"
 
 local PREFIX = "|cff66ccffQuest Items:|r "
+
+-- The packager stamps the git tag into the TOC; a plain copy of the repo still has the token.
+local VERSION = C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(ADDON, "Version")
+if type(VERSION) ~= "string" or VERSION == "" or VERSION:find("^@") then
+	VERSION = "dev"
+end
+
+if not (C_Container and C_Timer and C_QuestLog and hooksecurefunc) then
+	print(PREFIX .. "this game client is not supported, the addon stays off.")
+	return
+end
 local LOG_LIMIT = 300
 local PALETTE = {
 	"ffd100", "40c8ff", "7dff5a", "ff7d3c", "e68cff",
@@ -128,9 +138,15 @@ local function QuestTitle(questID)
 	end
 end
 
+local wanted = {} -- itemID -> true while the client is still loading its name, false once that failed
+
 local function ItemName(itemID)
 	local f = (C_Item and C_Item.GetItemInfo) or GetItemInfo
-	return f and (f(itemID)) or nil
+	local name = f and (f(itemID)) or nil
+	if not name and type(itemID) == "number" and wanted[itemID] == nil then
+		wanted[itemID] = true
+	end
+	return name
 end
 
 local function ItemLink(itemID)
@@ -160,6 +176,9 @@ end
 -- "#3 Zone - Quest name", the zone first because that is how the quest log is grouped
 local function Describe(n)
 	local slot = db.slots[n]
+	if not slot then
+		return Tag(n)
+	end
 	local zone = slot.zone and ("|cffffd100" .. slot.zone .. "|r  ") or ""
 	return ("%s  %s|cffffffff%s|r"):format(Tag(n), zone, slot.title or ("Quest " .. slot.id))
 end
@@ -169,6 +188,7 @@ end
 
 local questieDB
 local QUESTIEDB_CONTRACT = 6 -- the QuestieDB API version this was written against
+local questieRefused          -- QuestieDB turned this contract down: do not ask again this session
 
 -- The quest database. QuestieDB is its own addon and is enough by itself; the
 -- Questie addon is only used as a fallback and for a few extra checks.
@@ -179,9 +199,14 @@ local function GetQuestieDB()
 
 	local state, adapter = "QuestieDB not installed", nil
 
-	if type(GetLibQuestieDB) == "function" then
+	if questieRefused then
+		state = questieRefused
+	elseif type(GetLibQuestieDB) == "function" then
 		local ok, lib, message = pcall(GetLibQuestieDB, QUESTIEDB_CONTRACT, ADDON)
-		if ok and type(lib) == "table" and type(lib.Quest) == "table" and lib.Quest.Get and type(lib.Item) == "table" then
+		local usable = ok and type(lib) == "table" and type(lib.Quest) == "table" and type(lib.Item) == "table"
+			and type(lib.Quest.Get) == "function" and type(lib.Item.Get) == "function"
+			and type(lib.Quest.GetAllIds) == "function"
+		if usable then
 			local okIds, ids = pcall(lib.Quest.GetAllIds, true)
 			adapter = {
 				QueryQuestSingle = lib.Quest.Get,
@@ -190,7 +215,8 @@ local function GetQuestieDB()
 			}
 			state = "ready, QuestieDB " .. (_G.QuestieLoader and "with Questie" or "standalone")
 		else
-			state = "QuestieDB refused: " .. tostring(ok and message or lib)
+			questieRefused = "QuestieDB refused: " .. tostring(ok and message or lib)
+			state = questieRefused
 		end
 	end
 
@@ -334,7 +360,8 @@ local function Learn(slot, QuestieDB, header)
 
 	local after = CountKeys(slot.items) + CountKeys(slot.names)
 	if after ~= before then
-		Log("quest", slot.id, slot.title, "now has", CountKeys(slot.items), "item ids and", CountKeys(slot.names), "item names")
+		Log("quest", slot.id, slot.title, "now has", CountKeys(slot.items), "item ids and",
+			CountKeys(slot.names), "item names")
 	end
 end
 
@@ -342,12 +369,13 @@ end
 
 local needIndex        -- itemID -> { questID, ... }; nil until built
 local indexBuilding = false
+local indexFailed = false
 local classCache = {}  -- itemID -> classification
 local OnIndexBuilt     -- set further down
 
 -- Questie only knows the items of each quest, so walk every quest once, a few per frame
 local function BuildNeedIndex()
-	if needIndex or indexBuilding then return end
+	if needIndex or indexBuilding or indexFailed then return end
 
 	local QuestieDB = GetQuestieDB()
 	if not (QuestieDB and type(QuestieDB.QuestPointers) == "table") then return end
@@ -371,8 +399,8 @@ local function BuildNeedIndex()
 		end
 	end
 
-	local step
-	step = Safe("item index", function()
+	local step, run
+	run = Safe("item index", function()
 		local stop = math.min(at + 150, #ids)
 		for i = at + 1, stop do
 			local questID = ids[i]
@@ -401,6 +429,12 @@ local function BuildNeedIndex()
 			OnIndexBuilt()
 		end
 	end)
+	function step()
+		if not run() then -- logged by Safe; give up rather than retry every frame
+			indexBuilding, indexFailed = false, true
+			OnIndexBuilt()
+		end
+	end
 	step()
 end
 
@@ -470,7 +504,8 @@ local function QuestState(QuestieDB, questID)
 		end
 		local _, _, raceID = UnitRace("player")
 		local _, _, classID = UnitClass("player")
-		if type(raceID) == "number" and raceID <= 8 and not allows(QuestieQuery(QuestieDB, questID, "requiredRaces"), raceID) then
+		local races = QuestieQuery(QuestieDB, questID, "requiredRaces")
+		if type(raceID) == "number" and raceID <= 8 and not allows(races, raceID) then
 			return "never"
 		end
 		if not allows(QuestieQuery(QuestieDB, questID, "requiredClasses"), classID) then
@@ -514,12 +549,13 @@ local function Classify(itemID)
 
 	local QuestieDB = GetQuestieDB()
 	local quests, starts = RelatedQuests(itemID)
-	if not (QuestieDB and quests) then
+	if not quests and QuestieDB and not indexFailed then
 		BuildNeedIndex()
 		return WAITING
 	end
 
 	local open, done, unsure = {}, {}, 0
+	quests = quests or {} -- no quest database: only this addon's own memory can tell
 	for _, questID in ipairs(quests) do
 		local state = QuestState(QuestieDB, questID)
 		if state == "open" or state == "active" then
@@ -855,11 +891,16 @@ local function NumBags()
 end
 
 local function CountContainer(bag, counts)
+	local ok, size = pcall(Container.GetContainerNumSlots, bag)
+	if not ok or type(size) ~= "number" then
+		return 0
+	end
+
 	local slots = 0
-	for slot = 1, Container.GetContainerNumSlots(bag) or 0 do
+	for slot = 1, size do
 		slots = slots + 1
 		local info = Container.GetContainerItemInfo(bag, slot)
-		local itemID = info and info.itemID
+		local itemID = type(info) == "table" and info.itemID
 		if type(itemID) == "number" and not Secret(itemID) then
 			local count = info.stackCount
 			if type(count) ~= "number" or Secret(count) then
@@ -1100,7 +1141,7 @@ local function BuildListText()
 	for _, group in ipairs({
 		{ "safe", "|cffff3030X  Safe to destroy|r |cffaaaaaa- every quest that uses it is finished|r" },
 		{ "future", "|cffffd100!  Keep|r |cffaaaaaa- for a quest you do not have yet|r" },
-		{ "unknown", "|cff999999?  Unknown|r |cffaaaaaa- Questie has no quest for it, keep if unsure|r" },
+		{ "unknown", "|cff999999?  Unknown|r |cffaaaaaa- no quest is known for it, keep if unsure|r" },
 		{ "wait", "|cff999999?  Still checking...|r" },
 	}) do
 		local lines = groups[group[1]]
@@ -1187,7 +1228,8 @@ local function BuildDumpText()
 		tostring(status.bagnon), tostring(status.blizzard), tostring(status.questLog))
 	out[#out + 1] = ("quest log buttons numbered: %s | item buttons tracked: %d | settled: %s | secret values: %s"):format(
 		tostring(status.stampCount), CountKeys(buttons), tostring(settled), tostring(issecretvalue ~= nil))
-	out[#out + 1] = "item index: " .. (needIndex and (CountKeys(needIndex) .. " items") or indexBuilding and "building" or "not built")
+	out[#out + 1] = "item index: " .. (needIndex and (CountKeys(needIndex) .. " items")
+		or indexBuilding and "building" or indexFailed and "failed" or "not built")
 	for _, source in ipairs({ CountBags(), db.bank }) do
 		for itemID in pairs(source) do
 			if IsQuestClass(itemID) and not Lookup(itemID) then
@@ -1507,6 +1549,17 @@ local function Sync()
 	StampQuestLog()
 end
 
+local refreshQueued
+local function QueueRefresh()
+	if refreshQueued or not db then return end
+	refreshQueued = true
+	After(.5, "refresh", function()
+		refreshQueued = false
+		RefreshButtons()
+		RefreshList()
+	end)
+end
+
 local syncQueued
 local function QueueSync(delay)
 	if syncQueued or not db then return end
@@ -1538,7 +1591,7 @@ local function AddTooltipLines(tooltip, itemID)
 				or class.dropped and "|cffffd100Keep|r - from a quest you abandoned:"
 				or "|cffffd100Keep|r - for a quest you do not have yet:")
 		elseif class.kind == "wait" then
-			tooltip:AddLine("|cff999999Quest item - still checking Questie...|r")
+			tooltip:AddLine("|cff999999Quest item - still checking the quest database...|r")
 		else
 			tooltip:AddLine("|cff999999Quest item, but no quest found for it - keep if unsure|r")
 		end
@@ -1622,8 +1675,9 @@ end)
 
 local frame = CreateFrame("Frame")
 for _, event in ipairs({
-	"ADDON_LOADED", "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "QUEST_LOG_UPDATE", "QUEST_ACCEPTED", "QUEST_REMOVED", "QUEST_TURNED_IN",
-	"BAG_UPDATE_DELAYED", "PLAYERBANKSLOTS_CHANGED", "BANKFRAME_OPENED", "BANKFRAME_CLOSED", "GET_ITEM_INFO_RECEIVED",
+	"ADDON_LOADED", "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "GET_ITEM_INFO_RECEIVED",
+	"QUEST_LOG_UPDATE", "QUEST_ACCEPTED", "QUEST_REMOVED", "QUEST_TURNED_IN",
+	"BAG_UPDATE_DELAYED", "PLAYERBANKSLOTS_CHANGED", "BANKFRAME_OPENED", "BANKFRAME_CLOSED",
 }) do
 	-- an event this client lacks must not break the rest
 	if not pcall(frame.RegisterEvent, frame, event) then
@@ -1684,6 +1738,14 @@ function handlers.PLAYER_ENTERING_WORLD()
 			if not scannedThisSession then
 				AdoptBagnonBank("login")
 			end
+			if next(db.bank) then -- only once the bank is known, or banked leftovers would be forgotten
+				local held = CountBags()
+				for itemID in pairs(db.history) do
+					if not held[itemID] and not db.bank[itemID] then
+						db.history[itemID] = nil
+					end
+				end
+			end
 			if not GetQuestieDB() then
 				print(PREFIX .. "QuestieDB is not installed. Numbers still work for items listed in a quest's objectives, "
 					.. "but the safe-to-destroy and keep marks need QuestieDB.")
@@ -1742,8 +1804,17 @@ function handlers.BAG_UPDATE_DELAYED()
 end
 handlers.PLAYERBANKSLOTS_CHANGED = handlers.BAG_UPDATE_DELAYED
 
-function handlers.GET_ITEM_INFO_RECEIVED()
-	QueueSync(1)
+function handlers.GET_ITEM_INFO_RECEIVED(itemID, success)
+	-- fires for every item any addon asks about: only react to the ones we were waiting for
+	if type(itemID) ~= "number" or Secret(itemID) or not wanted[itemID] then return end
+
+	if success == false then
+		wanted[itemID] = false -- no such item: do not wait for it again
+		return
+	end
+	wanted[itemID] = nil
+	lookupCache[itemID], classCache[itemID], bankSpots = nil, nil, nil
+	QueueRefresh()
 end
 
 for event, handler in pairs(handlers) do
@@ -1754,7 +1825,7 @@ HookBagnon() -- as early as possible, before Bagnon builds its first button
 
 frame:SetScript("OnEvent", function(_, event, ...)
 	local handler = handlers[event]
-	if handler then
+	if handler and (db or event == "ADDON_LOADED") then
 		handler(...)
 	end
 end)

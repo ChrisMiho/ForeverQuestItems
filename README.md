@@ -54,8 +54,14 @@ behind.
 
 ## Install
 
-Copy the `ForeverQuestItems` folder into
-`World of Warcraft\_forever_\Interface\AddOns`, then restart the game.
+1. Download `ForeverQuestItems-<version>.zip` from the
+   [Releases](../../releases) page.
+2. Unzip it into `World of Warcraft\_forever_\Interface\AddOns\`, so you end up
+   with `...\AddOns\ForeverQuestItems\ForeverQuestItems.toc`.
+3. Restart the game.
+
+Use the release zip, not GitHub's green "Code > Download ZIP" button: that
+copy unzips to a folder with the wrong name and the game will not load it.
 
 ## Good to know
 
@@ -73,6 +79,63 @@ Copy the `ForeverQuestItems` folder into
 
 Type `/fqi dump`, copy the text (Ctrl+A, Ctrl+C), and include it in a
 [GitHub issue](https://github.com/ChrisMiho/ForeverQuestItems/issues).
+
+## Development
+
+### Tools
+
+- Git and the GitHub CLI
+- LuaJIT and LuaRocks (Lua 5.1, same as the game)
+- `luarocks install luacheck`
+- Git Bash (comes with Git for Windows) for the scripts in `scripts/`
+
+### Lint
+
+```bash
+luacheck .
+```
+
+CI runs the same check on every push and pull request. There are no unit
+tests: the addon is nearly all game API calls, so changes are tested in game.
+
+### Build
+
+```bash
+scripts/build.sh
+```
+
+Each build runs the same packager as a release, then:
+
+1. writes `.release/ForeverQuestItems-<version>.zip`, which holds one
+   `ForeverQuestItems` folder to unzip into `Interface\AddOns`, and
+2. replaces `Interface\AddOns\ForeverQuestItems` in your game with the build.
+   Type `/reload` in game to load it.
+
+`scripts/build.sh --no-install` skips step 2. If your game is not in the
+default folder, set `WOW_ADDONS_DIR` to your `AddOns` path.
+
+The version is the git tag on a tagged commit, or the short commit hash
+otherwise. New files must be `git add`ed before they appear in a build.
+
+### Releasing
+
+1. In `CHANGELOG.md`, rename `## [Unreleased]` to the new version and date,
+   and add a fresh empty `## [Unreleased]` above it.
+2. Commit and push to `main`. Wait for CI to pass.
+3. Tag and push the tag:
+
+   ```bash
+   git tag v0.8.0
+   git push origin v0.8.0
+   ```
+
+The Release workflow builds the zip and attaches it to a new GitHub release,
+with that version's changelog section as the notes.
+
+CurseForge is not set up yet. When it is, the same workflow uploads there: add
+`## X-Curse-Project-ID: <id>` to the `.toc` and a `CF_API_KEY` repository
+secret, and pass the secret to the packager step in
+`.github/workflows/release.yml`.
 
 ## Licence
 

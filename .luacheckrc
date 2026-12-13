@@ -1,0 +1,67 @@
+std = "lua51"
+max_line_length = 120
+codes = true
+
+exclude_files = {
+	".release/",
+	".lua/",      -- Lua installed by CI (leafo/gh-actions-lua)
+	".luarocks/", -- LuaRocks installed by CI (leafo/gh-actions-luarocks)
+	".luacheckrc",
+}
+
+-- Globals this addon creates
+globals = {
+	"ForeverQuestItemsDB",
+	"SlashCmdList",
+	"SLASH_FOREVERQUESTITEMS1",
+	"SLASH_FOREVERQUESTITEMS2",
+}
+
+-- WoW API this addon reads. Add each new API here as it is used,
+-- so a typo in an API name fails lint instead of failing in game.
+read_globals = {
+	"BANK_CONTAINER",
+	"BankFrameItemButton_Update",
+	"C_AddOns",
+	"C_Container",
+	"C_Item",
+	"C_Map",
+	"C_QuestLog",
+	"C_Timer",
+	"ChatFontNormal",
+	"Constants",
+	"ContainerFrame_Update",
+	"CreateFrame",
+	"Enum",
+	"GameTooltip",
+	"GetBuildInfo",
+	"GetItemInfo",
+	"GetItemInfoInstant",
+	"GetLibQuestieDB",
+	"GetNumQuestLogEntries",
+	"GetQuestLogTitle",
+	"GetTime",
+	"IsQuestFlaggedCompleted",
+	"KEYRING_CONTAINER",
+	"NUM_BAG_SLOTS",
+	"NUM_BANKBAGSLOTS",
+	"NUM_TOTAL_EQUIPPED_BAG_SLOTS",
+	"QuestLogQuests_Update",
+	"QuestLog_Update",
+	"STANDARD_TEXT_FONT",
+	"TooltipDataProcessor",
+	"UIParent",
+	"UISpecialFrames",
+	"UnitClass",
+	"UnitRace",
+	"WOW_PROJECT_ID",
+	"date",
+	"debugstack",
+	"hooksecurefunc",
+	"issecretvalue",
+	"sort",
+	"strtrim",
+	"tContains",
+	"tinsert",
+	"wipe",
+}

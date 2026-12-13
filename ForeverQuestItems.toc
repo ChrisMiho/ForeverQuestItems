@@ -2,7 +2,7 @@
 ## Title: Forever Quest Items
 ## Notes: Gives every quest in your log a number that never changes, and stamps that number on the quest's items in your bags and bank. /fqi opens the checklist.
 ## Author: ChrisMiho
-## Version: v0.7.0
+## Version: @project-version@
 ## Category: Quests
 ## IconTexture: Interface\Icons\INV_Misc_Note_01
 ## OptionalDeps: QuestieDB, Questie, BagBrother, Bagnon

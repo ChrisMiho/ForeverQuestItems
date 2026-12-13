@@ -1,5 +1,10 @@
 package-as: ForeverQuestItems
 
+# Development files that must not ship in the addon zip
+ignore:
+  - scripts
+  - CLAUDE.md
+
 manual-changelog:
   filename: CHANGELOG.md
   markup-type: markdown

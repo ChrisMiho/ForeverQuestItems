@@ -1,0 +1,88 @@
+# Forever Quest Items
+
+World of Warcraft: Forever addon (Lua 5.1, Interface 16001). It numbers the
+quests in the log and stamps each quest's number on its items in bags and bank.
+`README.md` describes what the player sees.
+
+This file holds only what the code cannot tell you. Keep it short: add a line
+when something had to be corrected twice, delete a line the code now makes
+obvious.
+
+## The game client
+
+"Forever" is its own client flavour (`WOW_PROJECT_ID == 18`), not Classic Era
+and not retail. It plays classic content on the modern engine, so:
+
+- The API is a mix. A classic global and its `C_` replacement may both exist,
+  either may be missing. Check for a function before calling it, and prefer
+  the `C_` version when both are there.
+- The quest log is the list beside the world map (`QuestScrollFrame`), not the
+  classic `QuestLogFrame`. The bank is the tabbed `BankPanel`.
+- Values can be "secret" (`issecretvalue`). Pass anything read from the game
+  through `Secret()` before using it as a table key, in a comparison or in
+  string functions.
+- Quest IDs above 90000 are Forever's own quests. The quest database is thin
+  for them.
+
+When unsure how this client behaves, read how the addons installed next to
+this one handle it (`C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns`):
+Questie, BagBrother/Bagnon and RXPGuides all have Forever-specific code.
+
+## Checks
+
+Run from the repo root. Both must pass before work is called done; CI runs the
+lint on every push.
+
+| Task | Command (Git Bash) |
+|------|--------------------|
+| Lint | `cmd //c "luacheck.bat ."` (plain `luacheck .` on Linux and in CI) |
+| Syntax only | `luajit -e 'assert(loadfile("Core.lua"))'` |
+| Build, zip and install into the game | `scripts/build.sh` |
+| Build and zip only | `scripts/build.sh --no-install` |
+
+Every WoW API the code reads must be listed in `read_globals` in
+`.luacheckrc`, so that a typo in an API name fails lint.
+
+There are no unit tests: nearly everything touches the game. Passing lint
+proves the code parses and names real globals, nothing more.
+
+## Things only a human can check
+
+Nothing here can run the game. After a change, say plainly that it is
+untested in game, and list what the user should look at and what they should
+see. When something misbehaves, ask for the `/fqi dump` output. The same log
+is saved on `/reload` in
+`WTF\Account\<account>\<realm>\<character>\SavedVariables\ForeverQuestItems.lua`
+under the game folder, and can be read directly.
+
+The game loads the copy in `Interface\AddOns\ForeverQuestItems`, not this
+repo. Install after every change, then the user types `/reload`.
+
+## Rules the code does not show
+
+- **The addon never deletes or moves an item.** It only marks them.
+- **A red `X` (safe to destroy) must be earned.** When the data is missing or
+  unsure, the answer is the grey `?`. Wrongly showing `?` costs a bag slot;
+  wrongly showing `X` costs the player a quest item.
+- **Nothing may raise a Lua error in the player's face.** Every event handler,
+  hook, timer and slash command goes through `Safe()`, which logs the error
+  and reports it once. New entry points do the same.
+- **Do not write fields onto Blizzard frames.** Keep per-frame state in the
+  weak tables (`buttons`, `stamped`); writing a field taints the frame.
+- **QuestieDB is reached through `GetLibQuestieDB(contract, addonName)`,**
+  never by reading its data files (they are encoded). Ask once: a refused
+  contract warns the player on every call.
+- QuestieDB alone must be enough. Questie and Bagnon are optional extras, and
+  the addon must work with neither.
+- Saved variables are per character. Old saves must keep loading: default any
+  new field in `ADDON_LOADED` instead of assuming it is there.
+
+## Changes and releases
+
+- Add a line under `## [Unreleased]` in `CHANGELOG.md` for each change a player
+  would notice.
+- The version is the git tag. The `.toc` holds `@project-version@`, which the
+  packager fills in; never write a version number into the `.toc` or the code.
+- A release is a pushed `v*` tag (see README, "Releasing"). Do not commit, tag
+  or push unless asked.
+- Files left out of the addon zip are listed in `.pkgmeta`.

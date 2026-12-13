@@ -5,6 +5,17 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- Marks: without QuestieDB, or when its item index cannot be built, a quest item no longer stays on "still checking" forever. It shows `?`, or what the addon itself remembers about it.
+- Performance: item data arriving for other addons no longer triggers a full refresh. Only items this addon was waiting on do.
+- Leftovers: remembered leftovers are forgotten once you no longer hold the item.
+- The version shown by `/fqi` and `/fqi dump` now comes from the release tag.
+
+### Fixed
+- QuestieDB: a refused database version is asked for once per session, so QuestieDB's own warning is not repeated.
+- Bank: a bank tab the client refuses to read no longer stops the rest of the scan.
+- Startup: on a client without the APIs the addon needs, it says so once and stays off instead of raising errors.
+
 ## [0.7.0] - 2026-12-12
 
 The first version under version control. It gathers a day of prototyping.
