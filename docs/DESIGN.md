@@ -138,6 +138,28 @@ The list knows classic content and whatever has been reported since. It is
 expected to grow: each time a guildie finds a `?` on something they can
 explain, that is a line to add.
 
+### Keeping the list honest
+
+A hand-picked line is a patch over a gap in the quest database. When QuestieDB
+fills the gap, the line should go, so that the database's answer (which knows
+the quest's name, zone and state) is used instead. The addon checks this
+itself, because the database can only be read in game:
+
+- **`/why review`** lists every line with a verdict: *still needed* (the
+  database has no quest for the item), *the database now knows this* (the line
+  can go), *the database now says something else* (decide which is right), or
+  *kept by hand* for access items, which no database can know.
+- **It runs by itself** once after login whenever the installed QuestieDB
+  version differs from the one last reviewed. The result goes to the debug
+  log. A copy run straight from the repository (version `dev`) also prints one
+  chat line when a line has become unnecessary; released copies stay silent.
+- **It finds missing IDs.** When you hold an item that a line matches by name
+  only, or whose written ID is wrong, the review prints the ID to write.
+
+The upkeep, then: after a QuestieDB update, log in, type `/why review`, remove
+the lines the database has caught up with, write in any IDs it reports, and
+add a changelog line. `/why dump` includes the same review.
+
 ## Where the data comes from
 
 | Source | Needed? | Gives |

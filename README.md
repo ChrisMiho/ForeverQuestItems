@@ -57,6 +57,7 @@ Everything below can also be done from that guide window.
 | `/why warn` | Toggles the bank warning. |
 | `/why debug` | Toggles debug messages in chat. |
 | `/why dump` | Opens a window with the addon's state and debug log, to copy into a bug report. |
+| `/why review` | Checks the hand-picked item list against the quest database, for whoever maintains the list. |
 | `/why reset` | Renumbers every quest from 1. |
 
 `/whydoihavethis` works in place of `/why`. `/why help` lists the commands in chat.

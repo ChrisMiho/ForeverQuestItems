@@ -76,7 +76,9 @@ repo. Install after every change, then the user types `/reload`.
   hand-ins) are a hand-picked list in `KnownItems.lua`. Item IDs written from
   memory are often wrong: every line carries the item's exact English name,
   which decides the match in game. When a player reports a wrong `?`, the fix
-  is usually one line there.
+  is usually one line there. Lines are removed again when QuestieDB catches
+  up: ask the user for their `/why review` output after a QuestieDB update
+  (the database cannot be read outside the game).
 - **Nothing may raise a Lua error in the player's face.** Every event handler,
   hook, timer and slash command goes through `Safe()`, which logs the error
   and reports it once. New entry points do the same.
