@@ -46,7 +46,7 @@ that:
   on GitHub's `main` branch. A rebuilt image appears on CurseForge by itself
   once it is pushed, though it can take a few minutes for the old copy to
   expire.
-- **The addresses contain the repository's name** (`ChrisMiho/WhyDoIHaveThis`).
+- **The addresses contain the repository's name** (`ChrisMiho/WhyDoIHaveThisItem`).
   If the repository is renamed on GitHub, replace that name throughout
   `description.md` and here, and paste the description again.
 
@@ -70,8 +70,8 @@ shown in search results.
 
 | Field | Value |
 |---|---|
-| Source | `https://github.com/ChrisMiho/WhyDoIHaveThis` |
-| Issues | `https://github.com/ChrisMiho/WhyDoIHaveThis/issues` |
+| Source | `https://github.com/ChrisMiho/WhyDoIHaveThisItem` |
+| Issues | `https://github.com/ChrisMiho/WhyDoIHaveThisItem/issues` |
 | Wiki | leave empty |
 
 ## 6. Relations
@@ -93,7 +93,7 @@ switched on, `.pkgmeta` sets them on every release.
 
 Upload the plain zip from the latest GitHub release
 (`WhyDoIHaveThisItem-<version>-forever.zip` from
-https://github.com/ChrisMiho/WhyDoIHaveThis/releases/latest). Do not upload the
+https://github.com/ChrisMiho/WhyDoIHaveThisItem/releases/latest). Do not upload the
 one ending in `-with-QuestieDB.zip`: on CurseForge QuestieDB is a required
 dependency and must not be bundled.
 

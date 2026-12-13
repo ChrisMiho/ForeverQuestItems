@@ -1,4 +1,4 @@
-![Why do I have this item? Every quest item in your bags and bank says which quest it is for.](https://raw.githubusercontent.com/ChrisMiho/WhyDoIHaveThis/main/curseforge/images/01-bags.png)
+![Why do I have this item? Every quest item in your bags and bank says which quest it is for.](https://raw.githubusercontent.com/ChrisMiho/WhyDoIHaveThisItem/main/curseforge/images/01-bags.png)
 
 # Why Do I Have This Item?
 
@@ -16,7 +16,7 @@ This addon answers one question for every quest item you own: **why do I have th
 
 It never deletes, sells or moves anything. It labels; you decide.
 
-![How it works](https://raw.githubusercontent.com/ChrisMiho/WhyDoIHaveThis/main/curseforge/images/02-how-it-works.png)
+![How it works](https://raw.githubusercontent.com/ChrisMiho/WhyDoIHaveThisItem/main/curseforge/images/02-how-it-works.png)
 
 ## The marks
 
@@ -31,7 +31,7 @@ It never deletes, sells or moves anything. It labels; you decide.
 | warning triangle | Not sure: a quest is known for it, but the addon cannot tell whether you still need it. Check the tooltip. |
 | grey `?` | No data: no quest is known for it. Keep it if unsure. |
 
-![What the marks mean](https://raw.githubusercontent.com/ChrisMiho/WhyDoIHaveThis/main/curseforge/images/03-marks.png)
+![What the marks mean](https://raw.githubusercontent.com/ChrisMiho/WhyDoIHaveThisItem/main/curseforge/images/03-marks.png)
 
 ## Getting started
 
@@ -53,7 +53,7 @@ Type `/why`, or click the gold question mark on your minimap. That opens the gui
 - **What is in the bank**, in red, on the item and on its zone's header.
 - **Quest items for no quest in your log** come last, one foldable section per mark.
 
-![The checklist: quests by zone, with progress and where to find items](https://raw.githubusercontent.com/ChrisMiho/WhyDoIHaveThis/main/curseforge/images/04-checklist.png)
+![The checklist: quests by zone, with progress and where to find items](https://raw.githubusercontent.com/ChrisMiho/WhyDoIHaveThisItem/main/curseforge/images/04-checklist.png)
 
 ## What you need
 
@@ -69,6 +69,6 @@ Type `/why`, or click the gold question mark on your minimap. That opens the gui
 
 ## Found a `?` you can explain?
 
-That is the most useful report there is. Tell me the item's name and what it is for in an [issue on GitHub](https://github.com/ChrisMiho/WhyDoIHaveThis/issues), and it gets added to the list. For anything that looks broken, type `/why dump`, copy the text, and include it.
+That is the most useful report there is. Tell me the item's name and what it is for in an [issue on GitHub](https://github.com/ChrisMiho/WhyDoIHaveThisItem/issues), and it gets added to the list. For anything that looks broken, type `/why dump`, copy the text, and include it.
 
-Source and changelog: [github.com/ChrisMiho/WhyDoIHaveThis](https://github.com/ChrisMiho/WhyDoIHaveThis)
+Source and changelog: [github.com/ChrisMiho/WhyDoIHaveThisItem](https://github.com/ChrisMiho/WhyDoIHaveThisItem)

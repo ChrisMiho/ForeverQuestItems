@@ -139,7 +139,7 @@ there are in [`docs/DESIGN.md`](docs/DESIGN.md).
 ## Reporting a problem
 
 Type `/why dump`, copy the text (Ctrl+A, Ctrl+C), and include it in a
-[GitHub issue](https://github.com/ChrisMiho/WhyDoIHaveThis/issues).
+[GitHub issue](https://github.com/ChrisMiho/WhyDoIHaveThisItem/issues).
 
 ## Development
 
