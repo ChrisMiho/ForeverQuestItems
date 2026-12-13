@@ -5,6 +5,10 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-13
+
+`/why` opens the guide, and the guide and checklist no longer overlap.
+
 ### Fixed
 - Windows: the guide and the checklist no longer open on top of each other. Opening one closes the other, including through the guide's "Open checklist" button.
 
