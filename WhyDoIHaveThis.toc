@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: Why Do I Have This?
-## Notes: Shows which quest every quest item in your bags and bank is for, and which ones are safe to destroy. Each quest keeps a number, and its items carry it. /why opens the checklist.
+## Notes: Shows which quest every quest item in your bags and bank is for, and which ones are safe to destroy. Each quest keeps a number, and its items carry it. /why opens the guide.
 ## Author: ChrisMiho
 ## Version: @project-version@
 ## Category: Quests
