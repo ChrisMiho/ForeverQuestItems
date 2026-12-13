@@ -26,6 +26,10 @@ local function AddTooltipLines(tooltip, itemID)
 		else
 			tooltip:AddLine(class.starts and "|cffffd100Keep|r - it starts a quest:"
 				or class.dropped and "|cffffd100Keep|r - from a quest you abandoned:"
+				or class.chain and "|cffffd100Keep|r - a later quest in the same chain is not finished:"
+				or class.leftover and (class.twin and "|cffff9a3cNot sure|r - left over from a quest you turned in:"
+					or "|cffff9a3cProbably safe|r - left over from a quest you turned in:")
+				or class.confirmed and "|cffff3030Safe to destroy|r - confirmed by players:"
 				or mark.tip)
 		end
 		for i = 1, math.min(class.quests and #class.quests or 0, 3) do
@@ -36,8 +40,15 @@ local function AddTooltipLines(tooltip, itemID)
 			end
 			tooltip:AddLine("   |cffffffff" .. line .. "|r")
 		end
+		if class.from then
+			tooltip:AddLine("   |cffaaaaaaLeft over from " .. class.from .. "|r")
+		end
 		if class.label or class.note then
 			tooltip:AddLine("   |cffffffff" .. (class.label or class.note) .. "|r")
+		end
+		if class.leftover then
+			tooltip:AddLine(class.twin and "   |cffaaaaaaAnother item has the same name, so it may be used again.|r"
+				or "   |cffaaaaaaNothing confirms that no later quest uses it.|r")
 		end
 		tooltip:Show()
 	end

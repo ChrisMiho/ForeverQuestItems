@@ -7,10 +7,15 @@
 	mark = "again"   (blue !)   It is a hand-in for a repeatable quest that the
 	                            quest database does not know, typically one of
 	                            Forever's own reputation hand-ins.
+	mark = "safe"    (red X)    A player has confirmed it is junk once its quest
+	                            is done, and the database cannot say so itself.
+	                            Use it only when someone has actually checked:
+	                            the whole quest chain is finished and the item
+	                            is still there. Say which quest in the note.
 
 	To add an item, add one line:
 
-		{ id = <item ID>, name = "<exact English item name>", mark = "<access or again>", note = "<what it is for>" },
+		{ id = <item ID>, name = "<exact English item name>", mark = "<access, again or safe>", note = "<what it is for>" },
 
 	- The name matters more than the ID. On an English client the addon marks
 	  an item when its name is on this list, whatever ID is written here, so a

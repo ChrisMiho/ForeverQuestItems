@@ -6,6 +6,8 @@ Versions follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
+- Marks: a red `X` is now only shown on evidence. An item the addon merely remembers as the leftover of a quest you turned in no longer gets one. It shows `!` (keep) while a later quest in the same chain is not finished, and the warning triangle ("probably safe") otherwise. If another item shares its name, the tooltip says it may be used again.
+- Marks: a leftover can be confirmed as junk for everyone by adding it to the hand-picked list as `safe`, which gives it the red `X`.
 - Marks: the warning triangle is now worded as "a quest is known for it, but not whether you still need it", in the tooltip, guide and checklist.
 - Icon: the minimap button and the addon list now show the addon's own gold question mark instead of a borrowed note icon.
 - The addon's code is split into several files. Nothing behaves differently, but the game only notices new files when it starts: after updating, exit the game fully and start it again. A `/reload` is not enough for this update.

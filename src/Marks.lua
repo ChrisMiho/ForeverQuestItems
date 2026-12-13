@@ -9,6 +9,7 @@ if ns.disabled then return end -- unsupported client, see Util.lua
 local IsCompleted, IsQuestClass, ItemName = ns.IsCompleted, ns.IsQuestClass, ns.ItemName
 local classCache, BuildNeedIndex, GetQuestieDB = ns.classCache, ns.BuildNeedIndex, ns.GetQuestieDB
 local QuestState, RelatedQuests, RewardQuests = ns.QuestState, ns.RelatedQuests, ns.RewardQuests
+local UnfinishedLater = ns.UnfinishedLater
 
 local WAITING = { kind = "wait" }
 
@@ -75,9 +76,11 @@ local knownByID, knownByName = {}, {}
 
 local knownCache = {}                -- itemID -> entry | false, once the item's name is known
 
+local KNOWN_MARKS = { access = true, again = true, safe = true } -- the marks a line of the list may ask for
+
 for _, entry in ipairs(type(ns) == "table" and type(ns.KnownItems) == "table" and ns.KnownItems or {}) do
 	-- a line needs a name and a mark this addon has; anything else is skipped rather than trusted
-	if type(entry) == "table" and type(entry.name) == "string" and (entry.mark == "access" or entry.mark == "again") then
+	if type(entry) == "table" and type(entry.name) == "string" and KNOWN_MARKS[entry.mark] then
 		knownList[#knownList + 1] = entry
 		knownByName[entry.name] = entry
 		if type(entry.id) == "number" then
@@ -149,7 +152,8 @@ local function Classify(itemID)
 
 	local known = KnownEntry(itemID)
 	if known then
-		local result = { kind = known.mark, note = known.note, states = "on the hand-picked list" }
+		local result = { kind = known.mark, note = known.note, states = "on the hand-picked list",
+			confirmed = known.mark == "safe" or nil }
 		classCache[itemID] = result
 		return result
 	end
@@ -196,10 +200,21 @@ local function Classify(itemID)
 		if past.zone then
 			label = ("%s |cffffd100(%s)|r"):format(label, past.zone)
 		end
-		if past.done or IsCompleted(past.id) then
-			result = { kind = "safe", label = label }
-		else
+		if not (past.done or IsCompleted(past.id)) then
 			result = { kind = "future", label = label, dropped = true }
+		else
+			-- Its quest was turned in, but the database cannot say the item is finished with.
+			-- That is not enough for an X: look down the quest chain, then settle for "not sure".
+			local later = QuestieDB and UnfinishedLater(QuestieDB, past.id)
+			local name = ItemName(itemID)
+			if later then
+				states[#states + 1] = "leftover of " .. tostring(past.id) .. ", chain continues with " .. later
+				result = { kind = "future", quests = { later }, chain = true, from = label }
+			else
+				local twin = name and ns.itemTwins and ns.itemTwins[name] or nil
+				states[#states + 1] = "leftover of " .. tostring(past.id) .. (twin and ", name shared with another item" or "")
+				result = { kind = "unsure", label = label, leftover = true, twin = twin }
+			end
 		end
 	end
 

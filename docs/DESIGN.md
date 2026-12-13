@@ -62,7 +62,7 @@ triangle for "not sure".
 
 | Mark | Meaning | Rule |
 |---|---|---|
-| red `X` | Safe to destroy | Every quest that uses the item is finished, or closed to this character (wrong race or class, or the exclusive alternative was completed). Never given to a quest reward or a hand-picked item. |
+| red `X` | Safe to destroy | Only on evidence, never on the addon's own guess. Either the quest database names the quests that use the item and every one is finished or closed to this character (wrong race or class, or the exclusive alternative was completed), or a player has confirmed the item is junk and it is on the hand-picked list as `safe`. Never given to a quest reward or an access item. |
 | yellow `!` | Keep | A quest you do not have still uses it, or the item starts a quest. Also the leftover of a quest you abandoned. |
 | blue `!` | Keep | It is a hand-in for a repeatable or daily quest, by the database or by the hand-picked list. Such a quest is never "finished". |
 | purple `!` | Keep | It is for a holiday or seasonal event quest. Needs Questie, which knows the events; with QuestieDB alone these show yellow. |
@@ -82,14 +82,37 @@ order:
 3. Any repeatable quest: blue.
 4. Any seasonal quest: purple.
 5. No quest known: grey `?`, unless the addon itself remembers the item as the
-   leftover of a quest (then `X` if that quest was turned in, yellow if it was
-   abandoned).
+   leftover of a quest. See "Leftovers" below.
 6. A quest known, but the addon cannot tell whether it is still open to you
    (it is on Questie's do-not-show list): the warning triangle.
 7. Otherwise, every quest is finished or closed: red `X`.
 
 Then, if the result is `X`, `?` or the triangle and the item is a quest reward,
 it becomes green instead.
+
+### Leftovers
+
+The addon remembers which quest an item belonged to when that quest leaves the
+log. This matters when the database has no record of the item at all, which is
+common for Forever's own quests. Its memory alone is never enough for an `X`:
+a stack that outlives its quest is as likely to be wanted by the next quest as
+to be junk. (The example that set this rule: a stack of Parcel of Mail left
+after "Mending Communications", whose chain ends in another mail delivery, with
+two different items in the database both called Parcel of Mail.)
+
+For a remembered leftover the database knows nothing about:
+
+1. The quest was abandoned: yellow `!`, "from a quest you abandoned".
+2. The quest was turned in, and a later quest in the same chain is not
+   finished: yellow `!`, naming that quest. "Later" follows the chain link on
+   each quest and every quest that lists it as a prerequisite; the database
+   knows chains even where it knows no items.
+3. The quest was turned in and the chain is finished, or has no later quest:
+   the warning triangle, "probably safe". If another item in the database has
+   the same name, the tooltip says so and drops the "probably".
+
+It becomes an `X` only when a player confirms it and a `safe` line is added to
+the hand-picked list.
 
 ### The rule behind the rules
 
@@ -105,7 +128,7 @@ contradictory, the answer is a keep or a `?`, never an `X`.
 cannot explain by itself. Each line names the mark the item gets and carries a
 one-line note that the tooltip shows.
 
-Two kinds of line:
+Three kinds of line:
 
 - **`access` (green `!`)**: the item opens a dungeon, summons a boss, or is
   reused long after its quest: the Seal of Ascension, the Drakefire Amulet, the
@@ -117,12 +140,19 @@ Two kinds of line:
   the Deadwood Tribal Beads for the Barkskin furbolgs showed a grey `?` until
   they were listed.
 
+- **`safe` (red `X`)**: a player has confirmed the item is junk once its quest
+  is done, and the database cannot say so itself. This is how a leftover
+  graduates from "probably safe" to "safe" for everyone. The bar is that
+  someone actually checked: the whole chain is finished and the item is still
+  there. The note names the quest.
+
 A listed item wins over everything the database says about it.
 
 What belongs on it:
 
 - Items that open or summon something, or that you use again and again.
 - Repeatable hand-ins that show a grey `?` although you know what they are for.
+- Leftovers that show the triangle and that you have confirmed are junk.
 - Not real keys: they live in the keyring and explain themselves.
 - Not consumables you simply use up, not gear that is merely good, and not
   trade goods such as cloth (see the number-versus-mark line above).
@@ -155,6 +185,8 @@ installed addon's `.toc` file and gives a verdict per line:
 - *the database ties it to other quests*: it knows the item but not as a
   repeatable hand-in, so someone decides which is right;
 - *kept by hand*: access items, which no quest database can identify;
+- *confirmed safe by hand*, or a warning when the database now ties a `safe`
+  item to a quest, which means the claim needs another look;
 - *wrong or missing ID*: with the ID the database has for that name.
 
 `scripts/build.sh` runs the review before every build and prints the result. It
@@ -187,8 +219,9 @@ in a quest's objectives, and every other quest item shows the grey `?`.
   "Mending Communications" is the example that started this.
 - **A reward that is in fact junk** shows green instead of `X`. That is the
   price of never calling a real key junk.
-- **A finished quest's leftover that a later quest reuses** is remembered as
-  safe to destroy if the database does not know the later quest.
+- **A leftover is only ever "probably safe"** until a player confirms it. The
+  chain check cannot see a later quest that the database does not list, or one
+  outside the chain that reuses the item.
 - **Without Bagnon**, the bank is unknown until it has been opened once.
 - **Item names** in objective text are only matched in the client's own
   language, and the hand-picked list's names are English.

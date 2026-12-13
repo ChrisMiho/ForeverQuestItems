@@ -23,7 +23,7 @@ It never deletes, sells or moves anything. It labels; you decide.
 | Mark | Meaning |
 |---|---|
 | coloured number | The item is for the quest with that number. `3/5` means two quests use it. |
-| red `X` | Safe to destroy: every quest that used it is finished. |
+| red `X` | Safe to destroy: every quest that used it is finished, by the quest database or confirmed by a player. |
 | yellow `!` | Keep: a quest you have not picked up needs it, or it starts one. |
 | blue `!` | Keep: a hand-in for a repeatable quest. |
 | purple `!` | Keep: for a holiday or seasonal event quest. |
@@ -52,7 +52,7 @@ Type `/why`, or click the gold question mark on your minimap. That opens the gui
 
 ## Good to know
 
-- "Safe to destroy" means every quest known to use the item is done. Check the quest named in the tooltip before you destroy something you are unsure about.
+- "Safe to destroy" is only shown on evidence: the quest database confirms every quest using the item is done, or a player has confirmed it. A leftover the addon merely remembers from a finished quest is marked "probably safe" at most, and "keep" while a later quest in the same chain is still open.
 - The quest database does not know everything, least of all this game's own newer quests. An item it has no record of shows a grey `?`, whatever its real status. A short hand-picked list fills gaps people have reported: dungeon keys and tools, and repeatable hand-ins the database misses.
 - Marks are only for quest items and that hand-picked list. Cloth and other trade goods get a number when a quest in your log asks for them, and are otherwise left alone.
 - Everything is saved per character.

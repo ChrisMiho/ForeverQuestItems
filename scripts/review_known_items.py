@@ -9,7 +9,9 @@ needed) and says, for every line:
   - whether its item ID and name agree with the database,
   - for a repeatable hand-in ("again"): whether the database now ties the item
     to a quest, in which case the line can probably go,
-  - for an access item: nothing to compare, only the ID check.
+  - for an access item: nothing to compare, only the ID check,
+  - for a hand-confirmed safe item: whether the database now knows a quest that
+    uses it, in which case the "safe" claim needs another look.
 
 Usage (from the repo root):
 
@@ -343,6 +345,13 @@ def review(database, known, addons_dir):
                     flagged = True
                 else:
                     notes.append("still needed: the database has no quest for it")
+            elif entry["mark"] == "safe":
+                if quests:
+                    notes.append("the database ties it to %s: check that it is really safe to destroy" % ", ".join(
+                        "%d %s" % (quest, database.quest_name(quest)) for quest in quests[:3]))
+                    flagged = True
+                else:
+                    notes.append("confirmed safe by hand: the database has no quest for it")
             else:
                 rewards = [quest for quest in entries(database.field("Item", item, ITEM_QUEST_REWARDS))
                            if isinstance(quest, int)]

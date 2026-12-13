@@ -69,7 +69,10 @@ C_Timer = { After = function(_, fn) timers[#timers + 1] = fn end }
 
 local ITEMS = { [501] = { "Bear Paw", 12 }, [502] = { "Rep Token", 12 }, [503] = { "Old Thing", 12 }, [504] = { "Mystery", 12 },
 	[505] = { "Hidden Quest Thing", 12 }, [506] = { "Kept Reward", 12 }, [507] = { "Linen Cloth", 7 },
-	[263439] = { "Deadwood Tribal Beads", 12 }, [12344] = { "Seal of Ascension", 4 }, [508] = { "Future Thing", 12 } }
+	[263439] = { "Deadwood Tribal Beads", 12 }, [12344] = { "Seal of Ascension", 4 }, [508] = { "Future Thing", 12 },
+	-- leftovers the database knows nothing about: only the addon's own memory ties them to a quest
+	[509] = { "Plain Leftover", 12 }, [510] = { "Chain Leftover", 12 }, [511] = { "Twin Leftover", 12 },
+	[512] = { "Confirmed Junk", 12 } }
 C_Item = {
 	GetItemInfo = function(id) local i = ITEMS[id]; if i then return i[1], "[" .. i[1] .. "]" end end,
 	GetItemInfoInstant = function(id) local i = ITEMS[id]; return id, nil, nil, nil, nil, i and i[2] end,
@@ -88,7 +91,7 @@ C_Container = {
 	GetContainerItemID = function(b, s) return containers[b] and containers[b][s] or nil end,
 }
 local LOG = { { title = "Mount Hyjal", isHeader = true }, { title = "Bear Necessities", questID = 100 }, { title = "Other", questID = 101 } }
-local completed = { [300] = true }
+local completed = { [300] = true, [600] = true }
 C_QuestLog = {
 	GetNumQuestLogEntries = function() return #LOG end,
 	GetInfo = function(i) return LOG[i] end,
@@ -103,12 +106,17 @@ local QUESTS = {
 	[300] = { name = "Done Quest", objectives = { nil, nil, { { 503 }, { 506 } } } },
 	[400] = { name = "Hidden", objectives = { nil, nil, { { 505 } } } },
 	[500] = { name = "Later Quest", objectives = { nil, nil, { { 508 } } } },
+	-- a chain: 600 is finished, 601 follows it and is not
+	[600] = { name = "Chain Start" },
+	[601] = { name = "Chain Second", preQuestSingle = { 600 } },
 }
-local DBITEMS = { [506] = { questRewards = { 300 } } }
+-- two different items are both called "Twin Leftover"
+local DBITEMS = { [506] = { questRewards = { 300 } }, [511] = { name = "Twin Leftover" }, [9511] = { name = "Twin Leftover" } }
 function GetLibQuestieDB() return {
 	Quest = { Get = function(id, key) return QUESTS[id] and QUESTS[id][key] end,
 		GetAllIds = function() local t = {} for id in pairs(QUESTS) do t[id] = true end return t end },
-	Item = { Get = function(id, key) return DBITEMS[id] and DBITEMS[id][key] end },
+	Item = { Get = function(id, key) return DBITEMS[id] and DBITEMS[id][key] end,
+		GetAllIds = function() local t = {} for id in pairs(DBITEMS) do t[id] = true end return t end },
 } end
 QuestieLoader = { ImportModule = function(_, name)
 	if name == "QuestieCorrections" then return { hiddenQuests = { [400] = true } } end
@@ -134,9 +142,19 @@ for line in io.lines(repo .. "/WhyDoIHaveThis.toc") do
 	if line ~= "" and not line:find("^#") then
 		assert(loadfile(repo .. "/" .. line:gsub("\\", "/")))("WhyDoIHaveThis", ns)
 		loaded = loaded + 1
+		if line:find("KnownItems") then -- a hand-confirmed safe line, as a player report would add one
+			table.insert(ns.KnownItems, { name = "Confirmed Junk", mark = "safe", note = "Confirmed left over." })
+		end
 	end
 end
 assert(loaded > 1, "the .toc lists no files")
+
+-- what the addon remembers from earlier sessions: leftovers of quests that were turned in
+WhyDoIHaveThisDB = { history = {
+	[509] = { id = 300, title = "Done Quest", done = true },   -- no later quest: probably safe, not an X
+	[510] = { id = 600, title = "Chain Start", done = true },  -- quest 601 follows and is not finished: keep
+	[511] = { id = 300, title = "Done Quest", done = true },   -- shares its name with another item
+} }
 
 local eventFrame
 for _, f in ipairs(frames) do if f._scripts.OnEvent then eventFrame = f end end
@@ -182,7 +200,7 @@ local function markOf(id)
 	return made[1] and strip(made[1]._text) or "(none)"
 end
 local expect = { [501] = "1", [502] = "!", [503] = "X", [504] = "?", [505] = "<icon>", [506] = "!", [507] = "(none)",
-	[508] = "!", [263439] = "!", [12344] = "!" }
+	[508] = "!", [263439] = "!", [12344] = "!", [509] = "<icon>", [510] = "!", [511] = "<icon>", [512] = "X" }
 local failed = 0
 for _, id in ipairs(bag) do
 	local got = markOf(id)
@@ -206,6 +224,11 @@ realprint("tooltip beads:", strip(table.concat(rawget(GameTooltip, "_lines") or 
 GameTooltip._link = "|Hitem:501:0|h"; rawset(GameTooltip, "_lines", nil)
 GameTooltip._scripts.OnTooltipSetItem(GameTooltip)
 realprint("tooltip paw:  ", strip(table.concat(rawget(GameTooltip, "_lines") or { "(nothing)" }, " / ")))
+for _, id in ipairs({ 509, 510, 511, 512 }) do
+	GameTooltip._link = "|Hitem:" .. id .. ":0|h"; rawset(GameTooltip, "_lines", nil)
+	GameTooltip._scripts.OnTooltipSetItem(GameTooltip)
+	realprint("tooltip " .. id .. ":  ", strip(table.concat(rawget(GameTooltip, "_lines") or { "(nothing)" }, " / ")))
+end
 for _, cmd in ipairs({ "", "", "guide", "guide", "list", "list", "checklist", "dump", "help", "unknown", "unknown", "warn", "questlog", "minimap", "debug", "reset", "nonsense" }) do
 	SlashCmdList.WHYDOIHAVETHIS(cmd)
 end

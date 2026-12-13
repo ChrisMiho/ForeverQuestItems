@@ -37,6 +37,7 @@ local function GetQuestieDB()
 				QueryQuestSingle = lib.Quest.Get,
 				QueryItemSingle = lib.Item.Get,
 				QuestPointers = okIds and type(ids) == "table" and ids or nil,
+				ItemPointers = type(lib.Item.GetAllIds) == "function" and select(2, pcall(lib.Item.GetAllIds, true)) or nil,
 			}
 			state = "ready, QuestieDB " .. (_G.QuestieLoader and "with Questie" or "standalone")
 		else
@@ -101,6 +102,48 @@ end
 --[[ Every quest that uses an item ]]--
 
 -- Questie only knows the items of each quest, so walk every quest once, a few per frame
+-- Which item names belong to more than one item. Two items with one name usually means the
+-- item is handed out or used more than once, which is a reason not to call a leftover junk.
+local function BuildItemTwins(QuestieDB)
+	if ns.itemTwins or type(QuestieDB.ItemPointers) ~= "table" or not QuestieDB.QueryItemSingle then return end
+
+	local ids = {}
+	for itemID in pairs(QuestieDB.ItemPointers) do
+		ids[#ids + 1] = itemID
+	end
+
+	local seen, twins, at = {}, {}, 0
+	local step, run
+	run = Safe("item names", function()
+		local stop = math.min(at + 400, #ids)
+		for i = at + 1, stop do
+			local ok, name = pcall(QuestieDB.QueryItemSingle, ids[i], "name")
+			if ok and type(name) == "string" and name ~= "" then
+				if seen[name] then
+					twins[name] = true
+				else
+					seen[name] = true
+				end
+			end
+		end
+		at = stop
+
+		if at < #ids then
+			C_Timer.After(0, step)
+		else
+			ns.itemTwins = twins
+			Log("item names read:", #ids, "items,", CountKeys(twins), "names shared by several items")
+			ns.OnIndexBuilt()
+		end
+	end)
+	function step()
+		if not run() then
+			ns.itemTwins = {} -- logged by Safe; carry on without the extra caution
+		end
+	end
+	step()
+end
+
 local function BuildNeedIndex()
 	if ns.needIndex or ns.indexBuilding or ns.indexFailed then return end
 
@@ -114,7 +157,22 @@ local function BuildNeedIndex()
 	end
 	Log("building the item index over", #ids, "quests")
 
-	local building, at = {}, 0
+	local building, followers, at = {}, {}, 0
+	-- remember which quests come after which: the database knows chains even where it knows no items
+	local function follows(questID, earlier)
+		if type(earlier) == "table" then
+			for _, inner in pairs(earlier) do
+				follows(questID, inner)
+			end
+		elseif type(earlier) == "number" and earlier > 0 then
+			local list = followers[earlier]
+			if not list then
+				list = {}
+				followers[earlier] = list
+			end
+			list[#list + 1] = questID
+		end
+	end
 	local function add(itemID, questID)
 		if type(itemID) == "number" and itemID > 0 then
 			local list = building[itemID]
@@ -145,15 +203,18 @@ local function BuildNeedIndex()
 				add(itemID, questID)
 			end
 			add(QuestieQuery(QuestieDB, questID, "sourceItemId"), questID)
+			follows(questID, QuestieQuery(QuestieDB, questID, "preQuestSingle"))
+			follows(questID, QuestieQuery(QuestieDB, questID, "preQuestGroup"))
 		end
 		at = stop
 
 		if at < #ids then
 			C_Timer.After(0, step)
 		else
-			ns.needIndex, ns.indexBuilding = building, false
+			ns.needIndex, ns.followers, ns.indexBuilding = building, followers, false
 			Log("item index built:", CountKeys(building), "items are used by quests")
 			ns.OnIndexBuilt()
+			BuildItemTwins(QuestieDB)
 		end
 	end)
 	function step()
@@ -292,6 +353,37 @@ local function QuestState(QuestieDB, questID)
 	return "open"
 end
 
+-- The first quest later in the same chain that this character has not finished, or nil.
+-- "Later" follows both the chain link on a quest and every quest that names it as a prerequisite.
+local function UnfinishedLater(QuestieDB, questID)
+	local seen, queue, head = { [questID] = true }, { questID }, 1
+	while queue[head] and head <= 40 do
+		local current = queue[head]
+		head = head + 1
+
+		local later = {}
+		local nextID = QuestieQuery(QuestieDB, current, "nextQuestInChain")
+		if type(nextID) == "number" and nextID > 0 then
+			later[#later + 1] = nextID
+		end
+		for _, follower in ipairs(ns.followers and ns.followers[current] or {}) do
+			later[#later + 1] = follower
+		end
+
+		for _, laterID in ipairs(later) do
+			if not seen[laterID] then
+				seen[laterID] = true
+				local state = QuestState(QuestieDB, laterID)
+				if state == "done" then
+					queue[#queue + 1] = laterID -- finished: look past it
+				elseif state ~= "never" then
+					return laterID -- open, in the log, repeatable, seasonal or uncertain: not finished
+				end
+			end
+		end
+	end
+end
+
 -- the quests that hand this item out as a reward, or nil
 local function RewardQuests(itemID)
 	local QuestieDB = GetQuestieDB()
@@ -325,6 +417,7 @@ ns.BuildNeedIndex = BuildNeedIndex
 ns.RelatedQuests = RelatedQuests
 ns.QuestState = QuestState
 ns.RewardQuests = RewardQuests
+ns.UnfinishedLater = UnfinishedLater
 ns.QuestieQuery = QuestieQuery
 ns.ZoneFromQuestie = ZoneFromQuestie
 ns.EventName = EventName

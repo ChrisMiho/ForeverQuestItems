@@ -98,8 +98,11 @@ order the `.toc` lists them. The header comment of each file says what it owns.
 What the addon may do:
 
 - **It never deletes or moves an item.** It only marks them.
-- **A red `X` (safe to destroy) must be earned.** When the data is missing or
-  unsure, the answer is a keep or unknown mark. A wrong keep costs a bag slot;
+- **A red `X` (safe to destroy) must be earned.** It needs the quest database
+  to confirm it, or a `safe` line on the hand-picked list that a player has
+  verified. The addon's own memory of a leftover is never enough: that gives
+  "keep" while its quest chain is open and the triangle otherwise. When the
+  data is missing or unsure, the answer is a keep or unknown mark. A wrong keep costs a bag slot;
   a wrong `X` costs the player a quest item. When several quests use an item,
   the most "keep it" answer wins.
 - **Marks are for quest-class items and the hand-picked list only.** Cloth,

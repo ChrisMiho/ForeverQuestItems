@@ -17,7 +17,7 @@ or a bank dump you can see at a glance what to grab before flying out.
 | Mark | Meaning |
 |---|---|
 | coloured number | The item belongs to the quest with that number. `3/7` means two quests use it. |
-| red `X` | Safe to destroy: every quest that uses the item is finished or closed to your character. |
+| red `X` | Safe to destroy: the quest database confirms every quest that uses the item is finished or closed to your character, or a player has confirmed it is junk. |
 | yellow `!` | Keep: a quest you do not have yet uses it, or the item starts a quest. |
 | blue `!` | Keep: a hand-in for a repeatable quest. |
 | purple `!` | Keep: for a holiday or seasonal event quest (needs Questie). |
@@ -87,9 +87,11 @@ copy unzips to a folder with the wrong name and the game will not load it.
 ## Good to know
 
 - The addon never deletes anything. The red `X` is advice.
-- "Safe to destroy" means every quest known to use the item is done. An item
-  that stays useful after its quest would still show an `X`, so check the
-  quest name in the tooltip before destroying it.
+- "Safe to destroy" needs evidence: the quest database names the quests that
+  use the item and all are done, or a player has confirmed it. An item the
+  addon merely remembers as the leftover of a finished quest is "probably
+  safe" at most, and "keep" while a later quest in the same chain is open.
+  Either way, check the quest named in the tooltip before destroying anything.
 - The quest database does not know every item. An item it has no record of
   shows a grey `?`, whatever its real status.
 - Without Bagnon, the addon learns what is in your bank the first time you
@@ -105,8 +107,10 @@ the gaps:
   Seal of Ascension, the Drakefire Amulet, the Scepter of Celebras and similar.
 - Repeatable hand-ins the database misses get the blue `!`, such as the
   Deadwood Tribal Beads.
+- Leftovers a player has confirmed are junk get the red `X`.
 
-If an item shows a grey `?` and you know what it is for, say so in an issue,
+If an item shows a grey `?` and you know what it is for, or shows "probably
+safe" and you have confirmed it is junk, say so in an issue,
 or add a line to [`KnownItems.lua`](KnownItems.lua). The rules for what belongs
 there are in [`docs/DESIGN.md`](docs/DESIGN.md).
 

@@ -28,6 +28,8 @@ ns.bankOpen = false
 ns.scannedThisSession = false -- the bank was read through the game this session
 ns.bankSpots = nil            -- spot number -> true when one of its items is in the bank; nil = recompute
 ns.needIndex = nil            -- itemID -> { questID, ... }: every quest that uses an item; nil until built
+ns.followers = nil            -- questID -> { quests that list it as a prerequisite }; built with needIndex
+ns.itemTwins = nil            -- item name -> true when several different items share that name; nil until built
 ns.indexBuilding = false
 ns.indexFailed = false
 
