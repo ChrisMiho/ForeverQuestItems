@@ -5,6 +5,9 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- Guide: the lines explaining the numbers on items now say plainly that the number is the quest's number in your quest log.
+
 ## [1.0.1] - 2026-12-12
 
 More kinds of item are explained: dungeon keys and tools, repeatable and

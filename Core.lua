@@ -1824,8 +1824,8 @@ local function GuideText()
 
 	local lines = {
 		"|cffffd100On your items|r   |cffaaaaaaX = destroy    ! = keep (the colour says why)    ? = no data|r",
-		row("|cff40c8ff3|r", "For quest number 3. Each quest has its own number and colour."),
-		row("|cff40c8ff3|r|cffaaaaaa/|r|cffe68cff5|r", "Two quests use this item."),
+		row("|cff40c8ff3|r", "This item is for quest #3 in your quest log."),
+		row("|cff40c8ff3|r|cffaaaaaa/|r|cffe68cff5|r", "This item is for both quest #3 and quest #5."),
 	}
 	for _, kind in ipairs(MARK_ORDER) do
 		lines[#lines + 1] = row(MARKS[kind].mark, MARKS[kind].guide)
