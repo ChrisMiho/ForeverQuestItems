@@ -40,6 +40,7 @@ read_globals = {
 	"GetItemInfo",
 	"GetItemInfoInstant",
 	"GetLibQuestieDB",
+	"GetLocale",
 	"GetNumQuestLogEntries",
 	"GetQuestLogTitle",
 	"GetTime",

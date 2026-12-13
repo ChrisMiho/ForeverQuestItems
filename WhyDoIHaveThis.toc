@@ -9,4 +9,5 @@
 ## AddonCompartmentFunc: WhyDoIHaveThis_OnAddonCompartmentClick
 ## SavedVariablesPerCharacter: WhyDoIHaveThisDB
 
+AccessItems.lua
 Core.lua

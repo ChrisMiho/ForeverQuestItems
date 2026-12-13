@@ -1,0 +1,168 @@
+# WhyDoIHaveThis: design
+
+This document records what the addon is for, the rules it follows, and where
+the lines are drawn. The code is the detail; this is the intent. When the two
+disagree, one of them is a bug: fix the code or change this document, but do
+not leave them apart.
+
+## The problem
+
+You quest in a zone and collect a bag of items. Guildies ask you to a dungeon,
+so you dump everything in the bank. Afterwards you no longer know which items
+go with which of your (up to 40) quests, which to take back out, and which are
+safe to destroy. You fly out, find you left something behind, and fly back.
+
+The addon answers one question for every quest item: **why do I have this?**
+
+## What it does, in one paragraph
+
+Every quest in the log holds a number until it is turned in or abandoned. Items
+that belong to a quest in the log carry that quest's number. Quest items that
+belong to nothing in the log carry a mark that says what to do with them.
+Tooltips, a checklist window and a bank warning say the same thing in words.
+
+## Two kinds of label, and which items get them
+
+| Label | Which items | When |
+|---|---|---|
+| **Number** | Any item at all, cloth and meat included | A quest in your log asks for it |
+| **Mark** | Quest-type items (item class 12), and items on the access list | It matches no quest in your log |
+
+This is the main line the addon draws. A stack of Runecloth is not marked just
+because a repeatable hand-in exists for it somewhere; it gets a number only if
+a quest sitting in your log needs it. Gear is never marked for being a quest
+reward. The one way a non-quest item gets a mark is by being on the access
+list (below).
+
+## Numbers
+
+- A quest takes the lowest free number when it is accepted and keeps it until
+  it leaves the log. Other quests never shift.
+- The quest log shows the number on the quest's title row only. A banker icon
+  after the number means one of the quest's items is in the bank.
+- An item used by two quests shows both numbers (`3/7`); more than two shows a
+  trailing `+`.
+- Numbers are not freed during the first seconds after login, when the client
+  may report an incomplete quest log.
+
+How the addon learns that an item belongs to a quest in the log, in order:
+
+1. QuestieDB: the quest's item objectives, the item a spell objective is cast
+   with, the item the quest hands you, and its other required items.
+2. The quest's own objective text: `Item Name: 0/8`.
+3. A quest item whose name appears in any objective line of the quest
+   ("Parcel of Mail delivered to...").
+4. A quest item that lands in your bags within a moment of accepting the quest.
+5. Any other tie QuestieDB makes between the item and the quest.
+
+## Marks
+
+Three shapes, one per thing to do. The colour says why.
+
+| Mark | Meaning | Rule |
+|---|---|---|
+| red `X` | Safe to destroy | Every quest that uses the item is finished, or closed to this character (wrong race or class, or the exclusive alternative was completed). Never given to a quest reward or an access item. |
+| yellow `!` | Keep | A quest you do not have still uses it, or the item starts a quest. Also the leftover of a quest you abandoned. |
+| blue `!` | Keep | It is a hand-in for a repeatable or daily quest. Such a quest is never "finished". |
+| purple `!` | Keep | It is for a holiday or seasonal event quest. Needs Questie, which knows the events; with QuestieDB alone these show yellow. |
+| green `!` | Keep | It is on the access list, or it is a quest-type item that a quest gave as a reward and that would otherwise be `X` or `?`. |
+| orange `?` | Cannot tell | A quest is known for it, but Questie hides that quest as possibly not in this game. |
+| grey `?` | Cannot tell | No quest is known for the item at all. |
+
+No mark is shown while the quest database is still loading.
+
+### Which answer wins
+
+An item can be tied to several quests. The most "keep it" answer wins, in this
+order:
+
+1. On the access list: green.
+2. Any quest still open to you: yellow.
+3. Any repeatable quest: blue.
+4. Any seasonal quest: purple.
+5. No quest known: grey `?`, unless the addon itself remembers the item as the
+   leftover of a quest (then `X` if that quest was turned in, yellow if it was
+   abandoned).
+6. A quest known but hidden by Questie: orange `?`.
+7. Otherwise, every quest is finished or closed: red `X`.
+
+Then, if the result is `X` or either `?` and the item is a quest reward, it
+becomes green instead.
+
+### The rule behind the rules
+
+**A red `X` must be earned.** A wrong "keep" costs a bag slot. A wrong `X`
+costs the player a quest item. Whenever the data is missing, unsure or
+contradictory, the answer is a keep or a `?`, never an `X`.
+
+**The addon never deletes or moves anything.** It labels. The player decides.
+
+## The access list
+
+`AccessItems.lua` is a short, hand-picked list of items worth keeping because
+they open a dungeon, summon a boss, or are reused long after their quest: the
+Seal of Ascension, the Drakefire Amulet, the Scepter of Celebras and the like.
+They get the green `!` whatever kind of item they are, with a one-line note in
+the tooltip saying what the item is for.
+
+Why a hand-picked list: nothing in the game's data says "this ring opens a
+dungeon". Marking every quest reward would mark every quest weapon and armor
+piece.
+
+What belongs on it:
+
+- Items that open or summon something, or that you use again and again.
+- Not real keys: they live in the keyring and explain themselves.
+- Not consumables you simply use up, and not gear that is merely good.
+
+How to add an item: one line in `AccessItems.lua` with the item's ID, its exact
+English name, and a short note. On an English client the name has the last
+word: a line whose ID and name disagree is ignored, and an item with a listed
+name is matched whatever its ID, so a wrong ID never marks the wrong item.
+`/why dump` lists every line that did not check out. On other languages the ID
+is trusted.
+
+The list knows classic content. Anything World of Warcraft: Forever added is
+missing until someone notices and adds it.
+
+## Where the data comes from
+
+| Source | Needed? | Gives |
+|---|---|---|
+| The game's quest log | always | Quests, objective text, the zone header a quest sits under |
+| QuestieDB | strongly recommended | Which items every quest uses, repeatable flags, rewards, race and class limits |
+| Questie | optional | Seasonal events, and which quests it hides as unavailable |
+| Bagnon | optional | Numbers on Bagnon's buttons, and the bank contents it remembers between sessions |
+| The addon's own memory | always | Bank contents from your last visit, items a quest handed you, leftovers of quests that left the log |
+
+QuestieDB alone must be enough. Without it, numbers still work for items named
+in a quest's objectives, and every other quest item shows the grey `?`.
+
+## Known gaps
+
+- **Forever's own quests** (IDs above 90000) are thin in QuestieDB. An item for
+  one of them can show a grey `?` although it is needed. The Parcel of Mail of
+  "Mending Communications" is the example that started this.
+- **A reward that is in fact junk** shows green instead of `X`. That is the
+  price of never calling a real key junk.
+- **A finished quest's leftover that a later quest reuses** is remembered as
+  safe to destroy if the database does not know the later quest.
+- **Without Bagnon**, the bank is unknown until it has been opened once.
+- **Item names** in objective text and in the access list are only matched in
+  the client's own language; the access list's names are English.
+
+## Out of scope
+
+- Deleting, selling or moving items.
+- Tracking attunement steps, reputation totals or how much cloth you still owe.
+  Attune and similar addons do that.
+- Marking gear, trade goods or reagents, other than by number for a quest in
+  the log, or by a line on the access list.
+- Guiding you to quests. Questie does that.
+
+## Ideas not built
+
+- A cap or pruning rule for the access list if it grows past a screenful.
+- Per-account rather than per-character memory of the bank.
+- Other bag addons (Baganator, AdiBags, ElvUI bags).
+- Localised names for the access list.

@@ -2,7 +2,9 @@
 
 World of Warcraft: Forever addon (Lua 5.1, Interface 16001). It numbers the
 quests in the log and stamps each quest's number on its items in bags and bank.
-`README.md` describes what the player sees.
+`README.md` describes what the player sees. `docs/DESIGN.md` records the rules:
+which items get a number or a mark, which answer wins, and what is out of
+scope. Read it before changing any of that, and update it in the same change.
 
 This file holds only what the code cannot tell you. Keep it short: add a line
 when something had to be corrected twice, delete a line the code now makes
@@ -65,11 +67,14 @@ repo. Install after every change, then the user types `/reload`.
   unsure, the answer is a keep or unknown mark. A wrong keep costs a bag slot;
   a wrong `X` costs the player a quest item. When several quests use an item,
   the most "keep it" answer wins.
-- **Marks are for quest-class items only.** Cloth, trade goods and gear get a
-  number when a quest in the log asks for them, and never a mark. Tracking
-  reputation or attunement progress is out of scope.
+- **Marks are for quest-class items and the access list only.** Cloth, trade
+  goods and gear get a number when a quest in the log asks for them, and never
+  a mark. Tracking reputation or attunement progress is out of scope.
 - Every mark lives in the `MARKS` table: add a situation there, not as a
   special case in the tooltip, checklist or guide.
+- Dungeon keys and tools are a hand-picked list in `AccessItems.lua`. Item IDs
+  written from memory are often wrong: every line carries the item's exact
+  English name, which the addon checks in game.
 - **Nothing may raise a Lua error in the player's face.** Every event handler,
   hook, timer and slash command goes through `Safe()`, which logs the error
   and reports it once. New entry points do the same.

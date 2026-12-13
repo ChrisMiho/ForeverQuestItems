@@ -3,6 +3,7 @@ package-as: WhyDoIHaveThis
 # Development files that must not ship in the addon zip
 ignore:
   - scripts
+  - docs
   - CLAUDE.md
 
 manual-changelog:

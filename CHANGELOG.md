@@ -6,15 +6,16 @@ Versions follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
-- Marks: a green `+` for quest rewards. An item that a quest hands out as a reward is never marked safe to destroy, since it may be a key, a tool or an attunement piece.
-- Marks: a purple `*` for items of holiday and seasonal event quests, with the event's name in the tooltip. This needs Questie; with QuestieDB alone they show the yellow `!`.
-- Marks: an orange `~` for an item whose quest is known but may not be available in this game. It showed `?` before, which now only means that no quest is known for the item at all.
+- Marks: a green `!` for access items. A hand-picked list (`AccessItems.lua`) covers things that open a dungeon or summon a boss, such as the Seal of Ascension, the Drakefire Amulet and the Scepter of Celebras, whatever kind of item they are. A quest-type item that a quest gave as a reward also gets it, and is never marked safe to destroy.
+- Marks: a purple `!` for items of holiday and seasonal event quests, with the event's name in the tooltip. This needs Questie; with QuestieDB alone they show the yellow `!`.
+- Marks: an orange `?` for an item whose quest is known but may not be available in this game. The grey `?` now only means that no quest is known for the item at all.
 
 ### Changed
+- Marks: three shapes, one per thing to do: `X` destroy, `!` keep, `?` cannot tell. The colour and the tooltip say why.
 - Marks: an item shows no mark while the quest database is still loading, instead of a `?`.
 
 ### Fixed
-- Marks: an item for a repeatable or daily quest now gets its own blue `!` (keep), with "hand-in for a repeatable quest" in its tooltip and its own section in the checklist. It could show `?` before, because Questie hides many repeatable hand-ins.
+- Marks: an item for a repeatable or daily quest now gets a blue `!` (keep), with "hand-in for a repeatable quest" in its tooltip and its own section in the checklist. It could show `?` before, because Questie hides many repeatable hand-ins.
 - Debugging: `/why dump` lists every quest tied to an unmatched item and how each was judged.
 
 ## [1.0.0] - 2026-12-12

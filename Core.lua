@@ -5,7 +5,7 @@
 	bag / bank button, so you can see at a glance what goes with what.
 --]]
 
-local ADDON = ...
+local ADDON, ns = ...
 
 local PREFIX = "|cff66ccffWhyDoIHaveThis:|r "
 
@@ -569,7 +569,8 @@ end
 
 local WAITING = { kind = "wait" }
 
--- One mark per situation a quest item can be in when it matches nothing in the log.
+-- One entry per situation an item can be in when it matches nothing in the log.
+-- Three shapes, one per thing to do: X destroy, ! keep, ? cannot tell. The colour says why.
 --   mark: what is stamped on the item   tip: first tooltip line
 --   group: checklist heading            guide: the line in the guide window
 local MARKS = {
@@ -592,31 +593,93 @@ local MARKS = {
 		guide = "Keep: a hand-in for a repeatable quest.",
 	},
 	event = {
-		mark = "|cffd580ff*|r",
+		mark = "|cffd580ff!|r",
 		tip = "|cffd580ffKeep|r - for a seasonal event quest:",
-		group = "|cffd580ff*  Keep|r |cffaaaaaa- for a seasonal event quest|r",
+		group = "|cffd580ff!  Keep|r |cffaaaaaa- for a seasonal event quest|r",
 		guide = "Keep: for a holiday or seasonal event quest.",
 	},
-	reward = {
-		mark = "|cff7dff5a+|r",
-		tip = "|cff7dff5aYours to keep|r - a quest reward, it may still be useful:",
-		group = "|cff7dff5a+  Yours to keep|r |cffaaaaaa- a quest reward, it may still be useful|r",
-		guide = "Yours to keep: a quest reward that may still be useful.",
+	access = {
+		mark = "|cff7dff5a!|r",
+		tip = "|cff7dff5aKeep|r - you still use this:",
+		group = "|cff7dff5a!  Keep|r |cffaaaaaa- opens a dungeon, summons a boss, or is a quest reward you reuse|r",
+		guide = "Keep: it opens a dungeon, summons a boss, or is a quest reward you reuse.",
 	},
 	unsure = {
-		mark = "|cffff9a3c~|r",
-		tip = "|cffff9a3cNot sure|r - its quest may not be available in this game:",
-		group = "|cffff9a3c~  Not sure|r |cffaaaaaa- its quest may not be available in this game|r",
-		guide = "Not sure: a quest is known for it, but may not be available in this game.",
+		mark = "|cffff9a3c?|r",
+		tip = "|cffff9a3cCannot tell|r - its quest may not be available in this game:",
+		group = "|cffff9a3c?  Cannot tell|r |cffaaaaaa- its quest may not be available in this game|r",
+		guide = "Cannot tell: a quest is known for it, but may not be in this game.",
 	},
 	unknown = {
 		mark = "|cff999999?|r",
-		tip = "|cff999999Unknown|r - no quest is known for this item, keep it if unsure",
-		group = "|cff999999?  Unknown|r |cffaaaaaa- no quest is known for it, keep if unsure|r",
-		guide = "Unknown: no quest is known for it. Keep it if unsure.",
+		tip = "|cff999999Cannot tell|r - no quest is known for this item, keep it if unsure",
+		group = "|cff999999?  Cannot tell|r |cffaaaaaa- no quest is known for it, keep if unsure|r",
+		guide = "Cannot tell: no quest is known for it. Keep it if unsure.",
 	},
 }
-local MARK_ORDER = { "safe", "future", "again", "event", "reward", "unsure", "unknown" }
+local MARK_ORDER = { "safe", "future", "again", "event", "access", "unsure", "unknown" }
+
+
+--[[ Access items: the hand-picked list in AccessItems.lua ]]--
+
+local accessByID, accessByName = {}, {}
+local accessCache = {} -- itemID -> entry | false, once the item's name is known
+local accessCount = 0
+
+for _, entry in ipairs(type(ns) == "table" and type(ns.AccessItems) == "table" and ns.AccessItems or {}) do
+	if type(entry) == "table" and type(entry.id) == "number" and type(entry.name) == "string" then
+		accessByID[entry.id] = entry
+		accessByName[entry.name] = entry
+		accessCount = accessCount + 1
+	end
+end
+
+-- Item names in the list are English, so they can only be checked on an English client.
+local locale = GetLocale and GetLocale()
+local ENGLISH = locale == "enUS" or locale == "enGB"
+
+-- The list entry for an item, or nil. On an English client the name has the last word:
+-- an ID whose name disagrees is ignored, and an item with a listed name counts whatever its ID.
+local function AccessEntry(itemID)
+	if type(itemID) ~= "number" or accessCount == 0 then return end
+
+	local cached = accessCache[itemID]
+	if cached ~= nil then
+		return cached or nil
+	end
+	if not ENGLISH then
+		return accessByID[itemID]
+	end
+
+	local name = ItemName(itemID)
+	if not name then return end -- not loaded yet: ask again later
+
+	local entry = accessByName[name]
+	accessCache[itemID] = entry or false
+	return entry
+end
+
+-- Which lines of the list check out, for /why dump
+local function AccessReport()
+	local good, bad = 0, {}
+	for id, entry in pairs(accessByID) do
+		local name = ItemName(id)
+		if not ENGLISH or name == entry.name then
+			good = good + 1
+		elseif name then
+			bad[#bad + 1] = ("%d is '%s', expected '%s'"):format(id, name, entry.name)
+		else
+			bad[#bad + 1] = ("%d (%s) is not known to the client yet, or does not exist"):format(id, entry.name)
+		end
+	end
+	sort(bad)
+	return ("access list: %d of %d lines check out"):format(good, accessCount), bad
+end
+
+-- Items that can carry a mark: quest items, and anything on the access list
+local function IsMarkable(itemID)
+	return IsQuestClass(itemID) or AccessEntry(itemID) ~= nil
+end
 
 -- the quests that hand this item out as a reward, or nil
 local function RewardQuests(itemID)
@@ -635,12 +698,19 @@ local function RewardQuests(itemID)
 	return #list > 0 and list or nil
 end
 
--- Sorts a quest item that matches nothing in the log into one of the MARKS kinds,
+-- Sorts a markable item that matches nothing in the log into one of the MARKS kinds,
 -- or "wait" while the quest database or its item index is not ready yet.
 local function Classify(itemID)
 	local cached = classCache[itemID]
 	if cached then
 		return cached
+	end
+
+	local access = AccessEntry(itemID)
+	if access then
+		local result = { kind = "access", note = access.note, states = "on the access list" }
+		classCache[itemID] = result
+		return result
 	end
 
 	local QuestieDB = GetQuestieDB()
@@ -697,7 +767,7 @@ local function Classify(itemID)
 		local rewards = RewardQuests(itemID)
 		if rewards then
 			states[#states + 1] = "reward of " .. table.concat(rewards, "/")
-			result = { kind = "reward", quests = rewards }
+			result = { kind = "access", quests = rewards, reward = true }
 		end
 	end
 
@@ -832,7 +902,7 @@ local function Decorate(button, itemID)
 			parts[i] = ("|cff%s%d|r"):format(Colour(slots[i]), slots[i])
 		end
 		text = table.concat(parts, "|cffaaaaaa/|r") .. (#slots > 2 and "|cffaaaaaa+|r" or "")
-	elseif itemID and db and db.opts.unknown and IsQuestClass(itemID) then
+	elseif itemID and db and db.opts.unknown and IsMarkable(itemID) then
 		local mark = MARKS[Classify(itemID).kind]
 		text = mark and mark.mark -- no mark while the database is still loading
 	end
@@ -1231,12 +1301,15 @@ local function BuildListText()
 	local listed = {}
 	for _, source in ipairs({ bags, db.bank }) do
 		for itemID in pairs(source) do
-			if not listed[itemID] and IsQuestClass(itemID) and not Lookup(itemID) then
+			if not listed[itemID] and IsMarkable(itemID) and not Lookup(itemID) then
 				listed[itemID] = true
 				local class = Classify(itemID)
 				local line = ("        %s   %s"):format(ItemLink(itemID) or ItemName(itemID) or ("item " .. itemID), where(itemID))
-				if class.quests and class.quests[1] then
+				if class.note then
+					line = line .. "\n              |cffaaaaaa" .. class.note .. "|r"
+				elseif class.quests and class.quests[1] then
 					line = line .. "\n              |cffaaaaaa" .. (class.starts and "starts " or "") ..
+						(class.reward and "reward from " or "") ..
 						QuestLabel(class.starts or class.quests[1]) .. "|r"
 				elseif class.label then
 					line = line .. "\n              |cffaaaaaa" .. class.label .. "|r"
@@ -1335,11 +1408,16 @@ local function BuildDumpText()
 		tostring(status.bagnon), tostring(status.blizzard), tostring(status.questLog))
 	out[#out + 1] = ("quest log buttons numbered: %s | item buttons tracked: %d | settled: %s | secret values: %s"):format(
 		tostring(status.stampCount), CountKeys(buttons), tostring(settled), tostring(issecretvalue ~= nil))
+	local accessLine, accessProblems = AccessReport()
+	out[#out + 1] = accessLine
+	for _, problem in ipairs(accessProblems) do
+		out[#out + 1] = "   " .. problem
+	end
 	out[#out + 1] = "item index: " .. (needIndex and (CountKeys(needIndex) .. " items")
 		or indexBuilding and "building" or indexFailed and "failed" or "not built")
 	for _, source in ipairs({ CountBags(), db.bank }) do
 		for itemID in pairs(source) do
-			if IsQuestClass(itemID) and not Lookup(itemID) then
+			if IsMarkable(itemID) and not Lookup(itemID) then
 				local class = Classify(itemID)
 				out[#out + 1] = ("unmatched quest item %d %s -> %s (quests: %s)"):format(itemID, tostring(ItemName(itemID)),
 					class.kind, class.states or "")
@@ -1689,7 +1767,7 @@ local function AddTooltipLines(tooltip, itemID)
 			tooltip:AddLine(Describe(n))
 		end
 		tooltip:Show()
-	elseif db.opts.unknown and IsQuestClass(itemID) then
+	elseif db.opts.unknown and IsMarkable(itemID) then
 		local class = Classify(itemID)
 		local mark = MARKS[class.kind]
 		if not mark then
@@ -1700,15 +1778,15 @@ local function AddTooltipLines(tooltip, itemID)
 				or mark.tip)
 		end
 		for i = 1, math.min(class.quests and #class.quests or 0, 3) do
-			local line = QuestLabel(class.quests[i])
+			local line = (class.reward and "Reward from " or "") .. QuestLabel(class.quests[i])
 			local event = class.kind == "event" and EventName(class.quests[i])
 			if event then
 				line = line .. " |cffd580ff[" .. event .. "]|r"
 			end
 			tooltip:AddLine("   |cffffffff" .. line .. "|r")
 		end
-		if class.label then
-			tooltip:AddLine("   |cffffffff" .. class.label .. "|r")
+		if class.label or class.note then
+			tooltip:AddLine("   |cffffffff" .. (class.label or class.note) .. "|r")
 		end
 		tooltip:Show()
 	end
@@ -1763,7 +1841,7 @@ local function GuideText()
 	end
 
 	local lines = {
-		"|cffffd100On your items|r",
+		"|cffffd100On your items|r   |cffaaaaaaX = destroy    ! = keep    ? = cannot tell    the colour says why|r",
 		row("|cff40c8ff3|r", "For quest number 3. Each quest has its own number and colour."),
 		row("|cff40c8ff3|r|cffaaaaaa/|r|cffe68cff5|r", "Two quests use this item."),
 	}
@@ -1816,7 +1894,7 @@ local function ToggleGuide()
 		end
 		checkbox("questlog", "Numbers in the quest log", 16, 44)
 		checkbox("warn", "Warn about quest items left in the bank", 300, 44)
-		checkbox("unknown", "Marks on other quest items (X ! * + ~ ?)", 16, 16)
+		checkbox("unknown", "Marks on other items (X  !  ?)", 16, 16)
 		checkbox("minimap", "Minimap button", 300, 16)
 
 		local open = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
@@ -1926,7 +2004,7 @@ SlashCmdList.WHYDOIHAVETHIS = Safe("slash command", function(msg)
 	elseif msg == "" or msg == "list" then
 		ToggleList()
 	elseif msg == "unknown" then
-		Toggle("unknown", "Marks on quest items that match no quest in your log:")
+		Toggle("unknown", "X ! ? marks on items that match no quest in your log:")
 	elseif msg == "warn" then
 		Toggle("warn", "Warning when quest items are left in the bank:")
 	elseif msg == "questlog" or msg == "log" then
@@ -1949,7 +2027,7 @@ SlashCmdList.WHYDOIHAVETHIS = Safe("slash command", function(msg)
 		print("   /why guide - what the marks mean, with clickable options")
 		print("   /why minimap - toggle the minimap button")
 		print("   /why questlog - toggle numbers in the quest log (" .. BANK_ICON .. " = one of its items is in your bank)")
-		print("   /why unknown - toggle the marks (X ! * + ~ ?) on quest items with no quest in your log")
+		print("   /why unknown - toggle the X ! ? marks on items with no quest in your log")
 		print("   /why warn - toggle the 'still in your bank' warning")
 		print("   /why debug - toggle debug messages in chat")
 		print("   /why dump - window with the debug log, to copy when reporting a problem")

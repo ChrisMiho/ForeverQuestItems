@@ -18,10 +18,13 @@ or a bank dump you can see at a glance what to grab before flying out.
 | red `X` | Safe to destroy: every quest that uses the item is finished or closed to your character. |
 | yellow `!` | Keep: a quest you do not have yet uses it, or the item starts a quest. |
 | blue `!` | Keep: a hand-in for a repeatable quest. |
-| purple `*` | Keep: for a holiday or seasonal event quest (needs Questie). |
-| green `+` | Yours to keep: a quest reward that may still be useful, such as a key, tool or attunement piece. |
-| orange `~` | Not sure: a quest is known for the item, but may not be available in this game. |
-| grey `?` | Unknown: no quest is known for this item. Keep it if unsure. |
+| purple `!` | Keep: for a holiday or seasonal event quest (needs Questie). |
+| green `!` | Keep: it opens a dungeon, summons a boss, or is a quest reward you reuse. |
+| orange `?` | Cannot tell: a quest is known for the item, but may not be available in this game. |
+| grey `?` | Cannot tell: no quest is known for this item. Keep it if unsure. |
+
+Three shapes, one per thing to do: `X` destroy, `!` keep, `?` cannot tell. The
+colour says why, and so does the tooltip.
 
 **In item tooltips:** the quest number, the zone the quest is under in your
 log, and the quest name. For marked items, the quest the mark is based on.
@@ -89,6 +92,14 @@ copy unzips to a folder with the wrong name and the game will not load it.
 - Without Bagnon, the addon learns what is in your bank the first time you
   open it.
 - Numbers and bank contents are saved per character.
+
+## Dungeon keys and other access items
+
+A short hand-picked list of items gets the green `!` whatever kind of item
+they are: the Seal of Ascension, the Drakefire Amulet, the Scepter of Celebras
+and similar. If one is missing, say so in an issue, or add a line to
+[`AccessItems.lua`](AccessItems.lua). The rules for what belongs there are in
+[`docs/DESIGN.md`](docs/DESIGN.md).
 
 ## Reporting a problem
 
