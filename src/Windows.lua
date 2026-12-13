@@ -303,7 +303,7 @@ local function GuideText()
 		lines[#lines + 1] = row(MARKS[kind].mark, MARKS[kind].guide)
 	end
 	for _, line in ipairs({
-		"   |cffaaaaaaHover an item for its quest and zone. Nothing is ever deleted for you.|r",
+		"   |cffaaaaaaHover over an item to see its quest and zone. The addon never deletes anything.|r",
 		"",
 		"|cffffd100In your quest log|r",
 		row("|cff40c8ff#3|r", "The quest's number, kept until you turn in or drop the quest."),

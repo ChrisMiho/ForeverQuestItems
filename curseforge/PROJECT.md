@@ -41,8 +41,8 @@ Upload in this order. The first is the one shown in search results.
 | File | Title | Description |
 |---|---|---|
 | `images/01-bags.png` | Every quest item says which quest it is for | A real bag: numbers on the items of quests in the log, marks on the rest. |
-| `images/04-how-it-works.png` | How it works | Quests get a number, their items carry it, the rest get a mark. (Illustration.) |
-| `images/02-marks.png` | What the marks mean | The full key: X to destroy, ! to keep, ? for no data. (Illustration.) |
+| `images/04-how-it-works.png` | How it works | Quests get a number, their items carry it, the rest get a mark. |
+| `images/02-marks.png` | What the marks mean | The full key: X to destroy, ! to keep, ? for no data. |
 | `images/03-checklist.png` | The checklist | Every quest with its items and where they are. |
 
 ## Links

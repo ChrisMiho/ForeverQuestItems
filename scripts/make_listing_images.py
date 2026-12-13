@@ -9,8 +9,8 @@ icons the addon shows in game (addon list and minimap button) to media/.
 
 Needs Pillow (pip install pillow). The marks and their colours are repeated
 here from src/Marks.lua and src/Util.lua: when a mark changes there, change it
-here and run this again. Images 02 and 04 are illustrations drawn by this
-script; 01 and 03 are built around real screenshots.
+here and run this again. Images 02 and 04 are drawn by this script; 01 and 03
+are built around real screenshots.
 """
 
 import os
@@ -161,7 +161,7 @@ def image_bags():
     callouts = [
         ((255, 345), "6", PALETTE[5], "A number is a quest", "This item is for quest #6 in your quest log. The number stays the same until that quest is done."),
         ((196, 403), "X", "ff3030", "Safe to destroy", "Every quest that used this item is finished."),
-        ((138, 403), "!", "4da6ff", "Keep", "A hand-in for a repeatable quest. The colour of the ! says why to keep it."),
+        ((138, 403), "!", "4da6ff", "Keep", "This is a hand-in for a repeatable quest. The colour of the ! tells you why to keep an item."),
         ((428, 345), "?", "999999", "No data", "No quest is known for this item, so the addon does not guess."),
     ]
     left, top, gap = box[2] + 60, 196, 152
@@ -196,14 +196,14 @@ def image_marks():
               font(24), TEXT, 430)
 
     panel(draw, (590, 200, W - 70, 800))
-    draw.text((620, 222), "Quest items that match nothing in your log", font=font(30, bold=True), fill=GOLD)
+    draw.text((620, 222), "Quest items that match no quest in your log", font=font(30, bold=True), fill=GOLD)
     y = 280
     for stamp, colour, title, text in MARKS:
         slot(draw, (620, y), 62, stamp, rgb(colour))
         draw.text((704, y + 2), title, font=font(26, bold=True), fill=rgb(colour) if stamp != "?" else TEXT)
         draw.text((704, y + 34), text, font=font(22), fill=TEXT)
         y += 73
-    footer(draw, "Hover any item for the quest, the zone and the reason. Nothing is ever deleted for you.")
+    footer(draw, "Hover over any item to see its quest, zone and reason. The addon never deletes anything.")
     image.save(os.path.join(OUT, "02-marks.png"))
 
 
@@ -215,10 +215,10 @@ def image_checklist():
     draw = ImageDraw.Draw(image)
 
     points = [
-        ("Numbered like your quest log", "Each quest keeps its number, with the zone it is listed under."),
+        ("Numbered like your quest log", "Each quest shows its number and the zone it is listed under."),
         ("Bags and bank", "See how many of each item you carry, and what is still sitting in the bank."),
-        ("Nothing left behind", "Close the bank with quest items inside and a chat line tells you which."),
-        ("Everything else, sorted", "Quest items that match no quest are grouped by mark underneath."),
+        ("Nothing left behind", "If you close the bank with quest items still inside, a chat message lists them."),
+        ("Everything else, sorted", "Quest items that match no quest are listed underneath, grouped by mark."),
     ]
     y = 210
     for index, (title, text) in enumerate(points):
@@ -252,19 +252,19 @@ def image_how():
                 draw.rounded_rectangle((x + 30, ry, x + card_w - 30, ry + 52), radius=8, fill=(16, 17, 22), outline=(44, 46, 58))
                 draw.text((x + 46, ry + 9), number, font=font(26, bold=True), fill=rgb(PALETTE[row]))
                 draw.text((x + 100, ry + 9), name, font=font(26), fill=(230, 190, 60))
-            text = "In your quest log. The number never changes until you turn the quest in or drop it."
+            text = "Each quest in your log gets a number. It never changes until you turn the quest in or drop it."
         elif index == 1:
             for col in range(3):
                 slot(draw, (x + 40 + col * 132, inner_top + 20), 118, str(col + 1), rgb(PALETTE[col]))
-            text = "In your bags and in your bank. Match the number, grab the item, go."
+            text = "The number appears on the quest's items in your bags and bank. Match the number and grab the item."
         else:
             for col, (stamp, colour) in enumerate([("X", "ff3030"), ("!", "ffd100"), ("?", "999999")]):
                 slot(draw, (x + 40 + col * 132, inner_top + 20), 118, stamp, rgb(colour))
                 label = ["destroy", "keep", "no data"][col]
                 draw.text((x + 40 + col * 132 + 59, inner_top + 158), label, font=font(22), fill=MUTED, anchor="ma")
-            text = "Quest items for nothing in your log. Hover one for the quest it was for and why."
+            text = "Quest items that match no quest in your log get a mark instead. Hover over one to see why."
         paragraph(draw, (x + 30, inner_top + 230), text, font(24), TEXT, card_w - 60)
-    footer(draw, "Illustration. The addon labels items; it never deletes or moves anything.")
+    footer(draw, "The addon only labels items. It never deletes or moves anything.")
     image.save(os.path.join(OUT, "04-how-it-works.png"))
 
 
