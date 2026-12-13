@@ -5,6 +5,12 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-13
+
+A red `X` is now only shown on evidence, the addon has its own icon, and its
+code is split into several files. **After updating, exit the game fully and
+start it again: a `/reload` is not enough for this update.**
+
 ### Changed
 - Marks: a red `X` is now only shown on evidence. An item the addon merely remembers as the leftover of a quest you turned in no longer gets one. It shows `!` (keep) while a later quest in the same chain is not finished, and the warning triangle ("probably safe") otherwise. If another item shares its name, the tooltip says it may be used again.
 - Marks: a leftover can be confirmed as junk for everyone by adding it to the hand-picked list as `safe`, which gives it the red `X`.
