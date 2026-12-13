@@ -1,0 +1,10 @@
+# Build output and secrets
+/.release/
+.env
+*.zip
+
+# Local tooling state
+/.superpowers/
+/.claude/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,79 @@
+# Forever Quest Items
+
+A World of Warcraft: Forever addon that tells you which quest every quest item
+in your bags and bank belongs to.
+
+Each quest in your log gets a number. The number stays the same until you turn
+the quest in or abandon it, however many other quests come and go. The quest's
+items carry that number on their bag and bank buttons, so after a dungeon run
+or a bank dump you can see at a glance what to grab before flying out.
+
+## What you see
+
+**On item buttons** (default bags and bank, and Bagnon):
+
+| Mark | Meaning |
+|---|---|
+| coloured number | The item belongs to the quest with that number. `3/7` means two quests use it. |
+| red `X` | Safe to destroy: every quest that uses the item is finished or closed to your character. |
+| yellow `!` | Keep: a quest you do not have yet uses it, or the item starts a quest. |
+| grey `?` | Unknown: no quest is known for this item. Keep it if unsure. |
+
+**In item tooltips:** the quest number, the zone the quest is under in your
+log, and the quest name. For `X` and `!` items, the quest the mark is based on.
+
+**In the quest log:** each quest title starts with its number. A banker icon
+after the number means one of that quest's items is sitting in your bank.
+
+**When you close the bank:** a chat warning lists any quest items you left
+behind.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `/fqi` | Opens the checklist: every numbered quest, its items, and how many are in your bags and bank. Unmatched quest items are listed below, grouped by mark. |
+| `/fqi questlog` | Toggles the numbers in the quest log. |
+| `/fqi unknown` | Toggles the `X` / `!` / `?` marks. |
+| `/fqi warn` | Toggles the bank warning. |
+| `/fqi debug` | Toggles debug messages in chat. |
+| `/fqi dump` | Opens a window with the addon's state and debug log, to copy into a bug report. |
+| `/fqi reset` | Renumbers every quest from 1. |
+
+`/questitems` works in place of `/fqi`.
+
+## Requirements
+
+- **QuestieDB** (strongly recommended). It is the quest database the addon
+  reads to learn which items belong to which quest. Installing Questie gives
+  you QuestieDB; QuestieDB alone is enough.
+- Without QuestieDB the numbers still work for items named in a quest's
+  objectives, but the `X` and `!` marks are not available.
+- **Bagnon** is optional. With it, the numbers appear on Bagnon's buttons, and
+  the bank contents Bagnon remembers are used before you have visited the bank.
+
+## Install
+
+Copy the `ForeverQuestItems` folder into
+`World of Warcraft\_forever_\Interface\AddOns`, then restart the game.
+
+## Good to know
+
+- The addon never deletes anything. The red `X` is advice.
+- "Safe to destroy" means every quest known to use the item is done. An item
+  that stays useful after its quest would still show an `X`, so check the
+  quest name in the tooltip before destroying it.
+- The quest database does not know every item. An item it has no record of
+  shows a grey `?`, whatever its real status.
+- Without Bagnon, the addon learns what is in your bank the first time you
+  open it.
+- Numbers and bank contents are saved per character.
+
+## Reporting a problem
+
+Type `/fqi dump`, copy the text (Ctrl+A, Ctrl+C), and include it in a
+[GitHub issue](https://github.com/ChrisMiho/ForeverQuestItems/issues).
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).
