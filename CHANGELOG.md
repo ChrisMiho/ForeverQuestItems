@@ -5,6 +5,13 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-12-13
+
+No change to the addon itself.
+
+### Fixed
+- Release notes no longer start with an empty "Unreleased" heading.
+
 ## [1.0.3] - 2026-12-13
 
 A red `X` is now only shown on evidence, the addon has its own icon, and its
