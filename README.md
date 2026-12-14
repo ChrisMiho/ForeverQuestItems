@@ -227,11 +227,11 @@ with the changelog as the notes. It then attaches a second zip that also holds
 the newest stable QuestieDB (`scripts/bundle-questiedb.sh`), and says so at the
 top of the notes. That second zip is for GitHub only.
 
-CurseForge is not set up yet. The listing text and images are ready in
-[`curseforge/`](curseforge/), and `curseforge/README.md` walks through the form and lists the two things
-that switch on automatic uploads: an `## X-Curse-Project-ID` line in the `.toc`
-and a `CF_API_KEY` repository secret. The release workflow already passes the
-secret to the packager.
+The addon is on CurseForge as project 1873599, and the `.toc` carries that ID.
+A release is uploaded there as well once the repository has a `CF_API_KEY`
+secret holding a CurseForge API token; until then the packager skips
+CurseForge. The listing text and images are in [`curseforge/`](curseforge/),
+and `curseforge/README.md` walks through the form.
 
 ## Credits
 

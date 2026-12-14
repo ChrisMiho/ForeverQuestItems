@@ -3,6 +3,7 @@
 ## Notes: Shows which quest every quest item in your bags and bank is for, and which ones are safe to destroy. Each quest keeps a number, and its items carry it. /why opens the guide.
 ## Author: ChrisMiho
 ## Version: @project-version@
+## X-Curse-Project-ID: 1873599
 ## Category: Quests
 ## IconTexture: Interface\AddOns\WhyDoIHaveThisItem\media\icon.png
 ## OptionalDeps: QuestieDB, Questie, BagBrother, Bagnon

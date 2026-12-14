@@ -110,12 +110,8 @@ Releases can then go to CurseForge by themselves. The release workflow already
 passes the key to the packager; it needs these two things from you, and
 uploads nothing until both are there.
 
-1. **Project ID.** It is on the project's page ("Project ID", a number). Add
-   this line to `WhyDoIHaveThisItem.toc`, below `## Version`:
-
-   ```
-   ## X-Curse-Project-ID: <the number>
-   ```
+1. **Project ID.** Done: the project's ID is 1873599, and
+   `WhyDoIHaveThisItem.toc` carries it as `## X-Curse-Project-ID: 1873599`.
 
 2. **API token.** On CurseForge, create one under your account's API tokens.
    In the GitHub repository go to Settings, Secrets and variables, Actions, and
