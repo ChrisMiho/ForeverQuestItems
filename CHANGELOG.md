@@ -5,6 +5,10 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-14
+
+Numbers on Questie's tracker, an options window, and a tidier quest log.
+
 ### Added
 - Questie's tracker: each tracked quest's title starts with the quest's number, the same one the quest log shows. Turn it off in the options, or with `/why tracker`.
 - An options window (`/why options`, or the Options button on the guide): every setting as a tick box, grouped, with a line on what it does. The guide is now only the key to the marks.
