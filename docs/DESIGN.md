@@ -19,7 +19,7 @@ The addon answers one question for every quest item: **why do I have this?**
 Every quest in the log holds a number until it is turned in or abandoned. Items
 that belong to a quest in the log carry that quest's number. Quest items that
 belong to nothing in the log carry a mark that says what to do with them.
-Tooltips, a checklist window and a bank warning say the same thing in words.
+Tooltips, a checklist window and a one-line bank reminder say the same thing in words.
 
 ## Two kinds of label, and which items get them
 
@@ -38,8 +38,22 @@ hand-picked list (below).
 
 - A quest takes the lowest free number when it is accepted and keeps it until
   it leaves the log. Other quests never shift.
-- The quest log shows the number on the quest's title row only. A banker icon
-  after the number means one of the quest's items is in the bank.
+- The quest log shows the number on the quest's title row only, in the margin
+  to the left of the title, with a banker icon under it when one of the
+  quest's items is in the bank. The margin is where the game puts a quest's
+  map pin and is nearly always empty in this client. Putting the number there
+  leaves the title its full width, so it wraps no more than it would without
+  the addon.
+- Where a map pin does sit in the margin, the number goes in front of the
+  title instead. The game sizes a row before that is added, so when it pushes
+  the title onto another line, the addon grows the row by the same amount and
+  has the list laid out again; otherwise the quest's objectives run into the
+  next quest.
+- Questie's tracker shows the same number in front of each quest title. The
+  addon adds it inside the one Questie function that names a quest there, so
+  that Questie measures and wraps the title with the number in it. The
+  tracker's tooltip and menu use that function too and show the number as
+  well. The addon never moves or resizes anything of Questie's.
 - An item used by two quests shows both numbers (`3/7`); more than two shows a
   trailing `+`.
 - Numbers are not freed during the first seconds after login, when the client
@@ -214,7 +228,7 @@ cannot run the review, because QuestieDB is not in this repository.
   quest database; putting it on the map is Questie's job.
 - **Quests with no items** fold into one line per zone, so they do not bury
   the ones that matter.
-- **Items for no quest in your log** come last, under a plain label, with one
+- **Quest items with no active quest** (items for no quest in your log) come last, under a plain label, with one
   collapsible section per mark (safe to destroy, each kind of keep, not sure,
   no data), so the kinds you do not care about can be folded away.
 
@@ -228,7 +242,7 @@ between the two is a possible later addition.
 |---|---|---|
 | The game's quest log | always | Quests, objective text, the zone header a quest sits under |
 | QuestieDB | required, installed separately | Which items every quest uses, repeatable flags, rewards, race and class limits, quest chains, and what drops or holds each item |
-| Questie | optional | Seasonal events, and its do-not-show list of quests |
+| Questie | optional | Seasonal events, its do-not-show list of quests, and a tracker to put the numbers on |
 | Bagnon | optional | Numbers on Bagnon's buttons, and the bank contents it remembers between sessions |
 | The addon's own memory | always | Bank contents from your last visit, items a quest handed you, leftovers of quests that left the log |
 

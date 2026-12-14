@@ -6,10 +6,10 @@
 local _, ns = ...
 if ns.disabled then return end -- unsupported client, see Util.lua
 
-local Color, Container, CountKeys, ItemLink = ns.Color, ns.Container, ns.CountKeys, ns.ItemLink
-local ItemName, Log, PREFIX, Safe, Secret, buttons = ns.ItemName, ns.Log, ns.PREFIX, ns.Safe, ns.Secret, ns.buttons
+local Color, Container, CountKeys = ns.Color, ns.Container, ns.CountKeys
+local Log, PREFIX, Safe, Secret, buttons = ns.Log, ns.PREFIX, ns.Safe, ns.Secret, ns.buttons
 local classCache, lookupCache, status, Classify = ns.classCache, ns.lookupCache, ns.status, ns.Classify
-local IsMarkable, MARKS, Describe, Lookup = ns.IsMarkable, ns.MARKS, ns.Describe, ns.Lookup
+local IsMarkable, MARKS, Lookup = ns.IsMarkable, ns.MARKS, ns.Lookup
 
 
 --[[ Stamps on item buttons ]]--
@@ -308,25 +308,27 @@ local function ScanBank()
 	end
 end
 
+-- One line in chat when the bank closes on items that quests in the log use: how many kinds
+-- are still in there, and how many the player carries. The checklist has the detail.
 local function WarnLeftInBank()
 	if not ns.db.opts.warn then return end
 
-	local lines = {}
-	for itemID, count in pairs(ns.db.bank) do
-		local slots = Lookup(itemID)
-		if slots then
-			lines[#lines + 1] = ("   %s x%d  -  %s"):format(ItemLink(itemID) or ItemName(itemID) or ("item " .. itemID),
-				count, Describe(slots[1]))
+	local inBank, inBags = 0, 0
+	for itemID in pairs(ns.db.bank) do
+		if Lookup(itemID) then
+			inBank = inBank + 1
+		end
+	end
+	if inBank == 0 then return end
+
+	for itemID in pairs(CountBags()) do
+		if Lookup(itemID) then
+			inBags = inBags + 1
 		end
 	end
 
-	if #lines > 0 then
-		sort(lines)
-		print(PREFIX .. "|cffff5050still in your bank:|r")
-		for _, line in ipairs(lines) do
-			print(line)
-		end
-	end
+	print(("%s%d quest %s |cffff5050still in your bank|r, %d in your bags.  |cffffffff/why list|r shows them."):format(
+		PREFIX, inBank, inBank == 1 and "item" or "items", inBags))
 end
 
 

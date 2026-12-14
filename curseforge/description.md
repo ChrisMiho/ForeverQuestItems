@@ -10,9 +10,10 @@ This addon answers one question for every quest item you own: **why do I have th
 
 - **Every quest in your log gets a number.** The number stays the same until you turn the quest in or drop it, however many other quests come and go.
 - **The quest's items carry that number**, stamped on them in your bags and bank. Match the number, grab the item, go.
+- **The number is in your quest log too**, and on Questie's tracker if you use Questie.
 - **Quest items that belong to nothing in your log get a mark** that tells you whether to destroy them or keep them, or that the addon has no data.
 - **Tooltips spell it out**: the quest, the zone it is listed under, and the reason for the mark.
-- **If you close the bank with quest items still inside, you get a warning** that lists what you left behind.
+- **If you close the bank with quest items still inside, you get a one-line reminder** of how many are in the bank and how many you carry.
 
 It never deletes, sells or moves anything. It labels; you decide.
 
@@ -35,12 +36,14 @@ It never deletes, sells or moves anything. It labels; you decide.
 
 ## Getting started
 
-Type `/why`, or click the gold question mark on your minimap. That opens the guide: a key to every mark, with tick boxes for the options. You do not need to remember any other command.
+Type `/why`, or click the gold question mark on your minimap. That opens the guide: a key to every mark, with buttons to the checklist and the options. You do not need to remember any other command. The options are tick boxes, each with a line on what it does; one of them makes `/why` open the checklist instead.
 
 | Command | What it does |
 |---|---|
-| `/why` | The guide: what every mark means, and the options. |
+| `/why` | The guide: what every mark means. |
+| `/why options` | The options, as tick boxes. |
 | `/why list` | The checklist, described below. |
+| `/why guide` | The guide, if you have set `/why` to open the checklist instead. |
 | `/why help` | Every command. |
 
 ## The checklist

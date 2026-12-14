@@ -5,6 +5,19 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Questie's tracker: each tracked quest's title starts with the quest's number, the same one the quest log shows. Turn it off in the options, or with `/why tracker`.
+- An options window (`/why options`, or the Options button on the guide): every setting as a tick box, grouped, with a line on what it does. The guide is now only the key to the marks.
+- Options: a tick box that makes `/why` open the checklist instead of the guide (also `/why swap`). `/why guide` always opens the guide.
+- Checklist: a Guide button in the title bar opens the guide.
+
+### Changed
+- Bank: closing the bank no longer lists every quest item left inside. One line says how many are still in the bank and how many you carry; the checklist shows which.
+- Checklist: the heading over the marked items now reads "Quest items with no active quest".
+
+### Fixed
+- Quest log: the number made long quest titles wrap onto a second line, and such a quest ran into the one below it. The number now sits in the margin to the left of the title, with the banker icon under it, so titles keep their full width.
+
 ## [1.1.1] - 2026-12-14
 
 The first release that is also published on CurseForge.

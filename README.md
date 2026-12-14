@@ -32,31 +32,39 @@ gives the reason.
 **In item tooltips:** the quest number, the zone the quest is under in your
 log, and the quest name. For marked items, the quest the mark is based on.
 
-**In the quest log:** each quest title starts with its number. A banker icon
-after the number means one of that quest's items is sitting in your bank.
+**In the quest log:** each quest's number sits to the left of its title. A
+banker icon under the number means one of that quest's items is sitting in
+your bank.
 
-**When you close the bank:** a chat warning lists any quest items you left
-behind.
+**On Questie's tracker:** if you use Questie, each tracked quest's title starts
+with the same number.
+
+**When you close the bank:** one line in chat says how many of your quests'
+items are still in the bank and how many you carry. The checklist shows which.
 
 ## The minimap button
 
 A gold question mark sits on the edge of your minimap. Left-click it for the guide: a
-key to every mark, plus tick boxes for the options. Right-click it for the
+key to every mark, with a button to the options. Right-click it for the
 checklist. Drag it to move it. The same two windows are in the addon list
 next to the minimap.
 
-Everything below can also be done from that guide window.
+Every setting below is also a tick box in the options window.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `/why` | Opens the guide: what every mark means, and the options as tick boxes. |
+| `/why` | Opens the guide: what every mark means. An option makes it open the checklist instead. |
+| `/why options` | Opens the options: every setting as a tick box, with a line on what it does. |
+| `/why guide` | Opens the guide, whatever `/why` is set to. |
 | `/why list` | Opens the checklist: your quests grouped by zone, each zone collapsible, with every item's progress, what is in the bank, and where to get what you are missing. Quest items for no quest in your log are listed last, grouped by mark. |
 | `/why minimap` | Toggles the minimap button. |
 | `/why questlog` | Toggles the numbers in the quest log. |
+| `/why tracker` | Toggles the numbers on Questie's tracker. |
+| `/why swap` | Switches `/why` between opening the guide and opening the checklist. |
 | `/why unknown` | Toggles the marks on quest items that match no quest in your log. |
-| `/why warn` | Toggles the bank warning. |
+| `/why warn` | Toggles the reminder when you close the bank. |
 | `/why debug` | Toggles debug messages in chat. |
 | `/why dump` | Opens a window with the addon's state and debug log, to copy into a bug report. |
 | `/why reset` | Renumbers every quest from 1. |

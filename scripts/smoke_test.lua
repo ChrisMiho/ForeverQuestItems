@@ -131,10 +131,16 @@ function GetLibQuestieDB() return {
 	Npc = { Get = function(id, key) return DBNPCS[id] and DBNPCS[id][key] end },
 	Object = { Get = function() end },
 } end
+-- Questie's tracker: the function that names a quest on it, and the redraw
+questieTrackerUpdates = 0
+questieTrackerData = { GetColoredQuestName = function(quest) return "[58] " .. quest.name end }
+questieTrackerModule = { Update = function() questieTrackerUpdates = questieTrackerUpdates + 1 end }
 QuestieLoader = { ImportModule = function(_, name)
 	if name == "QuestieCorrections" then return { hiddenQuests = { [400] = true } } end
 	if name == "QuestiePlayer" then return { HasRequiredRace = function() return true end, HasRequiredClass = function() return true end } end
 	if name == "QuestieEvent" then return { IsEventQuest = function() return false end, GetEventNameFor = function() return "" end } end
+	if name == "TrackerData" then return questieTrackerData end
+	if name == "QuestieTracker" then return questieTrackerModule end
 	return {}
 end }
 C_Map = { GetAreaInfo = function() return "Mount Hyjal" end }
@@ -145,8 +151,25 @@ local titleRow, objectiveRow = widget("title"), widget("objective")
 rawset(titleRow, "questID", 100); rawset(titleRow, "Text", widget("fs")); titleRow.Text:SetText("[58] Bear Necessities")
 rawset(objectiveRow, "questID", 100); rawset(objectiveRow, "Text", widget("fs")); objectiveRow.Text:SetText("0/5 Bear Paw")
 QuestScrollFrame = widget("questlist")
-rawset(QuestScrollFrame, "titleFramePool", { EnumerateActive = function() return pairs({ [titleRow] = true }) end })
+-- a second title row, for quest 101, with a map pin in its left margin
+local pinnedRow, pin = widget("title"), widget("pin")
+rawset(pinnedRow, "questID", 101); rawset(pinnedRow, "Text", widget("fs")); pinnedRow.Text:SetText("[57] Other")
+rawset(pin, "parent", pinnedRow)
+rawset(QuestScrollFrame, "titleFramePool", { EnumerateActive = function() return pairs({ [titleRow] = true, [pinnedRow] = true }) end })
+-- the font strings the addon adds to a row's margin, in the order it makes them: number, bank icon
+local margin = {}
+rawset(titleRow, "CreateFontString", function() local fs = widget("fs"); margin[#margin + 1] = fs; return fs end)
 function QuestLogQuests_Update() end
+-- a numbered title needs a second line: the row has to grow with it, and the list be laid out again
+local listLayouts = 0
+for _, row in ipairs({ titleRow, pinnedRow }) do
+	rawset(row.Text, "GetHeight", function(self) return (self._text or ""):find("#", 1, true) and 28 or 14 end)
+	rawset(row, "_height", 40)
+	rawset(row, "GetHeight", function(self) return rawget(self, "_height") end)
+	rawset(row, "SetHeight", function(self, h) rawset(self, "_height", h) end)
+end
+rawset(QuestScrollFrame, "Contents", { Layout = function() listLayouts = listLayouts + 1 end,
+	GetChildren = function() return titleRow, pinnedRow, pin end })
 
 -- load the files the .toc lists, in its order, the way the game does
 local ns, loaded = {}, 0
@@ -225,10 +248,72 @@ end
 QuestLogQuests_Update()
 QuestLogQuests_Update() -- twice: the number must not stack
 local titleText, objectiveText = strip(titleRow.Text:GetText()), strip(objectiveRow.Text:GetText())
--- the banker icon is there because a Bear Paw sits in the mock bank
-local logOk = titleText == "#1 <icon> [58] Bear Necessities" and objectiveText == "0/5 Bear Paw"
+-- the number sits in the row's margin, so the title is untouched; the banker icon is under it
+-- because a Bear Paw sits in the mock bank
+local marginNumber, marginBank = strip(margin[1] and margin[1]._text or ""), strip(margin[2] and margin[2]._text or "")
+local logOk = titleText == "[58] Bear Necessities" and objectiveText == "0/5 Bear Paw"
+	and marginNumber == "#1" and marginBank == "<icon>" and #margin == 2 and titleRow:GetHeight() == 40
 if not logOk then failed = failed + 1 end
-realprint((logOk and "ok  " or "FAIL") .. " quest log title: '" .. tostring(titleText) .. "' objective: '" .. tostring(objectiveText) .. "'")
+realprint((logOk and "ok  " or "FAIL") .. " quest log title: '" .. tostring(titleText) .. "' margin: '" .. marginNumber .. " " .. marginBank
+	.. "' objective: '" .. tostring(objectiveText) .. "'")
+
+-- a row with a map pin in its margin gets the number in its title, and grows with the wrapped title
+local pinnedText = strip(pinnedRow.Text:GetText())
+local rowOk = pinnedText == "#2 [57] Other" and pinnedRow:GetHeight() == 54 and listLayouts == 1
+if not rowOk then failed = failed + 1 end
+realprint((rowOk and "ok  " or "FAIL") .. " quest log row with a map pin: '" .. pinnedText .. "', height " .. tostring(pinnedRow:GetHeight())
+	.. ", laid out " .. listLayouts .. "x")
+
+-- Questie's tracker: the quest's number leads its title, other quests are left alone
+local tracked = strip(questieTrackerData.GetColoredQuestName({ Id = 100, name = "Bear Necessities" }))
+local untracked = strip(questieTrackerData.GetColoredQuestName({ Id = 99999, name = "Somebody Else" }))
+SlashCmdList.WHYDOIHAVETHISITEM("tracker")
+local trackerOff = strip(questieTrackerData.GetColoredQuestName({ Id = 100, name = "Bear Necessities" }))
+local redrawsOff = questieTrackerUpdates
+SlashCmdList.WHYDOIHAVETHISITEM("tracker")
+local trackerOk = tracked == "#1 [58] Bear Necessities" and untracked == "[58] Somebody Else"
+	and trackerOff == "[58] Bear Necessities" and redrawsOff >= 2 and questieTrackerUpdates == redrawsOff + 1
+if not trackerOk then failed = failed + 1 end
+realprint((trackerOk and "ok  " or "FAIL") .. " Questie tracker title: '" .. tracked .. "', off: '" .. trackerOff
+	.. "', redraws " .. questieTrackerUpdates)
+
+-- /why alone opens the guide, or the checklist once the player has swapped them
+local function shown(name) return _G[name] ~= nil and _G[name]:IsShown() end
+SlashCmdList.WHYDOIHAVETHISITEM("")
+local guideFirst = shown("WhyDoIHaveThisItemGuide") and not shown("WhyDoIHaveThisItemFrame")
+SlashCmdList.WHYDOIHAVETHISITEM("")
+SlashCmdList.WHYDOIHAVETHISITEM("swap")
+SlashCmdList.WHYDOIHAVETHISITEM("")
+local listFirst = shown("WhyDoIHaveThisItemFrame") and not shown("WhyDoIHaveThisItemGuide")
+SlashCmdList.WHYDOIHAVETHISITEM("")
+SlashCmdList.WHYDOIHAVETHISITEM("swap")
+-- the checklist's own button leads back to the guide
+SlashCmdList.WHYDOIHAVETHISITEM("list")
+local guideButton
+for _, f in ipairs(frames) do
+	if f._kind == "Button" and f._text == "Guide" then guideButton = f end
+end
+if guideButton then guideButton._scripts.OnClick(guideButton) end
+local backToGuide = guideButton ~= nil and shown("WhyDoIHaveThisItemGuide") and not shown("WhyDoIHaveThisItemFrame")
+SlashCmdList.WHYDOIHAVETHISITEM("guide")
+if not backToGuide then failed = failed + 1 end
+realprint((backToGuide and "ok  " or "FAIL") .. " checklist's Guide button opens the guide")
+-- the options window: six tick boxes, alone on screen, and a click on one changes the setting
+SlashCmdList.WHYDOIHAVETHISITEM("options")
+local optionsAlone = shown("WhyDoIHaveThisItemOptions") and not shown("WhyDoIHaveThisItemGuide")
+	and not shown("WhyDoIHaveThisItemFrame")
+local tickBoxes = {}
+for _, f in ipairs(frames) do
+	if f._kind == "CheckButton" then tickBoxes[#tickBoxes + 1] = f end
+end
+WhyDoIHaveThisItemDB.opts.questlog = false
+if tickBoxes[1] then tickBoxes[1]._scripts.OnClick(tickBoxes[1]) end -- the mock box always reads as ticked
+local optionsOk = optionsAlone and #tickBoxes == 6 and WhyDoIHaveThisItemDB.opts.questlog == true
+SlashCmdList.WHYDOIHAVETHISITEM("options")
+if not optionsOk then failed = failed + 1 end
+realprint((optionsOk and "ok  " or "FAIL") .. " options window: " .. #tickBoxes .. " tick boxes, and a click sets the option")
+if not (guideFirst and listFirst) then failed = failed + 1 end
+realprint(((guideFirst and listFirst) and "ok  " or "FAIL") .. " /why opens the guide, and the checklist after /why swap")
 
 -- tooltip, slash commands, windows
 GameTooltip._link = "|Hitem:263439:0|h"; rawset(GameTooltip, "_lines", nil)
@@ -289,9 +374,17 @@ realprint((checklistOk and "ok  " or "FAIL") .. " checklist: zone section, its s
 SlashCmdList.WHYDOIHAVETHISITEM("list")
 
 local warned = false
-for _, line in ipairs(printed) do if line:find("still in your bank") then warned = true end end
+local reminders = 0
+for _, line in ipairs(printed) do
+	if line:find("still in your bank") then
+		reminders = reminders + 1
+		warned = strip(line):find("1 quest item still in your bank, %d+ in your bags") ~= nil
+		realprint("bank reminder:    " .. strip(line))
+	end
+end
+warned = warned and reminders == 1 -- one line, not a report
 if not warned then failed = failed + 1 end
-realprint((warned and "ok  " or "FAIL") .. " bank warning printed after closing the bank")
+realprint((warned and "ok  " or "FAIL") .. " one-line bank reminder printed after closing the bank")
 local bankCount = WhyDoIHaveThisItemDB.bank[501]
 if bankCount ~= 2 then failed = failed + 1 end
 realprint((bankCount == 2 and "ok  " or "FAIL") .. " bank contents remembered: Bear Paw x" .. tostring(bankCount))

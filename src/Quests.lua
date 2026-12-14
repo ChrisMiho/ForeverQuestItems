@@ -339,6 +339,7 @@ local function Sync()
 	ns.RefreshList()
 	ns.HookQuestLog()
 	ns.StampQuestLog()
+	ns.RefreshQuestieTracker()
 end
 
 local refreshQueued

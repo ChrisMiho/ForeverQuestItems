@@ -11,9 +11,10 @@ local buttons, status, QuestLabel, Classify = ns.buttons, ns.status, ns.QuestLab
 local IsMarkable, KnownReport, MARKS, MARK_ORDER = ns.IsMarkable, ns.KnownReport, ns.MARKS, ns.MARK_ORDER
 local Lookup, CountBags, RefreshButtons = ns.Lookup, ns.CountBags, ns.RefreshButtons
 local BANK_ICON, StampQuestLog = ns.BANK_ICON, ns.StampQuestLog
+local RefreshQuestieTracker = ns.RefreshQuestieTracker
 local Secret, Tag, ItemSource = ns.Secret, ns.Tag, ns.ItemSource
 
-local listFrame, dumpFrame, guideFrame, minimapButton
+local listFrame, dumpFrame, guideFrame, optionsFrame, minimapButton
 
 
 --[[ Checklist: one collapsible section per zone, like the quest log ]]--
@@ -217,7 +218,7 @@ local function ChecklistSections()
 				title = MARKS[kind].mark .. "  " .. MARKS[kind].name,
 				summary = ("%d %s"):format(#lines, #lines == 1 and "item" or "items"),
 				text = table.concat(lines, "\n"),
-				label = first and "Items for no quest in your log" or nil,
+				label = first and "Quest items with no active quest" or nil,
 			}
 			first = false
 		end
@@ -227,7 +228,7 @@ local function ChecklistSections()
 			key = OTHER .. "wait", title = "|cff999999Still checking...|r",
 			summary = ("%d %s"):format(#groups.wait, #groups.wait == 1 and "item" or "items"),
 			text = table.concat(groups.wait, "\n"),
-			label = first and "Items for no quest in your log" or nil,
+			label = first and "Quest items with no active quest" or nil,
 		}
 	end
 	return sections
@@ -364,6 +365,15 @@ local function NewWindow(name, title, width, height)
 	return f
 end
 
+-- The checklist, the guide and the options sit in the same place: only one of them at a time.
+local function HideOthers(keep)
+	for _, frame in ipairs({ listFrame or false, guideFrame or false, optionsFrame or false }) do
+		if frame and frame ~= keep then
+			frame:Hide()
+		end
+	end
+end
+
 local function ToggleList()
 	if not listFrame then
 		local f = NewWindow("WhyDoIHaveThisItemFrame", "Why Do I Have This Item? - checklist", 460, 480)
@@ -377,13 +387,22 @@ local function ToggleList()
 		empty:SetText("Your quest log is empty.")
 		empty:Hide()
 
+		-- the way back to the guide and its options, in the left corner of the title bar
+		local guide = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+		guide:SetSize(58, 18)
+		guide:SetPoint("TOPLEFT", 6, -2)
+		guide:SetText("Guide")
+		guide:SetScript("OnClick", Safe("checklist guide", function()
+			ns.ToggleGuide() -- which also closes this window
+		end))
+
 		f.child, f.empty = child, empty
 		listFrame = f
 	end
 
 	listFrame:SetShown(not listFrame:IsShown())
-	if listFrame:IsShown() and guideFrame then
-		guideFrame:Hide() -- the two windows sit in the same place: only one at a time
+	if listFrame:IsShown() then
+		HideOthers(listFrame)
 	end
 	ns.RefreshList()
 end
@@ -487,11 +506,109 @@ local function SetOption(key, value)
 	ns.db.opts[key] = value and true or false
 	RefreshButtons()
 	StampQuestLog()
+	RefreshQuestieTracker()
 	UpdateMinimapButton()
-	if guideFrame and guideFrame:IsShown() then
-		guideFrame:Refresh()
+	if optionsFrame and optionsFrame:IsShown() then
+		optionsFrame:Refresh()
 	end
 end
+
+
+--[[ Options ]]--
+
+-- Every option, in the order the window shows them: a heading, then { key, label, what it does }.
+local OPTIONS = {
+	{ "Numbers",
+		{ "questlog", "Numbers in the quest log", "Each quest's number, to the left of its title." },
+		{ "tracker", "Numbers on Questie's tracker", "The same number on Questie's list of tracked quests." } },
+	{ "Marks",
+		{ "unknown", "Marks on other quest items (X  !  ?)", "For quest items that no quest in your log uses." } },
+	{ "Bank",
+		{ "warn", "Reminder when quest items stay in the bank", "One line in chat when you close the bank." } },
+	{ "Shortcuts",
+		{ "whyList", "/why opens the checklist", "Instead of the guide. /why guide still opens the guide." },
+		{ "minimap", "Minimap button", "Left-click for the guide, right-click for the checklist." } },
+}
+
+local ToggleGuide -- defined below: the two windows link to each other
+
+local function WindowButton(parent, label, width, onClick)
+	local button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+	button:SetSize(width, 24)
+	button:SetText(label)
+	button:SetScript("OnClick", Safe("window button", onClick))
+	return button
+end
+
+local function ToggleOptions()
+	if not optionsFrame then
+		local f = NewWindow("WhyDoIHaveThisItemOptions", "Why Do I Have This Item? - options", 460, 400)
+		f.scroll:Hide() -- everything fits: the window is sized to its rows instead
+
+		local boxes, captions, names = {}, {}, {}
+		local y = -36
+		for _, group in ipairs(OPTIONS) do
+			local heading = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+			heading:SetPoint("TOPLEFT", 18, y)
+			heading:SetText(group[1])
+			y = y - 20
+
+			for i = 2, #group do
+				local key, label, about = group[i][1], group[i][2], group[i][3]
+				local box = CreateFrame("CheckButton", nil, f, "UICheckButtonTemplate")
+				box:SetSize(24, 24)
+				box:SetPoint("TOPLEFT", 24, y)
+				local template = box.Text or box.text -- the template's own caption sits elsewhere: not used
+				if template then
+					template:SetText("")
+				end
+				box:SetScript("OnClick", Safe("option", function(self)
+					SetOption(key, self:GetChecked())
+				end))
+
+				local caption = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+				caption:SetPoint("TOPLEFT", 52, y - 3)
+				caption:SetText(label)
+				local note = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+				note:SetPoint("TOPLEFT", 52, y - 19)
+				note:SetText(about)
+
+				boxes[key], captions[key], names[key] = box, caption, label
+				y = y - 40
+			end
+			y = y - 6
+		end
+
+		local guide = WindowButton(f, "Guide", 110, function() ToggleGuide() end)
+		guide:SetPoint("BOTTOMLEFT", 16, 16)
+		local list = WindowButton(f, "Checklist", 110, function() ToggleList() end)
+		list:SetPoint("LEFT", guide, "RIGHT", 8, 0)
+		f:SetHeight(-y + 16 + 24 + 16)
+
+		function f.Refresh()
+			for key, box in pairs(boxes) do
+				box:SetChecked(ns.db.opts[key] and true or false)
+			end
+			-- nothing to number without Questie's tracker: show the option, but grayed out
+			local hasTracker = status.questieTracker and true or false
+			if boxes.tracker.SetEnabled then
+				boxes.tracker:SetEnabled(hasTracker)
+			end
+			captions.tracker:SetText(hasTracker and names.tracker
+				or ("|cff808080" .. names.tracker .. " (Questie not found)|r"))
+		end
+		optionsFrame = f
+	end
+
+	optionsFrame:SetShown(not optionsFrame:IsShown())
+	if optionsFrame:IsShown() then
+		HideOthers(optionsFrame)
+	end
+	optionsFrame:Refresh()
+end
+
+
+--[[ Guide ]]--
 
 local function GuideText()
 	local function row(mark, text)
@@ -511,17 +628,19 @@ local function GuideText()
 		"",
 		"|cffffd100In your quest log|r",
 		row("|cff40c8ff#3|r", "The quest's number, kept until you turn in or drop the quest."),
+		"   |cffaaaaaaQuestie's tracker shows the same number on the quest's title.|r",
 		row(BANK_ICON, "One of the quest's items is in your bank."),
 		"",
 		"|cffffd100Chat commands|r |cffaaaaaa(optional)|r",
-		"   /why |cffffffffthis window|r     /why list |cffffffffchecklist|r     /why help |cffffffffall commands|r",
+		"   /why guide |cffffffffthis window|r     /why list |cffffffffchecklist|r     /why options |cffffffffoptions|r"
+			.. "     /why help |cffffffffall commands|r",
 	}) do
 		lines[#lines + 1] = line
 	end
 	return table.concat(lines, "\n")
 end
 
-local function ToggleGuide()
+function ToggleGuide()
 	if not guideFrame then
 		local f = NewWindow("WhyDoIHaveThisItemGuide", "Why Do I Have This Item? - guide", 640, 400)
 		f.scroll:Hide() -- everything fits: the window is sized to its text instead
@@ -532,54 +651,20 @@ local function ToggleGuide()
 		text:SetJustifyH("LEFT")
 		text:SetSpacing(5)
 		text:SetText(GuideText())
-		f:SetHeight(38 + (text:GetStringHeight() or 300) + 16 + 74)
+		f:SetHeight(38 + (text:GetStringHeight() or 300) + 16 + 24 + 16)
 
-		local boxes = {}
-		local function checkbox(key, label, x, y)
-			local box = CreateFrame("CheckButton", nil, f, "UICheckButtonTemplate")
-			box:SetSize(24, 24)
-			box:SetPoint("BOTTOMLEFT", x, y)
-			local caption = box.Text or box.text
-			if not caption then
-				caption = box:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-				caption:SetPoint("LEFT", box, "RIGHT", 2, 0)
-			end
-			caption:SetText(label)
-			box:SetScript("OnClick", Safe("guide option", function(self)
-				SetOption(key, self:GetChecked())
-			end))
-			boxes[key] = box
-		end
-		checkbox("questlog", "Numbers in the quest log", 16, 44)
-		checkbox("warn", "Warn about quest items left in the bank", 300, 44)
-		checkbox("unknown", "Marks on other items (X  !  ?)", 16, 16)
-		checkbox("minimap", "Minimap button", 300, 16)
+		local list = WindowButton(f, "Open checklist", 150, function() ToggleList() end)
+		list:SetPoint("BOTTOMRIGHT", -16, 16)
+		local options = WindowButton(f, "Options", 110, function() ToggleOptions() end)
+		options:SetPoint("RIGHT", list, "LEFT", -8, 0)
 
-		local open = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
-		open:SetSize(150, 24)
-		open:SetPoint("BOTTOMRIGHT", -16, 16)
-		open:SetText("Open checklist")
-		open:SetScript("OnClick", Safe("guide checklist", function()
-			if not (listFrame and listFrame:IsShown()) then
-				ToggleList() -- which also closes this window
-			else
-				f:Hide()
-			end
-		end))
-
-		function f.Refresh()
-			for key, box in pairs(boxes) do
-				box:SetChecked(ns.db.opts[key] and true or false)
-			end
-		end
 		guideFrame = f
 	end
 
 	guideFrame:SetShown(not guideFrame:IsShown())
-	if guideFrame:IsShown() and listFrame then
-		listFrame:Hide() -- only one of the two windows at a time
+	if guideFrame:IsShown() then
+		HideOthers(guideFrame)
 	end
-	guideFrame:Refresh()
 end
 
 local function CreateMinimapButton()
@@ -614,7 +699,7 @@ local function CreateMinimapButton()
 	b:SetScript("OnEnter", Safe("minimap button", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_LEFT")
 		GameTooltip:AddLine("Why Do I Have This Item?")
-		GameTooltip:AddLine("Left-click: what the marks mean, and options", 1, 1, 1)
+		GameTooltip:AddLine("Left-click: what the marks mean", 1, 1, 1)
 		GameTooltip:AddLine("Right-click: checklist of quests and their items", 1, 1, 1)
 		GameTooltip:AddLine("Drag: move this button", .6, .6, .6)
 		GameTooltip:Show()
@@ -657,4 +742,5 @@ ns.ChecklistSections = ChecklistSections -- for the smoke test
 ns.ShowDump = ShowDump
 ns.SetOption = SetOption
 ns.ToggleGuide = ToggleGuide
+ns.ToggleOptions = ToggleOptions
 ns.CreateMinimapButton = CreateMinimapButton

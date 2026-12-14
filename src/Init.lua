@@ -13,8 +13,9 @@ local RememberBags, Sync, WatchForGivenItems = ns.RememberBags, ns.Sync, ns.Watc
 local AdoptBagnonBank, CountBags, HookBagnon = ns.AdoptBagnonBank, ns.CountBags, ns.HookBagnon
 local HookBlizzard, ScanBank, WarnLeftInBank = ns.HookBlizzard, ns.ScanBank, ns.WarnLeftInBank
 local BANK_ICON, HookQuestLog, HookTooltip = ns.BANK_ICON, ns.HookQuestLog, ns.HookTooltip
+local HookQuestieTracker = ns.HookQuestieTracker
 local CreateMinimapButton, SetOption, ShowDump = ns.CreateMinimapButton, ns.SetOption, ns.ShowDump
-local ToggleGuide, ToggleList = ns.ToggleGuide, ns.ToggleList
+local ToggleGuide, ToggleList, ToggleOptions = ns.ToggleGuide, ns.ToggleList, ns.ToggleOptions
 
 
 --[[ Slash command ]]--
@@ -33,14 +34,28 @@ SlashCmdList.WHYDOIHAVETHISITEM = Safe("slash command", function(msg)
 
 	if not ns.db then
 		print(PREFIX .. "not loaded yet.")
-	elseif msg == "" or msg == "guide" or msg == "key" then
+	elseif msg == "" then -- the guide, unless the player would rather have the checklist
+		if ns.db.opts.whyList then
+			ToggleList()
+		else
+			ToggleGuide()
+		end
+	elseif msg == "guide" or msg == "key" then
 		ToggleGuide()
 	elseif msg == "list" or msg == "checklist" then
 		ToggleList()
+	elseif msg == "options" or msg == "config" or msg == "settings" then
+		ToggleOptions()
+	elseif msg == "tracker" or msg == "questie" then
+		Toggle("tracker", "Numbers on Questie's tracker:")
+	elseif msg == "swap" then
+		SetOption("whyList", not ns.db.opts.whyList)
+		print(PREFIX .. "/why now opens the " .. (ns.db.opts.whyList and "checklist. /why guide opens the guide."
+			or "guide. /why list opens the checklist."))
 	elseif msg == "unknown" then
 		Toggle("unknown", "X ! ? marks on items that match no quest in your log:")
 	elseif msg == "warn" then
-		Toggle("warn", "Warning when quest items are left in the bank:")
+		Toggle("warn", "Reminder when quest items stay in the bank:")
 	elseif msg == "questlog" or msg == "log" then
 		Toggle("questlog", "Numbers in the quest log:")
 	elseif msg == "minimap" then
@@ -55,12 +70,16 @@ SlashCmdList.WHYDOIHAVETHISITEM = Safe("slash command", function(msg)
 		Sync()
 		print(PREFIX .. "all quests renumbered.")
 	else
-		print(PREFIX .. VERSION .. " - /why opens the guide: what the marks mean, with clickable options")
+		print(PREFIX .. VERSION .. " - /why opens the " .. (ns.db.opts.whyList and "checklist" or "guide"))
+		print("   /why guide - what the marks mean")
+		print("   /why options - every setting below, as tick boxes")
 		print("   /why list - checklist of every quest, its items, and where they are")
+		print("   /why swap - choose whether /why alone opens the guide or the checklist")
 		print("   /why minimap - toggle the minimap button")
 		print("   /why questlog - toggle numbers in the quest log (" .. BANK_ICON .. " = one of its items is in your bank)")
+		print("   /why tracker - toggle numbers on Questie's tracker")
 		print("   /why unknown - toggle the X ! ? marks on items with no quest in your log")
-		print("   /why warn - toggle the 'still in your bank' warning")
+		print("   /why warn - toggle the one-line reminder when quest items stay in the bank")
 		print("   /why debug - toggle debug messages in chat")
 		print("   /why dump - window with the debug log, to copy when reporting a problem")
 		print("   /why reset - renumber every quest from 1")
@@ -94,7 +113,10 @@ function handlers.ADDON_LOADED(name)
 				saved[key] = {}
 			end
 		end
-		for key, value in pairs({ unknown = true, warn = true, questlog = true, debug = false, minimap = true }) do
+		for key, value in pairs({
+			unknown = true, warn = true, questlog = true, debug = false, minimap = true,
+			tracker = true, whyList = false,
+		}) do
 			if saved.opts[key] == nil then
 				saved.opts[key] = value
 			end
@@ -121,6 +143,7 @@ function handlers.PLAYER_LOGIN()
 	HookBlizzard()
 	HookTooltip()
 	HookQuestLog()
+	HookQuestieTracker()
 	CreateMinimapButton()
 	if not status.bagnon then
 		Log("Bagnon not found, only the default bags get numbers")
