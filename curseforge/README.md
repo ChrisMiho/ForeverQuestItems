@@ -123,7 +123,7 @@ uploads nothing until both are there.
 
 From then on, pushing a version tag publishes to GitHub and CurseForge
 together. Check the first automatic upload by hand: the packager has to
-recognise the Forever game version, and the first run is the test of that.
+recognize the Forever game version, and the first run is the test of that.
 
 ---
 
@@ -145,7 +145,7 @@ python scripts/make_listing_images.py
 
 It needs Python 3 and Pillow (`pip install pillow`). `01` and `04` are built
 around the screenshots in `screenshots/`; `02`, `03` and the logo are drawn by
-the script. The marks and their colours are repeated at the top of the script:
+the script. The marks and their colors are repeated at the top of the script:
 when a mark changes in `src/Marks.lua`, change it there too and rebuild. The
 script also writes the two in-game icons in `media/`.
 

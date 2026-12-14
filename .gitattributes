@@ -1,4 +1,4 @@
-# Normalise line endings so local and CI builds match
+# Normalize line endings so local and CI builds match
 * text=auto eol=lf
 
 # Windows-only scripts keep CRLF

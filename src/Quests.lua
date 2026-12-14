@@ -282,7 +282,7 @@ local function Sync()
 				local done = turnedIn[slot.id] or IsCompleted(slot.id)
 				Log("freed spot", n, "- quest", slot.id, slot.title, done and "(turned in)" or "(abandoned)")
 
-				-- leftovers of this quest stay recognisable after it is gone
+				-- leftovers of this quest stay recognizable after it is gone
 				held = held or { ns.CountBags(), ns.db.bank }
 				for _, source in ipairs(held) do
 					for itemID in pairs(source) do

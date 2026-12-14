@@ -16,16 +16,16 @@ or a bank dump you can see at a glance what to grab before flying out.
 
 | Mark | Meaning |
 |---|---|
-| coloured number | The item belongs to the quest with that number. `3/7` means two quests use it. |
+| colored number | The item belongs to the quest with that number. `3/7` means two quests use it. |
 | red `X` | Safe to destroy: the quest database confirms every quest that uses the item is finished or closed to your character, or a player has confirmed it is junk. |
 | yellow `!` | Keep: a quest you do not have yet uses it, or the item starts a quest. |
 | blue `!` | Keep: a hand-in for a repeatable quest. |
 | purple `!` | Keep: for a holiday or seasonal event quest (needs Questie). |
 | green `!` | Keep: it opens a dungeon, summons a boss, or is a quest reward you reuse. |
 | warning triangle | Not sure: a quest is known for the item, but the addon cannot tell whether you still need it. Check the tooltip before destroying it. |
-| grey `?` | No data: no quest is known for this item. Keep it if unsure. |
+| gray `?` | No data: no quest is known for this item. Keep it if unsure. |
 
-`X` means destroy, `!` means keep (the colour says why), `?` means the addon
+`X` means destroy, `!` means keep (the color says why), `?` means the addon
 has no data, and the warning triangle means it is not sure. The tooltip always
 gives the reason.
 
@@ -115,7 +115,7 @@ new name. To keep them, quit the game and, for each character, in
   safe" at most, and "keep" while a later quest in the same chain is open.
   Either way, check the quest named in the tooltip before destroying anything.
 - The quest database does not know every item. An item it has no record of
-  shows a grey `?`, whatever its real status.
+  shows a gray `?`, whatever its real status.
 - Without Bagnon, the addon learns what is in your bank the first time you
   open it.
 - Numbers and bank contents are saved per character.
@@ -131,7 +131,7 @@ the gaps:
   Deadwood Tribal Beads.
 - Leftovers a player has confirmed are junk get the red `X`.
 
-If an item shows a grey `?` and you know what it is for, or shows "probably
+If an item shows a gray `?` and you know what it is for, or shows "probably
 safe" and you have confirmed it is junk, say so in an issue,
 or add a line to [`KnownItems.lua`](KnownItems.lua). The rules for what belongs
 there are in [`docs/DESIGN.md`](docs/DESIGN.md).
@@ -237,9 +237,9 @@ secret to the packager.
 
 The quest data comes from [QuestieDB](https://github.com/Questie/QuestieDB), by
 the Questie team. The "with QuestieDB" release zip includes it unmodified, with
-its own licence (GPL-3.0). It is a separate addon and is not part of this
+its own license (GPL-3.0). It is a separate addon and is not part of this
 repository.
 
-## Licence
+## License
 
 GPL-3.0, see [LICENSE](LICENSE). Copyright (c) 2026 ChrisMiho.

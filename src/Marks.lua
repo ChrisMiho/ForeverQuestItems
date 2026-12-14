@@ -16,7 +16,7 @@ local WAITING = { kind = "wait" }
 local WARNING_ICON = "|TInterface\\DialogFrame\\UI-Dialog-Icon-AlertNew:14:14|t" -- the game's own alert triangle
 
 -- One entry per situation an item can be in when it matches nothing in the log.
--- X destroy, ! keep (the colour says why), ? no data, and a warning triangle for "not sure".
+-- X destroy, ! keep (the color says why), ? no data, and a warning triangle for "not sure".
 --   mark: what is stamped on the item   tip: first tooltip line
 --   name: checklist section heading     guide: the line in the guide window
 local MARKS = {

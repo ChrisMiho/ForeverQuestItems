@@ -6,7 +6,7 @@
 local _, ns = ...
 if ns.disabled then return end -- unsupported client, see Util.lua
 
-local Colour, Container, CountKeys, ItemLink = ns.Colour, ns.Container, ns.CountKeys, ns.ItemLink
+local Color, Container, CountKeys, ItemLink = ns.Color, ns.Container, ns.CountKeys, ns.ItemLink
 local ItemName, Log, PREFIX, Safe, Secret, buttons = ns.ItemName, ns.Log, ns.PREFIX, ns.Safe, ns.Secret, ns.buttons
 local classCache, lookupCache, status, Classify = ns.classCache, ns.lookupCache, ns.status, ns.Classify
 local IsMarkable, MARKS, Describe, Lookup = ns.IsMarkable, ns.MARKS, ns.Describe, ns.Lookup
@@ -26,7 +26,7 @@ local function Decorate(button, itemID)
 	if slots then
 		local parts = {}
 		for i = 1, math.min(#slots, 2) do
-			parts[i] = ("|cff%s%d|r"):format(Colour(slots[i]), slots[i])
+			parts[i] = ("|cff%s%d|r"):format(Color(slots[i]), slots[i])
 		end
 		text = table.concat(parts, "|cffaaaaaa/|r") .. (#slots > 2 and "|cffaaaaaa+|r" or "")
 	elseif itemID and ns.db and ns.db.opts.unknown and IsMarkable(itemID) then

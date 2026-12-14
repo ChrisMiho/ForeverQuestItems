@@ -57,7 +57,7 @@ How the addon learns that an item belongs to a quest in the log, in order:
 
 ## Marks
 
-`X` destroy, `!` keep (the colour says why), `?` no data, and a warning
+`X` destroy, `!` keep (the color says why), `?` no data, and a warning
 triangle for "not sure".
 
 | Mark | Meaning | Rule |
@@ -68,7 +68,7 @@ triangle for "not sure".
 | purple `!` | Keep | It is for a holiday or seasonal event quest. Needs Questie, which knows the events; with QuestieDB alone these show yellow. |
 | green `!` | Keep | It is an access item on the hand-picked list, or it is a quest-type item that a quest gave as a reward and that would otherwise be `X` or `?`. |
 | warning triangle | Not sure | A quest is known for the item, but the addon cannot tell whether you still need it, so it says neither destroy nor keep. This happens when the quest database lists the quest but the quest is on Questie's do-not-show list. That list (`hiddenQuests` in Questie's code, built from its quest blacklist) is nothing secret: the data is open. It names quests Questie chooses not to put on the map or tracker, because they were withdrawn, are not released yet, are duplicates, or cannot be completed. A quest on it may or may not be doable, which is exactly why the addon will not say destroy or keep. The tooltip names the quest. It is the game's own alert icon, the one mark that is not a letter, because it is the one case where the player should go and read. The wording shown to players is about the item ("not whether you still need it"), never about the game: saying the quest "may not be in this game" read as if the addon were not made for Forever. |
-| grey `?` | No data | No quest is known for the item at all. Kept quiet and grey on purpose: it is the common case for Forever's own quests, and a bag full of warning icons would cry wolf. |
+| gray `?` | No data | No quest is known for the item at all. Kept quiet and gray on purpose: it is the common case for Forever's own quests, and a bag full of warning icons would cry wolf. |
 
 No mark is shown while the quest database is still loading.
 
@@ -81,7 +81,7 @@ order:
 2. Any quest still open to you: yellow.
 3. Any repeatable quest: blue.
 4. Any seasonal quest: purple.
-5. No quest known: grey `?`, unless the addon itself remembers the item as the
+5. No quest known: gray `?`, unless the addon itself remembers the item as the
    leftover of a quest. See "Leftovers" below.
 6. A quest known, but the addon cannot tell whether it is still open to you
    (it is on Questie's do-not-show list): the warning triangle.
@@ -137,7 +137,7 @@ Three kinds of line:
   marking every quest reward would mark every quest weapon and armor piece.
 - **`again` (blue `!`)**: the item is a hand-in for a repeatable quest that the
   database does not know. Forever's own reputation hand-ins are the usual case:
-  the Deadwood Tribal Beads for the Barkskin furbolgs showed a grey `?` until
+  the Deadwood Tribal Beads for the Barkskin furbolgs showed a gray `?` until
   they were listed.
 
 - **`safe` (red `X`)**: a player has confirmed the item is junk once its quest
@@ -151,7 +151,7 @@ A listed item wins over everything the database says about it.
 What belongs on it:
 
 - Items that open or summon something, or that you use again and again.
-- Repeatable hand-ins that show a grey `?` although you know what they are for.
+- Repeatable hand-ins that show a gray `?` although you know what they are for.
 - Leftovers that show the triangle and that you have confirmed are junk.
 - Not real keys: they live in the keyring and explain themselves.
 - Not consumables you simply use up, not gear that is merely good, and not
@@ -239,12 +239,12 @@ is an optional dependency (this is also how Questie declares it): that still
 loads QuestieDB first, and it lets the addon load and explain itself when
 QuestieDB is missing, instead of being silently disabled by the game. In that
 case numbers still work for items named in a quest's objectives, and every
-other quest item shows the grey `?`. Questie itself is not needed.
+other quest item shows the gray `?`. Questie itself is not needed.
 
 ## Known gaps
 
 - **Forever's own quests** (IDs above 90000) are thin in QuestieDB. An item for
-  one of them can show a grey `?` although it is needed. The Parcel of Mail of
+  one of them can show a gray `?` although it is needed. The Parcel of Mail of
   "Mending Communications" is the example that started this.
 - **A reward that is in fact junk** shows green instead of `X`. That is the
   price of never calling a real key junk.
@@ -276,4 +276,4 @@ other quest item shows the grey `?`. Questie itself is not needed.
   can make a long title wrap.
 - Per-account rather than per-character memory of the bank.
 - Other bag addons (Baganator, AdiBags, ElvUI bags).
-- Localised names for the hand-picked list.
+- Localized names for the hand-picked list.

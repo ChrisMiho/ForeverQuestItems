@@ -178,12 +178,12 @@ local function IsQuestClass(itemID)
 	end
 end
 
-local function Colour(slot)
+local function Color(slot)
 	return PALETTE[(slot - 1) % #PALETTE + 1]
 end
 
 local function Tag(slot)
-	return ("|cff%s#%d|r"):format(Colour(slot), slot)
+	return ("|cff%s#%d|r"):format(Color(slot), slot)
 end
 
 local function CountKeys(t)
@@ -234,6 +234,6 @@ ns.ItemName = ItemName
 ns.ItemLink = ItemLink
 ns.IsQuestClass = IsQuestClass
 -- small helpers
-ns.Colour = Colour
+ns.Color = Color
 ns.Tag = Tag
 ns.CountKeys = CountKeys

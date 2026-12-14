@@ -499,7 +499,7 @@ local function GuideText()
 	end
 
 	local lines = {
-		"|cffffd100On your items|r   |cffaaaaaaX = destroy    ! = keep (the colour says why)    ? = no data|r",
+		"|cffffd100On your items|r   |cffaaaaaaX = destroy    ! = keep (the color says why)    ? = no data|r",
 		row("|cff40c8ff3|r", "This item is for quest #3 in your quest log."),
 		row("|cff40c8ff3|r|cffaaaaaa/|r|cffe68cff5|r", "This item is for both quest #3 and quest #5."),
 	}

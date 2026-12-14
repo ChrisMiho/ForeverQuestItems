@@ -11,7 +11,7 @@
 # and GH_TOKEN in the environment when it runs in a workflow.
 #
 # QuestieDB is the newest stable release of https://github.com/Questie/QuestieDB
-# on the day this runs. It is shipped unmodified, with its own licence file.
+# on the day this runs. It is shipped unmodified, with its own license file.
 set -euo pipefail
 
 ADDON="WhyDoIHaveThisItem"

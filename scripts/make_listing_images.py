@@ -7,7 +7,7 @@ icons the addon shows in game (addon list and minimap button) to media/.
 
     python scripts/make_listing_images.py
 
-Needs Pillow (pip install pillow). The marks and their colours are repeated
+Needs Pillow (pip install pillow). The marks and their colors are repeated
 here from src/Marks.lua and src/Util.lua: when a mark changes there, change it
 here and run this again. Images 02 and 03 are drawn by this script; 01 and 04
 are built around real screenshots. The numbers in the file names are the order
@@ -28,9 +28,9 @@ BG_TOP, BG_BOTTOM = (22, 24, 32), (12, 13, 18)
 PANEL, PANEL_EDGE = (30, 33, 43), (58, 62, 78)
 GOLD, TEXT, MUTED = (255, 209, 0), (236, 234, 229), (160, 166, 178)
 
-# quest number colours, from PALETTE in src/Util.lua
+# quest number colors, from PALETTE in src/Util.lua
 PALETTE = ["ffd100", "40c8ff", "7dff5a", "ff7d3c", "e68cff", "ffffff", "ff5a8c", "3cf0c8", "c8b46e", "9aa5ff"]
-# marks, from MARKS in src/Marks.lua: (symbol, colour, short meaning, explanation)
+# marks, from MARKS in src/Marks.lua: (symbol, color, short meaning, explanation)
 MARKS = [
     ("X", "ff3030", "Safe to destroy", "Every quest that used it is finished."),
     ("!", "ffd100", "Keep", "A quest you have not picked up needs it, or it starts one."),
@@ -42,8 +42,8 @@ MARKS = [
 ]
 
 
-def rgb(hex_colour):
-    return tuple(int(hex_colour[i:i + 2], 16) for i in (0, 2, 4))
+def rgb(hex_color):
+    return tuple(int(hex_color[i:i + 2], 16) for i in (0, 2, 4))
 
 
 def font(size, bold=False):
@@ -93,16 +93,16 @@ def paragraph(draw, xy, text, fnt, fill, width, spacing=8):
     return y
 
 
-def triangle(draw, centre, size, colour):
-    cx, cy = centre
+def triangle(draw, center, size, color):
+    cx, cy = center
     half = size / 2
     points = [(cx, cy - half), (cx + half * 1.08, cy + half * 0.86), (cx - half * 1.08, cy + half * 0.86)]
-    draw.polygon(points, fill=colour, outline=(40, 28, 0))
+    draw.polygon(points, fill=color, outline=(40, 28, 0))
     bang = font(int(size * 0.62), bold=True)
     draw.text((cx, cy + size * 0.12), "!", font=bang, fill=(40, 28, 0), anchor="mm")
 
 
-def slot(draw, xy, size, stamp=None, colour=None, second=None):
+def slot(draw, xy, size, stamp=None, color=None, second=None):
     """A bag slot the way the addon stamps it: the mark sits in the top-left corner."""
     x, y = xy
     draw.rounded_rectangle((x, y, x + size, y + size), radius=size // 9, fill=(16, 17, 22), outline=(96, 90, 70), width=3)
@@ -111,10 +111,10 @@ def slot(draw, xy, size, stamp=None, colour=None, second=None):
         return
     stamp_font = font(int(size * 0.42), bold=True)
     if stamp == "triangle":
-        triangle(draw, (x + size * 0.27, y + size * 0.29), size * 0.4, colour)
+        triangle(draw, (x + size * 0.27, y + size * 0.29), size * 0.4, color)
         return
     tx, ty = x + size * 0.12, y + size * 0.03
-    draw.text((tx, ty), stamp, font=stamp_font, fill=colour, stroke_width=4, stroke_fill=(0, 0, 0))
+    draw.text((tx, ty), stamp, font=stamp_font, fill=color, stroke_width=4, stroke_fill=(0, 0, 0))
     if second:
         tx += draw.textlength(stamp, font=stamp_font)
         draw.text((tx, ty), "/", font=stamp_font, fill=(170, 170, 170), stroke_width=4, stroke_fill=(0, 0, 0))
@@ -144,9 +144,9 @@ def framed(image, shot, xy, height):
     return (x, y, x + resized.width, y + resized.height), scale
 
 
-def pin(draw, centre, number, radius=17):
+def pin(draw, center, number, radius=17):
     """A small numbered marker that ties a spot on a screenshot to its explanation."""
-    cx, cy = centre
+    cx, cy = center
     draw.ellipse((cx - radius, cy - radius, cx + radius, cy + radius), fill=GOLD, outline=(0, 0, 0), width=3)
     draw.text((cx, cy - 1), str(number), font=font(int(radius * 1.25), bold=True), fill=(20, 16, 0), anchor="mm")
 
@@ -158,20 +158,20 @@ def image_bags():
     box, scale = framed(image, shot, (70, 200), 600)
     draw = ImageDraw.Draw(image)
 
-    # (position of the mark in the screenshot, stamp, colour, title, text)
+    # (position of the mark in the screenshot, stamp, color, title, text)
     callouts = [
         ((82, 246), "6", PALETTE[5], "A number is a quest", "This item is for quest #6 in your quest log. The number stays the same until that quest is done."),
         ((315, 303), "X", "ff3030", "Safe to destroy", "Every quest that used this item is finished."),
-        ((255, 303), "!", "4da6ff", "Keep", "This is a hand-in for a repeatable quest. The colour of the ! tells you why to keep an item."),
+        ((255, 303), "!", "4da6ff", "Keep", "This is a hand-in for a repeatable quest. The color of the ! tells you why to keep an item."),
         ((489, 303), "?", "999999", "No data", "No quest is known for this item, so the addon does not guess."),
     ]
     left, top, gap = box[2] + 60, 196, 152
-    for index, (point, stamp, colour, title, text) in enumerate(callouts):
+    for index, (point, stamp, color, title, text) in enumerate(callouts):
         y = top + index * gap
         panel(draw, (left, y, W - 70, y + gap - 20))
         pin(draw, (left + 2, y + 2), index + 1, radius=20)
-        slot(draw, (left + 34, y + 20), 92, stamp, rgb(colour))
-        draw.text((left + 152, y + 16), title, font=font(31, bold=True), fill=rgb(colour) if stamp != "?" else TEXT)
+        slot(draw, (left + 34, y + 20), 92, stamp, rgb(color))
+        draw.text((left + 152, y + 16), title, font=font(31, bold=True), fill=rgb(color) if stamp != "?" else TEXT)
         paragraph(draw, (left + 152, y + 58), text, font(23), TEXT, W - 70 - left - 176, spacing=5)
         # the same number on the screenshot, just below the mark it explains
         px, py = box[0] + point[0] * scale, box[1] + point[1] * scale
@@ -183,7 +183,7 @@ def image_bags():
 
 def image_marks():
     image, draw = canvas()
-    heading(draw, "What the marks mean", "X = destroy     ! = keep (the colour says why)     ? = no data")
+    heading(draw, "What the marks mean", "X = destroy     ! = keep (the color says why)     ? = no data")
 
     panel(draw, (70, 200, 560, 800))
     draw.text((100, 222), "For a quest in your log", font=font(30, bold=True), fill=GOLD)
@@ -199,9 +199,9 @@ def image_marks():
     panel(draw, (590, 200, W - 70, 800))
     draw.text((620, 222), "Quest items that match no quest in your log", font=font(30, bold=True), fill=GOLD)
     y = 280
-    for stamp, colour, title, text in MARKS:
-        slot(draw, (620, y), 62, stamp, rgb(colour))
-        draw.text((704, y + 2), title, font=font(26, bold=True), fill=rgb(colour) if stamp != "?" else TEXT)
+    for stamp, color, title, text in MARKS:
+        slot(draw, (620, y), 62, stamp, rgb(color))
+        draw.text((704, y + 2), title, font=font(26, bold=True), fill=rgb(color) if stamp != "?" else TEXT)
         draw.text((704, y + 34), text, font=font(22), fill=TEXT)
         y += 73
     footer(draw, "Hover over any item to see its quest, zone and reason. The addon never deletes anything.")
@@ -224,9 +224,9 @@ def image_checklist():
     ]
     y = 204
     for index, (title, text) in enumerate(points):
-        colour = rgb(PALETTE[index % len(PALETTE)])
-        draw.ellipse((70, y + 2, 110, y + 42), fill=(16, 17, 22), outline=colour, width=3)
-        draw.text((90, y + 21), str(index + 1), font=font(22, bold=True), fill=colour, anchor="mm")
+        color = rgb(PALETTE[index % len(PALETTE)])
+        draw.ellipse((70, y + 2, 110, y + 42), fill=(16, 17, 22), outline=color, width=3)
+        draw.text((90, y + 21), str(index + 1), font=font(22, bold=True), fill=color, anchor="mm")
         draw.text((130, y - 2), title, font=font(29, bold=True), fill=TEXT)
         y = paragraph(draw, (130, y + 40), text, font(22), MUTED, right - 130, spacing=5) + 22
 
@@ -265,8 +265,8 @@ def image_how():
                 slot(draw, (x + 40 + col * 132, inner_top + 20), 118, str(col + 1), rgb(PALETTE[col]))
             text = "The number appears on the quest's items in your bags and bank. Match the number and grab the item."
         else:
-            for col, (stamp, colour) in enumerate([("X", "ff3030"), ("!", "ffd100"), ("?", "999999")]):
-                slot(draw, (x + 40 + col * 132, inner_top + 20), 118, stamp, rgb(colour))
+            for col, (stamp, color) in enumerate([("X", "ff3030"), ("!", "ffd100"), ("?", "999999")]):
+                slot(draw, (x + 40 + col * 132, inner_top + 20), 118, stamp, rgb(color))
                 label = ["destroy", "keep", "no data"][col]
                 draw.text((x + 40 + col * 132 + 59, inner_top + 158), label, font=font(22), fill=MUTED, anchor="ma")
             text = "Quest items that match no quest in your log get a mark instead. Hover over one to see why."
