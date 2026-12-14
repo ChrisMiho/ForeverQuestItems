@@ -5,6 +5,10 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-14
+
+The first release that is also published on CurseForge.
+
 ### Changed
 - Spelling is now American throughout ("color", "gray").
 
