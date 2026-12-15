@@ -5,6 +5,11 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-15
+
+### Changed
+- Checklist: every quest in your log is listed, in number order. Quests with no items used to be summed up in one line per zone ("+ 2 quests with no items"); each now has its own row, marked "No items to collect".
+
 ## [1.3.0] - 2026-12-15
 
 A new look: one themed checklist window with a guide and settings drawer, five themes, and clearer wording everywhere. **This update adds files, so quit the game and restart it fully; `/reload` is not enough.**

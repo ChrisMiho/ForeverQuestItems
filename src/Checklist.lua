@@ -51,7 +51,7 @@ local function ChecklistData()
 		local zoneName = slot.zone or "Other quests"
 		local zone = zones[zoneName]
 		if not zone then
-			zone = { key = zoneName, name = zoneName, quests = 0, needing = 0, inBank = 0, empty = 0, rows = {} }
+			zone = { key = zoneName, name = zoneName, quests = 0, needing = 0, inBank = 0, rows = {} }
 			zones[zoneName] = zone
 			order[#order + 1] = zoneName
 		end
@@ -113,17 +113,14 @@ local function ChecklistData()
 			end
 		end
 
-		if #items == 0 then
-			zone.empty = zone.empty + 1
-		else
-			table.sort(items, ByName)
-			local ready = QuestIsReady(slot.id)
-			zone.rows[#zone.rows + 1] = {
-				n = n, questID = slot.id, title = slot.title or ("Quest " .. slot.id), ready = ready, items = items,
-			}
-			if questNeeds and not ready then
-				zone.needing = zone.needing + 1
-			end
+		-- every quest gets a row, in number order: one with no items says so under its title
+		table.sort(items, ByName)
+		local ready = QuestIsReady(slot.id)
+		zone.rows[#zone.rows + 1] = {
+			n = n, questID = slot.id, title = slot.title or ("Quest " .. slot.id), ready = ready, items = items,
+		}
+		if questNeeds and not ready then
+			zone.needing = zone.needing + 1
 		end
 	end
 

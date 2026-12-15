@@ -149,6 +149,29 @@ realprint((checklistOk and "ok  " or "FAIL") .. " checklist: drawn on open and o
 SlashCmdList.WHYDOIHAVETHISITEM("list")
 ns.RenderChecklist = realRender
 
+-- a quest with no items still gets its row, with a line under it saying so
+do
+	local realData = ns.ChecklistData
+	local function zoneWith(rows)
+		return function() return { loose = {}, zones = { { key = "Zone", name = "Zone", quests = #rows, needing = 0, inBank = 0, rows = rows } } } end
+	end
+	local parent = CreateFrame("Frame")
+	ns.ChecklistData = zoneWith({ { n = 1, questID = 1, title = "Talk To Someone", items = {} } })
+	local one = ns.RenderChecklist(parent, 400)
+	local said = false
+	for _, f in ipairs(frames) do
+		local text = rawget(f, "text")
+		if f._shown and type(text) == "table" and text._text == "No items to collect" then said = true end
+	end
+	ns.ChecklistData = zoneWith({ { n = 1, questID = 1, title = "Talk To Someone", items = {} },
+		{ n = 2, questID = 2, title = "Kill Something", items = {} } })
+	local two = ns.RenderChecklist(parent, 400)
+	ns.ChecklistData = realData
+	local allOk = said and two > one
+	if not allOk then failed = failed + 1 end
+	realprint((allOk and "ok  " or "FAIL") .. " checklist: a quest with no items is listed, height " .. one .. " -> " .. two .. " for two")
+end
+
 local warned = false
 local reminders = 0
 for _, line in ipairs(printed) do

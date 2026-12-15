@@ -56,7 +56,7 @@ move the window; it stays where you put it, per character.
   an item for its tooltip; shift-click to link it in chat.
 - An item you still need and don't have in the bank says where it comes from:
   what drops, holds or sells it, and the zone.
-- Quests with no items fold into one line per zone.
+- Every quest in your log is listed. One with no items says "No items to collect".
 - Quest items for no quest in your log come last, one foldable section per
   mark.
 

@@ -17,6 +17,7 @@ local QUESTION = 134400 -- the game's question-mark icon, while an item's own ic
 local ELLIPSIS = "\226\128\166"
 local LOOSE = "\001" -- prefix of the loose sections' keys; cannot collide with a zone name
 local LOOSE_LABEL = "Quest items with no active quest"
+local NO_ITEMS = "No items to collect"
 local EMPTY = "No quests yet. Pick some up and their items show up here."
 local READY = "|cff7dff5aReady to turn in|r"
 local BANK = "|cffff5050%d in bank|r"
@@ -209,7 +210,7 @@ local function NewItem(parent)
 	return row
 end
 
--- A line of small text: the source or note under an item, "+ 2 quests with no items",
+-- A line of small text: the source or note under an item, "No items to collect",
 -- the loose items' label (with a rule after it), the empty state
 local function NewLine(parent)
 	local line = CreateFrame("Frame", nil, parent)
@@ -451,6 +452,9 @@ local function RenderChecklist(parent, width)
 				end
 				y = y - QUEST_H
 
+				if #quest.items == 0 then
+					Line(NO_ITEMS, "MUTED", INDENT, nil, 2)
+				end
 				local column = NeedsColumn(quest.items)
 				for _, item in ipairs(quest.items) do
 					PlaceItem(Put("item"), item, nil, column)
@@ -460,9 +464,6 @@ local function RenderChecklist(parent, width)
 					end
 				end
 				y = y - 4
-			end
-			if zone.empty > 0 then
-				Line("+ " .. Plural(zone.empty, "quest") .. " with no items", "MUTED", INDENT, nil, 4)
 			end
 		end
 		y = y - 8

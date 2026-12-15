@@ -234,8 +234,9 @@ change a mark or a quest number: the marks mean the same in every theme.
   bank, where it comes from: what drops, holds or sells it, and the zone
   ("Wormwing Harpy +6 more, Mount Hyjal"). That is zone-level guidance from the
   quest database; putting it on the map is Questie's job.
-- **Quests with no items** fold into one line per zone, so they do not bury
-  the ones that matter.
+- **Every quest is listed**, in number order, whether or not it has items. One
+  with none says "No items to collect" under its title. The checklist is the
+  player's whole quest log by zone, and a quest left out of it reads as lost.
 - **Quest items with no active quest** (items for no quest in your log) come last, under a plain label, with one
   collapsible section per mark (safe to destroy, each kind of keep, not sure,
   no data), so the kinds you do not care about can be folded away.
