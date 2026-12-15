@@ -93,8 +93,10 @@ end
 local AREA = {
 	tooltip = "tooltip", ["Bagnon button"] = "bags", ["bag update"] = "bags",
 	["bank button"] = "bank", ["bank panel"] = "bank", ["quest log"] = "quest log",
-	["checklist guide"] = "checklist", ["checklist section"] = "checklist", ["window button"] = "checklist",
-	option = "settings", ["minimap button"] = "minimap button", ["minimap drag"] = "minimap button",
+	["checklist header"] = "checklist", ["checklist item"] = "checklist", header = "checklist", scroll = "checklist",
+	button = "checklist", window = "checklist", ["window drag"] = "checklist", ["window close"] = "checklist",
+	drawer = "checklist", ["tick box"] = "settings", ["theme swatch"] = "settings", theme = "settings",
+	["debug report"] = "debug report", ["minimap button"] = "minimap button", ["minimap drag"] = "minimap button",
 	["addon list button"] = "minimap button", ["slash command"] = "chat command",
 }
 

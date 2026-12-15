@@ -1,12 +1,11 @@
 --[[
-	The words the addon shows the player, in one place: the chat prefix, the
-	verdict names, and the small helpers that build counts and lists.
+	The words the addon shows the player, in one place: the verdict
+	names, and the small helpers that build counts and lists.
 --]]
 
 local _, ns = ...
 if ns.disabled then return end -- unsupported client, see Util.lua
 
-local CHAT = "|cffffd100Why?|r "
 local DOT = " \194\183 " -- space, middle dot, space
 
 local VERDICT = {
@@ -41,7 +40,6 @@ local function ListWithMore(items, shown)
 	return table.concat(items, ", ", 1, shown) .. " and " .. (total - shown) .. " more"
 end
 
-ns.CHAT = CHAT
 ns.DOT = DOT
 ns.VERDICT = VERDICT
 ns.Plural = Plural

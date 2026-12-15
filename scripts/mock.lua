@@ -28,7 +28,8 @@ function M.Load(repo)
 	env.printed, env.frames, env.timers = printed, frames, {}
 	function print(...) local t = {} for i = 1, select("#", ...) do t[i] = tostring((select(i, ...))) end printed[#printed + 1] = table.concat(t, " ") end
 	
-	local FIELDS = { _color = true, _lines = true, _link = true, _text = true, TitleText = true, Text = true, text = true, info = true, isBag = true, questID = true }
+	local FIELDS = { _color = true, _lines = true, _link = true, _text = true, TitleText = true, Text = true, text = true, info = true, isBag = true, questID = true,
+		_shadow = true, _disabledChecked = true }
 	local function widget(kind)
 		local o = { _kind = kind, _scripts = {}, _shown = true }
 		return setmetatable(o, { __index = function(t, k)
@@ -48,6 +49,8 @@ function M.Load(repo)
 			if k == "GetChecked" then return function() return true end end
 			if k == "CreateFontString" or k == "CreateTexture" or k == "CreateAnimationGroup" then return function() return widget(k) end end
 			if k == "SetColorTexture" or k == "SetTextColor" then return function(self, ...) self._color = { ... } end end
+			if k == "SetShadowOffset" then return function(self, x, y) self._shadow = { x, y } end end
+			if k == "SetDisabledCheckedTexture" then return function(self, t) self._disabledChecked = t end end
 			if k == "GetStringWidth" then return function() return 100 end end
 			if k == "GetItem" then return function(self) return "x", self._link end end
 			return function() end

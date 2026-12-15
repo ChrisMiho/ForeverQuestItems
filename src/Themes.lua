@@ -117,6 +117,20 @@ local function RGB(slot)
 	return ToRGB(Hex(slot))
 end
 
+-- Colors a font string from a slot. The game fonts draw a black drop shadow, which smudges dark
+-- ink on a light background (Parchment's paper, its row hover): dark ink is drawn without one,
+-- light ink keeps the usual shadow. Call it from a painter, so the shadow follows the theme.
+local function Ink(fontString, slot, alpha)
+	local r, g, b = RGB(slot)
+	fontString:SetTextColor(r, g, b, alpha or 1)
+	if 0.299 * r + 0.587 * g + 0.114 * b < 0.5 then
+		fontString:SetShadowOffset(0, 0)
+	else
+		fontString:SetShadowColor(0, 0, 0, 1)
+		fontString:SetShadowOffset(1, -1)
+	end
+end
+
 -- fn(theme) runs now and again on every theme change
 local function Register(fn)
 	local safe = Safe("theme", fn)
@@ -143,5 +157,6 @@ ns.Themes = {
 	Hex = Hex,
 	RGB = RGB,
 	ToRGB = ToRGB,
+	Ink = Ink,
 	Register = Register,
 }

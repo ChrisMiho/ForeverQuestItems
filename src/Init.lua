@@ -17,6 +17,11 @@ local HookQuestieTracker = ns.HookQuestieTracker
 local CreateMinimapButton, OpenWindow = ns.CreateMinimapButton, ns.OpenWindow
 local SetOption, ShowDump = ns.SetOption, ns.ShowDump
 
+-- What this release brings, for the "Updated to" line at login. Update it every release.
+local WHATS_NEW = "a new themed checklist"
+
+local oldSave -- a save from before seenVersion existed (1.2.0 and earlier): the player is updating
+
 
 --[[ Slash command ]]--
 
@@ -99,6 +104,10 @@ function handlers.ADDON_LOADED(name)
 	if name == ADDON then
 		WhyDoIHaveThisItemDB = type(WhyDoIHaveThisItemDB) == "table" and WhyDoIHaveThisItemDB or {}
 		local saved = WhyDoIHaveThisItemDB
+		-- read before the defaults fill in: only a save that was used has spots or options
+		oldSave = saved.seenVersion == nil
+			and ((type(saved.slots) == "table" and next(saved.slots) ~= nil)
+				or (type(saved.opts) == "table" and next(saved.opts) ~= nil))
 		for _, key in ipairs({ "slots", "bank", "opts", "log", "history", "collapsed", "window" }) do
 			if type(saved[key]) ~= "table" then
 				saved[key] = {}
@@ -141,10 +150,10 @@ function handlers.PLAYER_LOGIN()
 		Log("Bagnon not found, only the default bags get numbers")
 	end
 	local seen = ns.db.seenVersion
-	if type(seen) ~= "string" then
+	if type(seen) ~= "string" and not oldSave then
 		print(PREFIX .. "Ready. Type |cffffffff/why|r to see your quest items.")
 	elseif seen ~= VERSION then
-		print(PREFIX .. "Updated to " .. VERSION .. ": a new themed checklist. Type |cffffffff/why|r to open it.")
+		print(PREFIX .. "Updated to " .. VERSION .. ": " .. WHATS_NEW .. ". Type |cffffffff/why|r to open it.")
 	end
 	ns.db.seenVersion = VERSION
 end

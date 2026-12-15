@@ -41,10 +41,7 @@ local function Plain(text)
 	return (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
 end
 
-local function Ink(fontString, slot, alpha)
-	local r, g, b = Themes.RGB(slot)
-	fontString:SetTextColor(r, g, b, alpha or 1)
-end
+local Ink = Themes.Ink -- text color, and a drop shadow only for light ink
 
 
 --[[ Item details ]]--

@@ -16,7 +16,7 @@ local BANK_ICON, StampQuestLog, RefreshQuestieTracker = ns.BANK_ICON, ns.StampQu
 local Color, Tag, Skin, Themes = ns.Color, ns.Tag, ns.Skin, ns.Themes
 
 local WIDTH, HEIGHT = 460, 480
-local LIST_WIDTH = 410
+local LIST_LEFT, LIST_RIGHT = 12, 16 -- the list's margins in the window's body; the right one holds the scroll thumb
 local DRAWER_WIDTH = 220
 local PAGE_WIDTH = 188
 local SLIDE_TIME = 0.15
@@ -37,8 +37,7 @@ local function Text(parent, template, slot, alpha)
 	local text = parent:CreateFontString(nil, "OVERLAY", template)
 	text:SetJustifyH("LEFT")
 	Themes.Register(function()
-		local r, g, b = Themes.RGB(slot)
-		text:SetTextColor(r, g, b, alpha or 1)
+		Themes.Ink(text, slot, alpha)
 	end)
 	return text
 end
@@ -108,9 +107,15 @@ end
 
 --[[ The checklist ]]--
 
+-- the scroll area's width: the window's inside (its edge is thicker in some themes) less the margins
+local function ListWidth()
+	local inset = (Themes.Current().textures or {}).inset or 1
+	return WIDTH - 2 * inset - LIST_LEFT - LIST_RIGHT
+end
+
 local function RefreshList()
 	if not (frame and frame:IsShown()) then return end
-	local height = tonumber(ns.RenderChecklist(listChild, LIST_WIDTH)) or 0
+	local height = tonumber(ns.RenderChecklist(listChild, ListWidth())) or 0
 	listChild:SetHeight(math.max(height, 1))
 	listScroll.update()
 end
@@ -442,10 +447,14 @@ local function BuildWindow()
 	f.title:SetPoint("RIGHT", book, "LEFT", -6, 0)
 
 	local update
-	listScroll, listChild, update = ScrollArea(f.body, LIST_WIDTH)
-	listScroll:SetPoint("TOPLEFT", 12, -8)
-	listScroll:SetPoint("BOTTOMRIGHT", -16, 8)
+	listScroll, listChild, update = ScrollArea(f.body, ListWidth())
+	listScroll:SetPoint("TOPLEFT", LIST_LEFT, -8)
+	listScroll:SetPoint("BOTTOMRIGHT", -LIST_RIGHT, 8)
 	listScroll.update = update -- our own frame: a field here taints nothing
+	Themes.Register(function() -- the window's edge, and so the list's width, changes with the theme
+		listChild:SetWidth(ListWidth())
+		RefreshList()
+	end)
 
 	BuildDrawer()
 	return f
@@ -551,8 +560,7 @@ local function ShowDump()
 		edit:SetScript("OnEscapePressed", Safe("debug report", function() f:Hide() end))
 		scroll:SetScrollChild(edit)
 		Themes.Register(function()
-			local r, g, b = Themes.RGB("TEXT")
-			edit:SetTextColor(r, g, b, 1)
+			Themes.Ink(edit, "TEXT")
 		end)
 
 		f.edit = edit

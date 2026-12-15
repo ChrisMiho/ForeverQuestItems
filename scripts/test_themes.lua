@@ -107,4 +107,16 @@ end
 if not built then env.realprint("  " .. tostring(why)) end
 env.ok("skin pieces build", built and errors == 0)
 
+-- dark ink on Parchment's paper has no drop shadow; light ink on Night keeps it
+local shadowCheck = Skin.Check(UIParent, "Shadow", "note", function() end)
+Themes.Set("parchment")
+local onPaper = rawget(shadowCheck.caption, "_shadow")
+Themes.Set("night")
+local onNight = rawget(shadowCheck.caption, "_shadow")
+env.ok("no shadow on parchment", onPaper and onPaper[1] == 0 and onPaper[2] == 0)
+env.ok("shadow on night", onNight and onNight[1] == 1 and onNight[2] == -1)
+
+-- a grayed-out ticked box still shows its tick
+env.ok("disabled box keeps its tick", rawget(shadowCheck, "_disabledChecked") ~= nil)
+
 env.Finish()

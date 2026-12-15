@@ -2,9 +2,13 @@
 local repo = arg[1] or "."
 local M = dofile(repo .. "/scripts/mock.lua")
 
-local function Start(seen)
+local function Start(seen, old)
 	local ns, env = M.Load(repo)
 	if seen then WhyDoIHaveThisItemDB.seenVersion = ns.VERSION end
+	if old then -- a save from 1.2.0, which kept no seenVersion
+		WhyDoIHaveThisItemDB.slots = { [1] = { id = 100 } }
+		WhyDoIHaveThisItemDB.opts = { minimap = true }
+	end
 	env.fire("ADDON_LOADED", "WhyDoIHaveThisItem"); env.fire("PLAYER_LOGIN"); env.fire("PLAYER_ENTERING_WORLD")
 	env.fire("QUEST_LOG_UPDATE")
 	env.runTimers()
@@ -77,6 +81,13 @@ for _, l in ipairs(printed) do
 end
 env.ok("event error says addon", addonLine ~= nil)
 
+ns.Safe("tick box", function() error("boom3") end)()
+local settingsLine
+for _, l in ipairs(printed) do
+	if strip(l) == "Why? Something went wrong in the settings. Type /why dump to copy a report." then settingsLine = l end
+end
+env.ok("tick box error says settings", settingsLine ~= nil)
+
 -- a second login on the same version says nothing
 local ns2, env2 = Start(true)
 local quiet = true
@@ -86,4 +97,15 @@ for _, l in ipairs(env2.printed) do
 end
 env2.ok("login once", quiet)
 env2.ok("version remembered", WhyDoIHaveThisItemDB.seenVersion == ns2.VERSION)
-env2.Finish()
+
+-- a save from before seenVersion existed: an update, not a first install
+local ns3, env3 = Start(false, true)
+local updated, ready = 0, 0
+for _, l in ipairs(env3.printed) do
+	local s = env3.strip(l)
+	if s:find("^Why%? Updated to " .. ns3.VERSION:gsub("%p", "%%%0") .. ": ") then updated = updated + 1 end
+	if s:find("Ready") then ready = ready + 1 end
+end
+env3.ok("login update from an old save", updated == 1 and ready == 0 and WhyDoIHaveThisItemDB.seenVersion == ns3.VERSION)
+env3.failed = env.failed + env2.failed + env3.failed -- each load counts its own
+env3.Finish()

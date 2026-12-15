@@ -85,5 +85,25 @@ env.ok("escape closes the drawer", shown("WhyDoIHaveThisItemFrame") and not show
 	and page() == nil)
 why("")
 
+-- the list is as wide as its scroll area in every theme: the window's inside less 12 and 16
+why("")
+local render, widths, fits = ns.RenderChecklist, {}, true
+ns.RenderChecklist = function(parent, width, ...)
+	widths[#widths + 1] = width
+	return render(parent, width, ...)
+end
+for _, theme in ipairs(ns.Themes.LIST) do
+	widths = {}
+	ns.Themes.Set(theme.id)
+	local inset = (theme.textures or {}).inset or 1
+	if widths[1] ~= 460 - 2 * inset - 28 then
+		fits = false
+		env.realprint("  " .. theme.id .. ": list width " .. tostring(widths[1]))
+	end
+end
+ns.RenderChecklist = render
+why("")
+env.ok("list width follows the theme", fits)
+
 env.ok("no errors", errors() == 0)
 env.Finish()

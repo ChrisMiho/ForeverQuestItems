@@ -25,10 +25,7 @@ local function Fill(texture, slot, alpha)
 	texture:SetColorTexture(r, g, b, alpha or 1)
 end
 
-local function Ink(fontString, slot, alpha)
-	local r, g, b = Themes.RGB(slot)
-	fontString:SetTextColor(r, g, b, alpha or 1)
-end
+local Ink = Themes.Ink -- text color, and a drop shadow only for light ink
 
 local function Tint(texture, slot, alpha)
 	local r, g, b = Themes.RGB(slot)
@@ -236,12 +233,18 @@ end
 local function Check(parent, label, note, onClick)
 	local check = CreateFrame("CheckButton", nil, parent, "BackdropTemplate")
 	check:SetSize(16, 16)
-	local mark = check:CreateTexture(nil, "ARTWORK")
-	mark:SetPoint("TOPLEFT", -3, 3)
-	mark:SetPoint("BOTTOMRIGHT", 3, -3)
-	mark:SetTexture(CHECK)
-	mark:SetDesaturated(true)
+	-- the tick, and a faded one for a grayed-out box (a disabled box hides the normal tick)
+	local function Tick()
+		local tick = check:CreateTexture(nil, "ARTWORK")
+		tick:SetPoint("TOPLEFT", -3, 3)
+		tick:SetPoint("BOTTOMRIGHT", 3, -3)
+		tick:SetTexture(CHECK)
+		tick:SetDesaturated(true)
+		return tick
+	end
+	local mark, dimMark = Tick(), Tick()
 	check:SetCheckedTexture(mark)
+	check:SetDisabledCheckedTexture(dimMark)
 
 	local caption = Font(check, "GameFontHighlight")
 	caption:SetPoint("LEFT", check, "RIGHT", 8, 0)
@@ -256,7 +259,8 @@ local function Check(parent, label, note, onClick)
 	local enabled = true
 	local function Paint()
 		FlatBackdrop(check, "BUTTON_BG", enabled and "BUTTON_EDGE" or "DIVIDER")
-		Tint(mark, "TEXT", enabled and 1 or 0.4)
+		Tint(mark, "TEXT")
+		Tint(dimMark, "TEXT", 0.4)
 		Ink(caption, enabled and "TEXT" or "MUTED", enabled and 1 or 0.55)
 		Ink(hint, "MUTED", enabled and 1 or 0.55)
 	end
