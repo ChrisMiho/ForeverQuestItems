@@ -125,6 +125,13 @@ recognize the Forever game version, and the first run is the test of that.
 
 # Keeping the listing current
 
+**Stale now:** the screenshots in `images/` and `screenshots/` show the old
+plain checklist, guide and options windows, from before the themed window
+(Unreleased, v1.3.0). `description.md` already describes the new window, so
+retake the in-game screenshots (checklist in at least Parchment and Night,
+plus the drawer open on the guide and on the settings), then rebuild the
+images below, before the v1.3.0 listing goes live.
+
 The listing goes stale when a mark, a command or a window changes. Then:
 
 1. Update `description.md` (and `summary.txt` if the pitch changed).

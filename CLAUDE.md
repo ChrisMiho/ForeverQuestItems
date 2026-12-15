@@ -80,6 +80,11 @@ repo. Install after every change, then the user types `/reload`.
 
 The addon is `KnownItems.lua` (data) plus the files in `src/`, loaded in the
 order the `.toc` lists them. The header comment of each file says what it owns.
+In short: `Words.lua` has the verdict phrases and count helpers, `Themes.lua`
+the five color sets, `Skin.lua` the themed pieces (chips, bars, tick boxes),
+`Checklist.lua` the checklist as plain data, `ChecklistView.lua` the rows that
+draw it, and `Window.lua` the window, its drawer, the minimap button and
+`OpenWindow`.
 
 - A new file must be listed in the `.toc`, and the game only notices a new file
   on a full restart, not on `/reload`. Tell the user when a change adds one.

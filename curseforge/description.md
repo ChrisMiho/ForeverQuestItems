@@ -12,8 +12,8 @@ This addon answers one question for every quest item you own: **why do I have th
 - **The quest's items carry that number**, stamped on them in your bags and bank. Match the number, grab the item, go.
 - **The number is in your quest log too**, and on Questie's tracker if you use Questie.
 - **Quest items that belong to nothing in your log get a mark** that tells you whether to destroy them or keep them, or that the addon has no data.
-- **Tooltips spell it out**: the quest, the zone it is listed under, and the reason for the mark.
-- **If you close the bank with quest items still inside, you get a one-line reminder** of how many are in the bank and how many you carry.
+- **Tooltips give the verdict first, then the reason**: the quest, the zone it is listed under, and how many you have collected.
+- **If you close the bank with quest items still inside, you get a one-line reminder** that names them.
 
 It never deletes, sells or moves anything. It labels; you decide.
 
@@ -25,38 +25,36 @@ It never deletes, sells or moves anything. It labels; you decide.
 |---|---|
 | colored number | The item is for the quest with that number. `3/5` means two quests use it. |
 | red `X` | Safe to destroy: the quest database shows that every quest that used it is finished, or a player has confirmed it is junk. |
-| yellow `!` | Keep: a quest you have not picked up needs it, or the item starts a quest. |
-| blue `!` | Keep: a hand-in for a repeatable quest. |
+| yellow `!` | Keep: for a quest you haven't picked up, or the item starts a quest. |
+| blue `!` | Keep: hand-in for a repeatable quest. |
 | purple `!` | Keep: for a holiday or seasonal event quest. |
-| green `!` | Keep: it opens a dungeon, summons a boss, or is a quest reward you reuse. |
-| warning triangle | Not sure: the item belongs to a known quest, but the addon cannot tell whether you still need it. Check the tooltip. |
-| gray `?` | No data: no known quest uses it. Keep it if unsure. |
+| green `!` | Keep: it opens something, or it's a reward you reuse. |
+| warning triangle | Not sure: a quest uses the item, but the addon can't tell whether you still need it. Check the tooltip. |
+| gray `?` | No data: no quest is known for this item, so keep it if unsure. |
 
 ![What the marks mean](https://raw.githubusercontent.com/ChrisMiho/WhyDoIHaveThisItem/main/curseforge/images/03-marks.png)
 
 ## Getting started
 
-Type `/why`, or click the gold question mark on your minimap. That opens the guide: a key to every mark, with buttons to the checklist and the options. You do not need to remember any other command. The options are tick boxes, each with a line on what it does; one of them makes `/why` open the checklist instead.
+Type `/why`, or click the gold question mark on your minimap. That opens the checklist: every quest that has items, grouped by zone like your quest log, with the zone you are standing in first. You do not need to remember any other command.
+
+- **Click a zone to fold it away.** It stays folded the next time you log in.
+- **Every item shows its progress**: an icon, a bar and a count like `9/15`, and a quest you can hand in says "Ready to turn in".
+- **Where to get what you are missing**: what drops, holds or sells the item, and in which zone.
+- **What is in the bank** shows as a red tag on the item and in its zone's header.
+- **Quest items for no quest in your log** come last, one foldable section per mark.
+- **Hover over an item** for its tooltip, or shift-click it to link it in chat.
+
+![The checklist: quests by zone, with progress and where to find items](https://raw.githubusercontent.com/ChrisMiho/WhyDoIHaveThisItem/main/curseforge/images/04-checklist.png)
+
+Two buttons in the title bar open a drawer on the window's side. The book shows what every mark means. The gear shows the settings: tick boxes, each with a line on what it does, and five themes (Parchment, Stone, Night, Horde and Alliance). The marks look the same in every theme. Drag the title bar to move the window; it stays where you put it.
 
 | Command | What it does |
 |---|---|
-| `/why` | The guide: what every mark means. |
-| `/why options` | The options, as tick boxes. |
-| `/why list` | The checklist, described below. |
-| `/why guide` | The guide, if you have set `/why` to open the checklist instead. |
+| `/why` | The checklist. |
+| `/why guide` | The checklist, with what the marks mean beside it. |
+| `/why options` | The checklist, with the settings and themes beside it. |
 | `/why help` | Every command. |
-
-## The checklist
-
-Type `/why list`, or right-click the minimap button, to open one window that lists every quest that has items:
-
-- **Grouped by zone**, like your quest log, with the zone you are standing in first. Click a zone to fold it away; it stays folded the next time you log in.
-- **Progress on every item**: `3/6` means three of six collected, and a quest you can hand in says "ready".
-- **Where to get what you are missing**: what drops, holds or sells the item, and in which zone.
-- **What is in the bank**, shown in red on the item and in its zone's header.
-- **Quest items for no quest in your log** come last, in one foldable section per mark.
-
-![The checklist: quests by zone, with progress and where to find items](https://raw.githubusercontent.com/ChrisMiho/WhyDoIHaveThisItem/main/curseforge/images/04-checklist.png)
 
 ## What you need
 

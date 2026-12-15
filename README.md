@@ -18,16 +18,16 @@ or a bank dump you can see at a glance what to grab before flying out.
 |---|---|
 | colored number | The item belongs to the quest with that number. `3/7` means two quests use it. |
 | red `X` | Safe to destroy: the quest database confirms every quest that uses the item is finished or closed to your character, or a player has confirmed it is junk. |
-| yellow `!` | Keep: a quest you do not have yet uses it, or the item starts a quest. |
-| blue `!` | Keep: a hand-in for a repeatable quest. |
+| yellow `!` | Keep: for a quest you haven't picked up, or the item starts a quest. |
+| blue `!` | Keep: hand-in for a repeatable quest. |
 | purple `!` | Keep: for a holiday or seasonal event quest (needs Questie). |
-| green `!` | Keep: it opens a dungeon, summons a boss, or is a quest reward you reuse. |
-| warning triangle | Not sure: a quest is known for the item, but the addon cannot tell whether you still need it. Check the tooltip before destroying it. |
-| gray `?` | No data: no quest is known for this item. Keep it if unsure. |
+| green `!` | Keep: it opens something, or it's a reward you reuse (a dungeon key, a boss summon). |
+| warning triangle | Not sure: a quest uses the item, but the addon can't tell whether you still need it. Check the tooltip before destroying it. |
+| gray `?` | No data: no quest is known for this item, so keep it if unsure. |
 
 `X` means destroy, `!` means keep (the color says why), `?` means the addon
-has no data, and the warning triangle means it is not sure. The tooltip always
-gives the reason.
+has no data, and the warning triangle means it isn't sure. The tooltip always
+gives the verdict first, then the reason.
 
 **In item tooltips:** the quest number, the zone the quest is under in your
 log, and the quest name. For marked items, the quest the mark is based on.
@@ -39,37 +39,66 @@ your bank.
 **On Questie's tracker:** if you use Questie, each tracked quest's title starts
 with the same number.
 
-**When you close the bank:** one line in chat says how many of your quests'
-items are still in the bank and how many you carry. The checklist shows which.
+**When you close the bank:** one line in chat names the quest items you left
+there. The checklist shows them all.
+
+## The checklist window
+
+`/why`, or a click on the minimap button, opens the checklist: your quests
+grouped by zone, as in the quest log, with the zone you are in first. Click a
+zone to fold it away; it stays folded between sessions. Drag the title bar to
+move the window; it stays where you put it, per character.
+
+- Each quest shows its number on a chip beside its title, and "Ready to turn
+  in" when you can hand it in.
+- Each item shows its icon (edged in its quality's color), a progress bar and
+  count (`9/15`), and a red "in bank" tag when some are in the bank. Hover over
+  an item for its tooltip; shift-click to link it in chat.
+- An item you still need and don't have in the bank says where it comes from:
+  what drops, holds or sells it, and the zone.
+- Quests with no items fold into one line per zone.
+- Quest items for no quest in your log come last, one foldable section per
+  mark.
+
+Two buttons in the title bar open a drawer on the window's right side. The
+book shows what the marks mean. The gear shows the settings: the theme, then
+every option as a tick box with a line on what it does. Press the same button
+again to close the drawer.
+
+### Themes
+
+Pick Parchment (the default), Stone, Night, Horde or Alliance at the top of
+the settings. The window changes at once and the choice is saved per
+character. Themes color the window only: the marks and quest numbers look the
+same in all of them.
 
 ## The minimap button
 
-A gold question mark sits on the edge of your minimap. Left-click it for the guide: a
-key to every mark, with a button to the options. Right-click it for the
-checklist. Drag it to move it. The same two windows are in the addon list
-next to the minimap.
-
-Every setting below is also a tick box in the options window.
+A gold question mark sits on the edge of your minimap. Click it to open the
+checklist, right-click it for the settings, and drag it to move it. The same
+button is in the addon list next to the minimap.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `/why` | Opens the guide: what every mark means. An option makes it open the checklist instead. |
-| `/why options` | Opens the options: every setting as a tick box, with a line on what it does. |
-| `/why guide` | Opens the guide, whatever `/why` is set to. |
-| `/why list` | Opens the checklist: your quests grouped by zone, each zone collapsible, with every item's progress, what is in the bank, and where to get what you are missing. Quest items for no quest in your log are listed last, grouped by mark. |
+| `/why` | Opens the checklist. `/why list` does the same. |
+| `/why guide` | Opens the checklist with what the marks mean in the drawer. |
+| `/why options` | Opens the checklist with the settings and themes in the drawer. |
 | `/why minimap` | Toggles the minimap button. |
 | `/why questlog` | Toggles the numbers in the quest log. |
 | `/why tracker` | Toggles the numbers on Questie's tracker. |
-| `/why swap` | Switches `/why` between opening the guide and opening the checklist. |
 | `/why unknown` | Toggles the marks on quest items that match no quest in your log. |
 | `/why warn` | Toggles the reminder when you close the bank. |
 | `/why debug` | Toggles debug messages in chat. |
 | `/why dump` | Opens a window with the addon's state and debug log, to copy into a bug report. |
 | `/why reset` | Renumbers every quest from 1. |
+| `/why help` | Lists the commands in chat. |
 
-`/whydoihavethisitem` works in place of `/why`. `/why help` lists the commands in chat.
+`/why swap` is retired: `/why` always opens the checklist now, and the old
+command only says so.
+
+`/whydoihavethisitem` works in place of `/why`.
 
 ## Requirements
 
@@ -95,7 +124,7 @@ Every setting below is also a tick box in the options window.
      you already have QuestieDB, so that a newer copy is not overwritten.
 2. Unzip it into `World of Warcraft\_forever_\Interface\AddOns\`, so you end up
    with `...\AddOns\WhyDoIHaveThisItem\WhyDoIHaveThisItem.toc`.
-3. Restart the game.
+3. Restart the game fully. A version that adds files needs a restart, not `/reload`.
 
 Use the release zip, not GitHub's green "Code > Download ZIP" button: that
 copy unzips to a folder with the wrong name and the game will not load it.

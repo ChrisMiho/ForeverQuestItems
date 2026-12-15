@@ -215,14 +215,22 @@ cannot run the review, because QuestieDB is not in this repository.
 
 ## The checklist
 
-`/why list` shows the same information as the stamps, as a list.
+`/why` (or `/why list`) opens the checklist, the addon's one window. It shows
+the same information as the stamps, as a list of themed rows. The data comes
+from `ns.ChecklistSections()` in `src/Checklist.lua` as plain tables with no
+formatting, and `src/ChecklistView.lua` draws it into pooled rows, so the look
+can change without touching the logic. The guide (what the marks mean) and the
+settings live in a drawer that slides out of the window's right side
+(`src/Window.lua`); `/why guide` and `/why options` open it on that page.
+Five themes (`src/Themes.lua`) color the window and the drawer. They never
+change a mark or a quest number: the marks mean the same in every theme.
 
 - **One section per zone**, named as in the quest log, the zone you are standing
   in first. A section collapses on a click, and stays collapsed between
   sessions. Its header sums it up: how many quests, how many still need items,
   how many items are sitting in the bank.
-- **Per item:** how far along it is (`3/8`, from the quest's own objective),
-  how many are in the bank, and, when you still need some and none are in the
+- **Per item:** its icon, how far along it is (a bar and `3/8`, from the
+  quest's own objective), how many are in the bank (a red "in bank" tag), and, when you still need some and none are in the
   bank, where it comes from: what drops, holds or sells it, and the zone
   ("Wormwing Harpy +6 more, Mount Hyjal"). That is zone-level guidance from the
   quest database; putting it on the map is Questie's job.
@@ -231,6 +239,22 @@ cannot run the review, because QuestieDB is not in this repository.
 - **Quest items with no active quest** (items for no quest in your log) come last, under a plain label, with one
   collapsible section per mark (safe to destroy, each kind of keep, not sure,
   no data), so the kinds you do not care about can be folded away.
+
+### Wording
+
+Every line the addon shows follows one set of rules:
+
+- **Verdict first, then the reason**, joined by `·`: "Keep · for a quest you
+  haven't picked up". Each mark has one fixed phrase, used everywhere, kept in
+  `ns.VERDICT` (`src/Words.lua`) and read by `MARKS`: "Safe to destroy",
+  "Probably safe", "Keep", "Not sure", "No data".
+- Plain, friendly sentences, correct plurals (`ns.Plural`), no dashes as
+  separators and no trailing colons on headlines.
+- Each message carries the next useful fact: progress, which items, or where
+  to get them.
+- Chat stays quiet: a short gold `Why?` tag, and the login line shows only
+  once after an install or update.
+- It is about the player's item, never about the game.
 
 Grouping by "what to do next" (grab from the bank, still to get, ready) was the
 other layout considered. Zones won because they match the quest log; a switch

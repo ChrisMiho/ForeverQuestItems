@@ -5,6 +5,8 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+A new look: one themed checklist window with a guide and settings drawer, five themes, and clearer wording everywhere. **This update adds files, so quit the game and restart it fully; `/reload` is not enough.**
+
 ### Added
 - One themed window: the checklist is now the main window. Move it by its title bar and it stays where you put it, per character.
 - A drawer slides out of the window's right side: the book button in the title bar shows what the marks mean, the gear shows the settings. Press the same button again to close it.
@@ -13,10 +15,10 @@ Versions follow [Semantic Versioning](https://semver.org/).
 ### Changed
 - Checklist: drawn as rows in the window's theme. Each quest's number sits on a chip beside its title, with "Ready to turn in" when you can hand it in; each item shows its icon (edged in its quality's color), a progress bar and count, and a red "in bank" tag. Hover over an item for its tooltip, shift-click to link it in chat. Long section titles are cut short and shown whole on hover.
 - `/why`, `/why list` and a click on the minimap or addon list button open the checklist. `/why guide` and `/why options` open it with that page in the drawer. Right-click the minimap or addon list button for the settings.
-- `/why swap` and the "/why opens the checklist" tick box are gone: `/why` always opens the checklist now. The separate guide and options windows are replaced by the drawer.
+- The separate guide and options windows are replaced by the drawer. `/why swap` and the "/why opens the checklist" tick box are gone: `/why` always opens the checklist now.
 - The debug report (`/why dump`) uses the current theme.
 - Wording: tooltips, chat messages and the marks now give the verdict first, then the reason ("Keep · for a quest you haven't picked up"), with correct plurals and no dashes. A quest item's tooltip shows its zone and how many you have collected.
-- Bank reminder: names the items you left ("You left 2 quest items in the bank: [A] and [B]."), and error, toggle and `/why help` messages read more clearly.
+- Bank reminder: names the items you left ("You left 2 quest items in the bank: [A] and [B]."). Error, toggle and `/why help` messages read more clearly too.
 - Chat: the login line shows only once after installing or updating, and says what's new.
 
 ## [1.2.0] - 2026-12-14
