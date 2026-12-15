@@ -19,5 +19,6 @@ src\Quests.lua
 src\Bags.lua
 src\QuestLog.lua
 src\Tooltip.lua
+src\Checklist.lua
 src\Windows.lua
 src\Init.lua
