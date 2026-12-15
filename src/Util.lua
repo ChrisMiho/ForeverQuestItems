@@ -16,7 +16,7 @@ if type(VERSION) ~= "string" or VERSION == "" or VERSION:find("^@") then
 end
 
 if not (C_Container and C_Timer and C_QuestLog and hooksecurefunc) then
-	print(PREFIX .. "this game client is not supported, the addon stays off.")
+	print(PREFIX .. "This game client isn't supported, so the addon stays off.")
 	ns.disabled = true -- every other file checks this and stays out
 	return
 end
@@ -89,6 +89,15 @@ local function Log(...)
 	end
 end
 
+-- what the player is told instead of the raw handler name; anything unlisted is just "addon"
+local AREA = {
+	tooltip = "tooltip", ["Bagnon button"] = "bags", ["bag update"] = "bags",
+	["bank button"] = "bank", ["bank panel"] = "bank", ["quest log"] = "quest log",
+	["checklist guide"] = "checklist", ["checklist section"] = "checklist", ["window button"] = "checklist",
+	option = "settings", ["minimap button"] = "minimap button", ["minimap drag"] = "minimap button",
+	["addon list button"] = "minimap button", ["slash command"] = "chat command",
+}
+
 local function OnError(where, err)
 	local message = Secret(err) and "<secret error>" or tostring(err)
 	local stack = debugstack and debugstack(3, 5, 0) or ""
@@ -97,7 +106,8 @@ local function OnError(where, err)
 	local key = where .. message
 	if not seenErrors[key] then -- tell the player once per distinct error, never spam
 		seenErrors[key] = true
-		print(PREFIX .. "|cffff5050error in " .. where .. "|r - type |cffffffff/why dump|r for details.")
+		print(PREFIX .. "|cffff5050Something went wrong in the " .. (AREA[where] or "addon") .. ".|r "
+			.. "Type |cffffffff/why dump|r to copy a report.")
 	end
 end
 

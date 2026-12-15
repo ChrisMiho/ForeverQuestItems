@@ -5,6 +5,11 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- Wording: tooltips, chat messages and the marks now give the verdict first, then the reason ("Keep · for a quest you haven't picked up"), with correct plurals and no dashes. A quest item's tooltip shows its zone and how many you have collected.
+- Bank reminder: names the items you left ("You left 2 quest items in the bank: [A] and [B]."), and error, toggle and `/why help` messages read more clearly.
+- Chat: the login line shows only once after installing or updating, and says what's new.
+
 ## [1.2.0] - 2026-12-14
 
 Numbers on Questie's tracker, an options window, and a tidier quest log.

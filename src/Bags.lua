@@ -309,26 +309,24 @@ local function ScanBank()
 end
 
 -- One line in chat when the bank closes on items that quests in the log use: how many kinds
--- are still in there, and how many the player carries. The checklist has the detail.
+-- are still in there, and the first two by name. The checklist has the rest.
 local function WarnLeftInBank()
 	if not ns.db.opts.warn then return end
 
-	local inBank, inBags = 0, 0
+	local links = {}
 	for itemID in pairs(ns.db.bank) do
 		if Lookup(itemID) then
-			inBank = inBank + 1
+			links[#links + 1] = { id = itemID, text = ns.ItemLink(itemID) or ns.ItemName(itemID) or ("item " .. itemID) }
 		end
 	end
-	if inBank == 0 then return end
+	if #links == 0 then return end
 
-	for itemID in pairs(CountBags()) do
-		if Lookup(itemID) then
-			inBags = inBags + 1
-		end
+	sort(links, function(a, b) return a.id < b.id end)
+	local shown = {}
+	for i, entry in ipairs(links) do
+		shown[i] = entry.text
 	end
-
-	print(("%s%d quest %s |cffff5050still in your bank|r, %d in your bags.  |cffffffff/why list|r shows them."):format(
-		PREFIX, inBank, inBank == 1 and "item" or "items", inBags))
+	print(("%sYou left %s in the bank: %s."):format(PREFIX, ns.Plural(#links, "quest item"), ns.ListWithMore(shown, 2)))
 end
 
 

@@ -17,51 +17,24 @@ local WARNING_ICON = "|TInterface\\DialogFrame\\UI-Dialog-Icon-AlertNew:14:14|t"
 
 -- One entry per situation an item can be in when it matches nothing in the log.
 -- X destroy, ! keep (the color says why), ? no data, and a warning triangle for "not sure".
---   mark: what is stamped on the item   tip: first tooltip line
+--   mark: what is stamped on the item   tip: first tooltip line, the verdict and its reason
 --   name: checklist section heading     guide: the line in the guide window
+-- Each verdict phrase comes from ns.VERDICT, so every place says it the same way.
+local VERDICT, DOT = ns.VERDICT, ns.DOT
+
+local function Entry(mark, color, verdict, reason)
+	local text = VERDICT[verdict] .. DOT .. reason
+	return { mark = mark, tip = "|cff" .. color .. VERDICT[verdict] .. "|r" .. DOT .. reason, name = text, guide = text }
+end
+
 local MARKS = {
-	safe = {
-		mark = "|cffff3030X|r",
-		tip = "|cffff3030Safe to destroy|r - its quest is finished:",
-		name = "Safe to destroy",
-		guide = "Safe to destroy: every quest that used it is finished.",
-	},
-	future = {
-		mark = "|cffffd100!|r",
-		tip = "|cffffd100Keep|r - for a quest you do not have yet:",
-		name = "Keep: for a quest you do not have yet",
-		guide = "Keep: a quest you have not picked up needs it, or it starts one.",
-	},
-	again = {
-		mark = "|cff4da6ff!|r", -- blue, like the game's own marker for repeatable quests
-		tip = "|cff4da6ffKeep|r - hand-in for a repeatable quest:",
-		name = "Keep: hand-in for a repeatable quest",
-		guide = "Keep: a hand-in for a repeatable quest.",
-	},
-	event = {
-		mark = "|cffd580ff!|r",
-		tip = "|cffd580ffKeep|r - for a seasonal event quest:",
-		name = "Keep: for a seasonal event quest",
-		guide = "Keep: for a holiday or seasonal event quest.",
-	},
-	access = {
-		mark = "|cff7dff5a!|r",
-		tip = "|cff7dff5aKeep|r - you still use this:",
-		name = "Keep: opens something, or a reward you reuse",
-		guide = "Keep: it opens a dungeon, summons a boss, or is a quest reward you reuse.",
-	},
-	unsure = {
-		mark = WARNING_ICON, -- the one mark that is not a letter: a quest is named, so read the tooltip
-		tip = "|cffff9a3cNot sure|r - a quest is known for it, but not whether you still need it:",
-		name = "Not sure",
-		guide = "Not sure: a quest is known for it, but not whether you still need it. Check the tooltip.",
-	},
-	unknown = {
-		mark = "|cff999999?|r",
-		tip = "|cff999999No data|r - no quest is known for this item, keep it if unsure",
-		name = "No data",
-		guide = "No data: no quest is known for it. Keep it if unsure.",
-	},
+	safe = Entry("|cffff3030X|r", "ff3030", "safe", "every quest that used it is finished"),
+	future = Entry("|cffffd100!|r", "ffd100", "keep", "for a quest you haven't picked up"),
+	again = Entry("|cff4da6ff!|r", "4da6ff", "keep", "hand-in for a repeatable quest"), -- blue, like the game's own marker
+	event = Entry("|cffd580ff!|r", "d580ff", "keep", "for a holiday or seasonal event quest"),
+	access = Entry("|cff7dff5a!|r", "7dff5a", "keep", "it opens something, or it's a reward you reuse"),
+	unsure = Entry(WARNING_ICON, "ff9a3c", "unsure", "a quest uses this item, but not whether you still need it"),
+	unknown = Entry("|cff999999?|r", "999999", "nodata", "no quest is known for this item, so keep it if unsure"),
 }
 
 local MARK_ORDER = { "safe", "future", "again", "event", "access", "unsure", "unknown" }

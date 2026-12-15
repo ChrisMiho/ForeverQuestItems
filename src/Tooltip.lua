@@ -9,27 +9,43 @@ local Log, Safe, Secret, status, EventName = ns.Log, ns.Safe, ns.Secret, ns.stat
 local QuestLabel, Classify, IsMarkable, MARKS = ns.QuestLabel, ns.Classify, ns.IsMarkable, ns.MARKS
 local Describe, Lookup = ns.Describe, ns.Lookup
 
+local DOT, VERDICT = ns.DOT, ns.VERDICT
+
+-- a headline: the verdict in its color, then the reason
+local function Head(color, verdict, reason)
+	return "|cff" .. color .. verdict .. "|r" .. DOT .. reason
+end
+
+-- the quest's name alone: Classify adds the zone in brackets after it
+local function Quest(label)
+	return (label:gsub(" |cffffd100%(.-%)|r$", ""))
+end
+
 local function AddTooltipLines(tooltip, itemID)
 	if not ns.db or type(itemID) ~= "number" or Secret(itemID) then return end
 
 	local slots = Lookup(itemID)
 	if slots then
 		for _, n in ipairs(slots) do
-			tooltip:AddLine(Describe(n))
+			local title, facts = Describe(n, itemID)
+			tooltip:AddLine(title)
+			if facts then
+				tooltip:AddLine(facts)
+			end
 		end
 		tooltip:Show()
 	elseif ns.db.opts.unknown and IsMarkable(itemID) then
 		local class = Classify(itemID)
 		local mark = MARKS[class.kind]
 		if not mark then
-			tooltip:AddLine("|cff999999Quest item - still checking the quest database...|r")
+			tooltip:AddLine("|cff999999Quest item" .. DOT .. "still checking the quest database|r")
 		else
-			tooltip:AddLine(class.starts and "|cffffd100Keep|r - it starts a quest:"
-				or class.dropped and "|cffffd100Keep|r - from a quest you abandoned:"
-				or class.chain and "|cffffd100Keep|r - a later quest in the same chain is not finished:"
-				or class.leftover and (class.twin and "|cffff9a3cNot sure|r - left over from a quest you turned in:"
-					or "|cffff9a3cProbably safe|r - left over from a quest you turned in:")
-				or class.confirmed and "|cffff3030Safe to destroy|r - confirmed by players:"
+			tooltip:AddLine(class.starts and Head("ffd100", VERDICT.keep, "it starts a quest")
+				or class.dropped and Head("ffd100", VERDICT.keep, "from a quest you abandoned")
+				or class.chain and Head("ffd100", VERDICT.keep, "a later quest in the same chain isn't finished")
+				or class.leftover and (class.twin and Head("ff9a3c", VERDICT.unsure, "left over from a quest you turned in")
+					or ("|cffff9a3c" .. VERDICT.probably .. " to destroy|r"))
+				or class.confirmed and Head("ff3030", VERDICT.safe, "confirmed by players")
 				or mark.tip)
 		end
 		for i = 1, math.min(class.quests and #class.quests or 0, 3) do
@@ -41,14 +57,16 @@ local function AddTooltipLines(tooltip, itemID)
 			tooltip:AddLine("   |cffffffff" .. line .. "|r")
 		end
 		if class.from then
-			tooltip:AddLine("   |cffaaaaaaLeft over from " .. class.from .. "|r")
+			tooltip:AddLine("   |cffaaaaaaLeft over from " .. Quest(class.from) .. " (turned in)|r")
 		end
-		if class.label or class.note then
+		if class.leftover then
+			tooltip:AddLine("   |cffaaaaaaLeft over from " .. Quest(class.label) .. " (turned in)|r")
+		elseif class.label or class.note then
 			tooltip:AddLine("   |cffffffff" .. (class.label or class.note) .. "|r")
 		end
 		if class.leftover then
 			tooltip:AddLine(class.twin and "   |cffaaaaaaAnother item has the same name, so it may be used again.|r"
-				or "   |cffaaaaaaNothing confirms that no later quest uses it.|r")
+				or "   |cffaaaaaaNothing confirms that a later quest won't use it.|r")
 		end
 		tooltip:Show()
 	end
