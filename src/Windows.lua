@@ -13,6 +13,7 @@ local Lookup, CountBags, RefreshButtons = ns.Lookup, ns.CountBags, ns.RefreshBut
 local BANK_ICON, StampQuestLog = ns.BANK_ICON, ns.StampQuestLog
 local RefreshQuestieTracker = ns.RefreshQuestieTracker
 local Secret, Tag, ItemSource = ns.Secret, ns.Tag, ns.ItemSource
+local ObjectiveProgress = ns.ObjectiveProgress
 
 local listFrame, dumpFrame, guideFrame, optionsFrame, minimapButton
 
@@ -22,27 +23,6 @@ local listFrame, dumpFrame, guideFrame, optionsFrame, minimapButton
 local OTHER = "\001" -- prefix of the section keys for items that match no quest; cannot collide with a zone name
 local PLUS, MINUS = "Interface\\Buttons\\UI-PlusButton-Up", "Interface\\Buttons\\UI-MinusButton-Up"
 local LIST_WIDTH = 410
-
--- How far along each counted item of a quest is, by item name, read from the quest's own
--- objectives ("Item Name: 3/8" or "3/8 Item Name").
-local function ObjectiveProgress(questID)
-	local progress = {}
-	if not (C_QuestLog and C_QuestLog.GetQuestObjectives) then return progress end
-
-	local objectives = C_QuestLog.GetQuestObjectives(questID)
-	for _, objective in pairs(type(objectives) == "table" and objectives or {}) do
-		local text = objective.text
-		if objective.type == "item" and type(text) == "string" and not Secret(text) then
-			local name = text:match("^(.-):%s*%d+%s*/%s*%d+") or text:match("^%d+%s*/%s*%d+%s+(.+)$")
-			local have, need = text:match("(%d+)%s*/%s*(%d+)")
-			name = name and strtrim(name)
-			if name and name ~= "" and have and need then
-				progress[name] = { have = tonumber(have), need = tonumber(need) }
-			end
-		end
-	end
-	return progress
-end
 
 local function QuestIsReady(questID)
 	if C_QuestLog and C_QuestLog.IsComplete then

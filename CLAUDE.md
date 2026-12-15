@@ -44,13 +44,13 @@ Questie, BagBrother/Bagnon and RXPGuides all have Forever-specific code.
 
 ## Checks
 
-Run from the repo root. Lint and the smoke test must pass before work is called
+Run from the repo root. Lint and the tests must pass before work is called
 done; CI runs both on every push.
 
 | Task | Command (Git Bash) |
 |------|--------------------|
 | Lint | `cmd //c "luacheck.bat ."` (plain `luacheck .` on Linux and in CI) |
-| Smoke test (loads the addon against a mock game API) | `luajit scripts/smoke_test.lua` |
+| Tests (smoke test, then every `scripts/test_*.lua`, against the mock game API in `scripts/mock.lua`) | `bash scripts/run_tests.sh` |
 | Review the hand-picked list against QuestieDB | `python scripts/review_known_items.py` |
 | Build, zip and install into the game | `scripts/build.sh` |
 | Build and zip only | `scripts/build.sh --no-install` |

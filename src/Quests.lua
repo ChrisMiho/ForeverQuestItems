@@ -365,9 +365,30 @@ local function QueueSync(delay)
 	end)
 end
 
+-- How far along each counted item of a quest is, by item name, read from the quest's own
+-- objectives ("Item Name: 3/8" or "3/8 Item Name").
+local function ObjectiveProgress(questID)
+	local progress = {}
+	if not (C_QuestLog and C_QuestLog.GetQuestObjectives) then return progress end
+
+	local objectives = C_QuestLog.GetQuestObjectives(questID)
+	for _, objective in pairs(type(objectives) == "table" and objectives or {}) do
+		local text = objective.text
+		if objective.type == "item" and type(text) == "string" and not Secret(text) then
+			local name = text:match("^(.-):%s*%d+%s*/%s*%d+") or text:match("^%d+%s*/%s*%d+%s+(.+)$")
+			local have, need = text:match("(%d+)%s*/%s*(%d+)")
+			name = name and strtrim(name)
+			if name and name ~= "" and have and need then
+				progress[name] = { have = tonumber(have), need = tonumber(need) }
+			end
+		end
+	end
+	return progress
+end
 
 -- Shared with the other files
 ns.Describe = Describe
+ns.ObjectiveProgress = ObjectiveProgress
 ns.Lookup = Lookup
 ns.RebuildIndex = RebuildIndex
 ns.RememberBags = RememberBags

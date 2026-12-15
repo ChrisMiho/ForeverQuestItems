@@ -26,5 +26,5 @@ jobs:
       - name: Lint
         run: luacheck .
 
-      - name: Smoke test
-        run: lua scripts/smoke_test.lua
+      - name: Tests
+        run: bash scripts/run_tests.sh

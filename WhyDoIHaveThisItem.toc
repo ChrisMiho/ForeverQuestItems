@@ -12,6 +12,7 @@
 
 KnownItems.lua
 src\Util.lua
+src\Words.lua
 src\Database.lua
 src\Marks.lua
 src\Quests.lua
