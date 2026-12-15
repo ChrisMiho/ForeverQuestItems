@@ -6,6 +6,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
+- Checklist: drawn as rows in the window's theme. Each quest's number sits on a chip beside its title, with "Ready to turn in" when you can hand it in; each item shows its icon (edged in its quality's color), a progress bar and count, and a red "in bank" tag. Hover over an item for its tooltip, shift-click to link it in chat. Long section titles are cut short and shown whole on hover.
 - Wording: tooltips, chat messages and the marks now give the verdict first, then the reason ("Keep · for a quest you haven't picked up"), with correct plurals and no dashes. A quest item's tooltip shows its zone and how many you have collected.
 - Bank reminder: names the items you left ("You left 2 quest items in the bank: [A] and [B]."), and error, toggle and `/why help` messages read more clearly.
 - Chat: the login line shows only once after installing or updating, and says what's new.

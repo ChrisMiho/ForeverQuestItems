@@ -22,5 +22,6 @@ src\Bags.lua
 src\QuestLog.lua
 src\Tooltip.lua
 src\Checklist.lua
+src\ChecklistView.lua
 src\Windows.lua
 src\Init.lua
