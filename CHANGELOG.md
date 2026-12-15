@@ -5,7 +5,15 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- One themed window: the checklist is now the main window. Move it by its title bar and it stays where you put it, per character.
+- A drawer slides out of the window's right side: the book button in the title bar shows what the marks mean, the gear shows the settings. Press the same button again to close it.
+- Themes: pick Parchment, Stone, Night, Horde or Alliance at the top of the settings. The window changes at once; the marks and quest numbers keep their colors.
+
 ### Changed
+- `/why`, `/why list` and a click on the minimap or addon list button open the checklist. `/why guide` and `/why options` open it with that page in the drawer. Right-click the minimap or addon list button for the settings.
+- `/why swap` and the "/why opens the checklist" tick box are gone: `/why` always opens the checklist now. The separate guide and options windows are replaced by the drawer.
+- The debug report (`/why dump`) uses the current theme.
 - Wording: tooltips, chat messages and the marks now give the verdict first, then the reason ("Keep · for a quest you haven't picked up"), with correct plurals and no dashes. A quest item's tooltip shows its zone and how many you have collected.
 - Bank reminder: names the items you left ("You left 2 quest items in the bank: [A] and [B]."), and error, toggle and `/why help` messages read more clearly.
 - Chat: the login line shows only once after installing or updating, and says what's new.

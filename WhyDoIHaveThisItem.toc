@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: Why Do I Have This Item?
-## Notes: Shows which quest every quest item in your bags and bank is for, and which ones are safe to destroy. Each quest keeps a number, and its items carry it. /why opens the guide.
+## Notes: Shows which quest every quest item in your bags and bank is for, and which ones are safe to destroy. Each quest keeps a number, and its items carry it. /why opens the checklist.
 ## Author: ChrisMiho
 ## Version: @project-version@
 ## X-Curse-Project-ID: 1873599
@@ -22,5 +22,5 @@ src\Bags.lua
 src\QuestLog.lua
 src\Tooltip.lua
 src\Checklist.lua
-src\Windows.lua
+src\Window.lua
 src\Init.lua

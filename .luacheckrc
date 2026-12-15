@@ -36,6 +36,7 @@ read_globals = {
 	"ContainerFrame_Update",
 	"CreateFrame",
 	"Enum",
+	"GameFontHighlightLarge",
 	"GameTooltip",
 	"GetBuildInfo",
 	"GetCursorPosition",
