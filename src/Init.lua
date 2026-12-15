@@ -70,7 +70,7 @@ SlashCmdList.WHYDOIHAVETHISITEM = Safe("slash command", function(msg)
 		Sync()
 		print(PREFIX .. "Every quest is numbered again from 1.")
 	else
-		print(PREFIX .. VERSION .. ": /why opens the " .. (ns.db.opts.whyList and "checklist" or "guide"))
+		print(PREFIX .. VERSION .. " \194\183 /why opens the " .. (ns.db.opts.whyList and "checklist" or "guide"))
 		print("   /why guide: what the marks mean")
 		print("   /why options: every setting, as tick boxes")
 		print("   /why list: a checklist of every quest, its items, and where they are")

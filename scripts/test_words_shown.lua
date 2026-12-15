@@ -70,6 +70,13 @@ for _, l in ipairs(printed) do
 end
 env.ok("error wording", errLine == "Why? Something went wrong in the tooltip. Type /why dump to copy a report.")
 
+ns.Safe("BAG_UPDATE_DELAYED", function() error("boom2") end)()
+local addonLine
+for _, l in ipairs(printed) do
+	if strip(l) == "Why? Something went wrong in the addon. Type /why dump to copy a report." then addonLine = l end
+end
+env.ok("event error says addon", addonLine ~= nil)
+
 -- a second login on the same version says nothing
 local ns2, env2 = Start(true)
 local quiet = true
