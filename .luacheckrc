@@ -32,6 +32,7 @@ read_globals = {
 	"C_Timer",
 	"ChatFontNormal",
 	"Constants",
+	"CreateColor",
 	"ContainerFrame_Update",
 	"CreateFrame",
 	"Enum",
