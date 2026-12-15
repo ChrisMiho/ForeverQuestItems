@@ -1,0 +1,443 @@
+--[[
+	Themed building blocks for the addon's windows: the window with its title
+	bar, icon buttons, tick boxes, zone headers, progress bars, theme swatches,
+	and the dark chip that marks and quest numbers sit on. Every piece paints
+	itself from the current theme and repaints when the theme changes.
+--]]
+
+local _, ns = ...
+if ns.disabled then return end -- unsupported client, see Util.lua
+
+local Safe, Themes = ns.Safe, ns.Themes
+
+local WHITE = "Interface\\Buttons\\WHITE8X8"
+local CHECK = "Interface\\Buttons\\UI-CheckBox-Check"
+local CHEVRON = "Interface\\ChatFrame\\ChatFrameExpandArrow" -- points right; turned down when open
+local CLOSE = "\195\151" -- multiplication sign
+local TITLE_HEIGHT = 24
+
+-- Pieces are built once and pooled by their windows, so each one's theme registration is permanent.
+
+local FLAT = { bgFile = WHITE, edgeFile = WHITE, edgeSize = 1, insets = { left = 1, right = 1, top = 1, bottom = 1 } }
+
+local function Fill(texture, slot, alpha)
+	local r, g, b = Themes.RGB(slot)
+	texture:SetColorTexture(r, g, b, alpha or 1)
+end
+
+local function Ink(fontString, slot, alpha)
+	local r, g, b = Themes.RGB(slot)
+	fontString:SetTextColor(r, g, b, alpha or 1)
+end
+
+local function Tint(texture, slot, alpha)
+	local r, g, b = Themes.RGB(slot)
+	texture:SetVertexColor(r, g, b, alpha or 1)
+end
+
+local function FlatBackdrop(frame, bgSlot, edgeSlot, bgAlpha)
+	frame:SetBackdrop(FLAT)
+	local r, g, b = Themes.RGB(bgSlot)
+	frame:SetBackdropColor(r, g, b, bgAlpha or 1)
+	r, g, b = Themes.RGB(edgeSlot)
+	frame:SetBackdropBorderColor(r, g, b, 1)
+end
+
+-- a soft top-to-bottom shade, so flat themes don't look like a single painted block
+local function Shade(texture, alpha)
+	texture:SetColorTexture(1, 1, 1, 1)
+	if texture.SetGradient and CreateColor then
+		local ok = pcall(texture.SetGradient, texture, "VERTICAL", CreateColor(0, 0, 0, alpha), CreateColor(0, 0, 0, 0))
+		if ok then return end
+	end
+	texture:SetColorTexture(0, 0, 0, alpha / 2)
+end
+
+local function Font(parent, template, layer)
+	return parent:CreateFontString(nil, layer or "OVERLAY", template)
+end
+
+local function Tooltip(owner, text)
+	GameTooltip:SetOwner(owner, "ANCHOR_BOTTOM")
+	GameTooltip:SetText(text)
+	GameTooltip:Show()
+end
+
+local function HideTooltip()
+	GameTooltip:Hide()
+end
+
+
+--[[ Window ]]--
+
+-- A movable window in the theme's background, border and title bar. frame.body is the area
+-- under the title bar. Escape closes it. It starts hidden. Set frame.onMoved to hear about drags.
+local function Window(name, title, width, height)
+	local frame = CreateFrame("Frame", name, UIParent, "BackdropTemplate")
+	frame:SetSize(width, height)
+	frame:SetPoint("CENTER")
+	frame:SetFrameStrata("HIGH")
+	frame:SetToplevel(true)
+	frame:SetMovable(true)
+	frame:SetClampedToScreen(true)
+	frame:EnableMouse(true)
+	tinsert(UISpecialFrames, name)
+
+	-- under the theme's art: its average color, so the text is readable before the art loads
+	local base = frame:CreateTexture(nil, "BACKGROUND", nil, -8)
+	local art = frame:CreateTexture(nil, "BACKGROUND", nil, -7)
+	local shade = frame:CreateTexture(nil, "BACKGROUND", nil, 2)
+
+	local bar = CreateFrame("Frame", nil, frame)
+	bar:SetHeight(TITLE_HEIGHT)
+	bar:EnableMouse(true)
+	bar:RegisterForDrag("LeftButton")
+	bar:SetScript("OnDragStart", Safe("window drag", function() frame:StartMoving() end))
+	bar:SetScript("OnDragStop", Safe("window drag", function()
+		frame:StopMovingOrSizing()
+		if frame.onMoved then frame.onMoved(frame) end
+	end))
+	local barBg = bar:CreateTexture(nil, "BACKGROUND")
+	barBg:SetAllPoints()
+	local barLine = bar:CreateTexture(nil, "BORDER")
+	barLine:SetPoint("BOTTOMLEFT")
+	barLine:SetPoint("BOTTOMRIGHT")
+	barLine:SetHeight(1)
+
+	local close = CreateFrame("Button", nil, bar)
+	close:SetSize(TITLE_HEIGHT - 4, TITLE_HEIGHT - 4)
+	close:SetPoint("RIGHT", -4, 0)
+	local cross = Font(close, "GameFontNormalLarge")
+	cross:SetPoint("CENTER", 0, 1)
+	cross:SetText(CLOSE)
+	local closeHover = false
+	close:SetScript("OnClick", Safe("window close", function() frame:Hide() end))
+	close:SetScript("OnEnter", Safe("window close", function()
+		closeHover = true
+		Ink(cross, "ACCENT")
+	end))
+	close:SetScript("OnLeave", Safe("window close", function()
+		closeHover = false
+		Ink(cross, "TITLE", 0.8)
+	end))
+
+	local text = Font(bar, "GameFontNormal")
+	text:SetPoint("LEFT", 10, 0)
+	text:SetPoint("RIGHT", close, "LEFT", -6, 0)
+	text:SetJustifyH("LEFT")
+	text:SetText(title)
+
+	local body = CreateFrame("Frame", nil, frame)
+
+	Themes.Register(function(theme)
+		local tex = theme.textures or {}
+		local inset = tex.inset or 1
+		frame:SetBackdrop({
+			bgFile = tex.bg, tile = tex.bg ~= nil, tileSize = 32,
+			edgeFile = tex.border or WHITE, edgeSize = tex.edgeSize or 1, tileEdge = tex.border ~= nil,
+			insets = { left = inset, right = inset, top = inset, bottom = inset },
+		})
+		frame:SetBackdropColor(1, 1, 1, tex.bg and 1 or 0)
+		if tex.rawBorder then
+			frame:SetBackdropBorderColor(1, 1, 1, 1)
+		else
+			local r, g, b = Themes.RGB("BORDER")
+			frame:SetBackdropBorderColor(r, g, b, 1)
+		end
+
+		for _, texture in ipairs({ base, art, shade }) do
+			texture:ClearAllPoints()
+			texture:SetPoint("TOPLEFT", inset, -inset)
+			texture:SetPoint("BOTTOMRIGHT", -inset, inset)
+		end
+		Fill(base, "BG")
+		if tex.atlas then
+			art:SetAtlas(tex.atlas)
+			art:SetVertexColor(1, 1, 1, 1)
+			art:Show()
+		else
+			art:Hide()
+		end
+		if tex.atlas or tex.bg then
+			shade:Hide()
+		else
+			Shade(shade, 0.35)
+			shade:Show()
+		end
+
+		bar:ClearAllPoints()
+		bar:SetPoint("TOPLEFT", inset, -inset)
+		bar:SetPoint("TOPRIGHT", -inset, -inset)
+		Fill(barBg, "TITLE_BG", tex.bg and 0.85 or 1)
+		Fill(barLine, "DIVIDER")
+		Ink(text, "TITLE")
+		Ink(cross, closeHover and "ACCENT" or "TITLE", closeHover and 1 or 0.8)
+
+		body:ClearAllPoints()
+		body:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", 0, 0)
+		body:SetPoint("BOTTOMRIGHT", -inset, inset)
+	end)
+
+	frame.titleBar, frame.title, frame.closeButton, frame.body = bar, text, close, body
+	frame:Hide()
+	return frame
+end
+
+
+--[[ Buttons and tick boxes ]]--
+
+-- A small square icon button with a tooltip. Its icon is drawn in the title color, or in
+-- the accent color while active (the page it opens is showing).
+local function IconButton(parent, texture, tooltipText, onClick)
+	local button = CreateFrame("Button", nil, parent, "BackdropTemplate")
+	button:SetSize(TITLE_HEIGHT - 4, TITLE_HEIGHT - 4)
+	local icon = button:CreateTexture(nil, "ARTWORK")
+	icon:SetPoint("TOPLEFT", 3, -3)
+	icon:SetPoint("BOTTOMRIGHT", -3, 3)
+	if type(texture) ~= "string" or texture:find("[\\/]") then -- a path or a file ID, else an atlas
+		icon:SetTexture(texture)
+	else
+		icon:SetAtlas(texture)
+	end
+	icon:SetDesaturated(true) -- one-color icons, in the theme's colors
+
+	local active, hover = false, false
+	local function Paint()
+		if active or hover then
+			FlatBackdrop(button, "BUTTON_BG", active and "ACCENT" or "BUTTON_EDGE", 0.9)
+		else
+			button:SetBackdrop(nil)
+		end
+		Tint(icon, active and "ACCENT" or "TITLE", (active or hover) and 1 or 0.8)
+	end
+
+	button:SetScript("OnClick", Safe("button", function(self, ...) onClick(self, ...) end))
+	button:SetScript("OnEnter", Safe("button", function(self)
+		hover = true
+		Paint()
+		Tooltip(self, tooltipText)
+	end))
+	button:SetScript("OnLeave", Safe("button", function()
+		hover = false
+		Paint()
+		HideTooltip()
+	end))
+
+	function button.SetActive(_, on)
+		active = on and true or false
+		Paint()
+	end
+
+	Themes.Register(Paint)
+	return button
+end
+
+-- A themed tick box with a caption and a one-line note under it. onClick(self, checked).
+local function Check(parent, label, note, onClick)
+	local check = CreateFrame("CheckButton", nil, parent, "BackdropTemplate")
+	check:SetSize(16, 16)
+	local mark = check:CreateTexture(nil, "ARTWORK")
+	mark:SetPoint("TOPLEFT", -3, 3)
+	mark:SetPoint("BOTTOMRIGHT", 3, -3)
+	mark:SetTexture(CHECK)
+	mark:SetDesaturated(true)
+	check:SetCheckedTexture(mark)
+
+	local caption = Font(check, "GameFontHighlight")
+	caption:SetPoint("LEFT", check, "RIGHT", 8, 0)
+	caption:SetJustifyH("LEFT")
+	caption:SetText(label)
+	local hint = Font(check, "GameFontHighlightSmall")
+	hint:SetPoint("TOPLEFT", caption, "BOTTOMLEFT", 0, -2)
+	hint:SetJustifyH("LEFT")
+	hint:SetText(note or "")
+	check:SetHitRectInsets(0, -(caption:GetStringWidth() + 12), 0, 0) -- the caption ticks it too
+
+	local enabled = true
+	local function Paint()
+		FlatBackdrop(check, "BUTTON_BG", enabled and "BUTTON_EDGE" or "DIVIDER")
+		Tint(mark, "TEXT", enabled and 1 or 0.4)
+		Ink(caption, enabled and "TEXT" or "MUTED", enabled and 1 or 0.55)
+		Ink(hint, "MUTED", enabled and 1 or 0.55)
+	end
+
+	check:SetScript("OnClick", Safe("tick box", function(self)
+		onClick(self, self:GetChecked() and true or false)
+	end))
+	check:SetScript("OnEnter", Safe("tick box", function(self)
+		if enabled then
+			local r, g, b = Themes.RGB("ACCENT")
+			self:SetBackdropBorderColor(r, g, b, 1)
+		end
+	end))
+	check:SetScript("OnLeave", Safe("tick box", Paint))
+
+	local baseSetEnabled = check.SetEnabled
+	function check:SetEnabled(on)
+		enabled = on and true or false
+		baseSetEnabled(self, enabled)
+		Paint()
+	end
+	function check:Enable() self:SetEnabled(true) end
+	function check:Disable() self:SetEnabled(false) end
+
+	check.caption, check.note = caption, hint
+	Themes.Register(Paint)
+	return check
+end
+
+
+--[[ Chips, bars, headers, swatches ]]--
+
+-- The dark chip that marks, quest numbers and the bank and ready tags sit on. It is the same
+-- in every theme, so their fixed colors read the same everywhere. Pass colored text.
+-- Rounded: the tooltip's background and its round-cornered edge, drawn small.
+local CHIP = {
+	bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
+	edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 8,
+	insets = { left = 2, right = 2, top = 2, bottom = 2 },
+}
+
+local function Chip(parent)
+	local chip = CreateFrame("Frame", nil, parent, "BackdropTemplate")
+	chip:SetBackdrop(CHIP)
+	chip:SetBackdropColor(0, 0, 0, 0.8)
+	chip:SetBackdropBorderColor(1, 1, 1, 0.15)
+	chip:SetHeight(16)
+	local text = Font(chip, "GameFontHighlightSmall")
+	text:SetPoint("CENTER", 0, 0)
+
+	function chip:SetChip(value)
+		text:SetText(value)
+		self:SetWidth(math.floor(text:GetStringWidth() + 0.5) + 8)
+	end
+
+	chip.text = text
+	return chip
+end
+
+-- A thin progress bar: the done color once have reaches need
+local function Bar(parent, width, height)
+	local bar = CreateFrame("Frame", nil, parent)
+	bar:SetSize(width, height)
+	local track = bar:CreateTexture(nil, "BACKGROUND")
+	track:SetAllPoints()
+	local fill = bar:CreateTexture(nil, "ARTWORK")
+	fill:SetPoint("TOPLEFT")
+	fill:SetPoint("BOTTOMLEFT")
+
+	local have, need = 0, 1
+	local function Paint()
+		Fill(track, "BAR_TRACK")
+		local done = need <= 0 or have >= need
+		local part = done and 1 or math.max(have, 0) / need
+		if part <= 0 then
+			fill:Hide()
+		else
+			local full = bar:GetWidth() -- read now: the bar may have been resized since it was built
+			if not full or full <= 0 then full = width end
+			fill:SetWidth(math.max(1, full * part))
+			Fill(fill, done and "BAR_DONE" or "BAR_FILL")
+			fill:Show()
+		end
+	end
+
+	function bar.SetProgress(_, h, n)
+		have, need = tonumber(h) or 0, tonumber(n) or 0
+		Paint()
+	end
+
+	Themes.Register(Paint)
+	return bar
+end
+
+-- A zone header: a band with a chevron, the title on the left and a summary on the right
+local function Header(parent, width)
+	local header = CreateFrame("Button", nil, parent)
+	header:SetSize(width, 20)
+	local band = header:CreateTexture(nil, "BACKGROUND")
+	band:SetAllPoints()
+	local chevron = header:CreateTexture(nil, "ARTWORK")
+	chevron:SetSize(12, 12)
+	chevron:SetPoint("LEFT", 5, 0)
+	chevron:SetTexture(CHEVRON)
+	local title = Font(header, "GameFontNormal")
+	title:SetPoint("LEFT", chevron, "RIGHT", 5, 0)
+	title:SetJustifyH("LEFT")
+	local summary = Font(header, "GameFontHighlightSmall")
+	summary:SetPoint("RIGHT", -8, 0)
+	summary:SetJustifyH("RIGHT")
+	title:SetPoint("RIGHT", summary, "LEFT", -8, 0)
+
+	local hover = false
+	local function Paint()
+		Fill(band, hover and "ROW_HOVER" or "HEADER_BG", 0.95)
+		local slot = hover and "TEXT" or "HEADER_TEXT"
+		Ink(title, slot)
+		Ink(summary, slot, 0.85)
+		Tint(chevron, slot)
+	end
+
+	header:SetScript("OnEnter", Safe("header", function() hover = true; Paint() end))
+	header:SetScript("OnLeave", Safe("header", function() hover = false; Paint() end))
+
+	function header.SetCollapsed(_, collapsed)
+		chevron:SetRotation(collapsed and 0 or -math.pi / 2)
+	end
+
+	header.title, header.summary = title, summary
+	header:SetCollapsed(false)
+	Themes.Register(Paint)
+	return header
+end
+
+-- A theme's sample: a square in its background, header and accent colors, its name under it
+local function Swatch(parent, theme, onClick)
+	local swatch = CreateFrame("Button", nil, parent, "BackdropTemplate")
+	swatch:SetSize(28, 28)
+	local colors = theme.colors
+	local function Band(slot, top, bottom)
+		local band = swatch:CreateTexture(nil, "ARTWORK")
+		band:SetPoint("TOPLEFT", 2, -top)
+		band:SetPoint("BOTTOMRIGHT", swatch, "TOPRIGHT", -2, -bottom)
+		local r, g, b = Themes.ToRGB(colors[slot])
+		band:SetColorTexture(r, g, b, 1)
+	end
+	Band("BG", 2, 14)
+	Band("HEADER_BG", 14, 20)
+	Band("ACCENT", 20, 26)
+
+	local name = Font(swatch, "GameFontHighlightSmall")
+	name:SetPoint("TOP", swatch, "BOTTOM", 0, -3)
+	name:SetText(theme.name)
+
+	local selected, hover = false, false
+	local function Paint()
+		FlatBackdrop(swatch, "BUTTON_BG", (selected or hover) and "ACCENT" or "BUTTON_EDGE")
+		Ink(name, selected and "TEXT" or "MUTED")
+	end
+
+	swatch:SetScript("OnClick", Safe("theme swatch", function(self) onClick(self, theme) end))
+	swatch:SetScript("OnEnter", Safe("theme swatch", function() hover = true; Paint() end))
+	swatch:SetScript("OnLeave", Safe("theme swatch", function() hover = false; Paint() end))
+
+	function swatch.SetSelected(_, on)
+		selected = on and true or false
+		Paint()
+	end
+
+	swatch.label = name
+	Themes.Register(Paint)
+	return swatch
+end
+
+ns.Skin = {
+	TITLE_HEIGHT = TITLE_HEIGHT,
+	Window = Window,
+	IconButton = IconButton,
+	Check = Check,
+	Chip = Chip,
+	Bar = Bar,
+	Header = Header,
+	Swatch = Swatch,
+}

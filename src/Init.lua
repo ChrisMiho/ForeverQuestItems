@@ -116,7 +116,7 @@ function handlers.ADDON_LOADED(name)
 		end
 		for key, value in pairs({
 			unknown = true, warn = true, questlog = true, debug = false, minimap = true,
-			tracker = true, whyList = false,
+			tracker = true, whyList = false, theme = "parchment",
 		}) do
 			if saved.opts[key] == nil then
 				saved.opts[key] = value
