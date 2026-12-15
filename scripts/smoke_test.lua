@@ -188,9 +188,9 @@ SlashCmdList.WHYDOIHAVETHISITEM("list")
 local warned = false
 local reminders = 0
 for _, line in ipairs(printed) do
-	if line:find("still in your bank") then
+	if line:find("You left") then
 		reminders = reminders + 1
-		warned = strip(line):find("1 quest item still in your bank, %d+ in your bags") ~= nil
+		warned = strip(line):find("^Why%? You left 1 quest item in the bank: ") ~= nil
 		realprint("bank reminder:    " .. strip(line))
 	end
 end
@@ -202,7 +202,7 @@ if bankCount ~= 2 then failed = failed + 1 end
 realprint((bankCount == 2 and "ok  " or "FAIL") .. " bank contents remembered: Bear Paw x" .. tostring(bankCount))
 
 local errors = 0
-for _, line in ipairs(printed) do if line:find("error in") then errors = errors + 1; realprint("PRINTED:", strip(line)) end end
+for _, line in ipairs(printed) do if line:find("Something went wrong") then errors = errors + 1; realprint("PRINTED:", strip(line)) end end
 for _, line in ipairs(WhyDoIHaveThisItemDB.log) do if line:find("ERROR") then realprint("LOGGED:", line) end end
 realprint("login line:", strip(printed[1] or ""))
 realprint(("spots: %d | history entries: %d | errors: %d | wrong marks: %d"):format(#WhyDoIHaveThisItemDB.slots, (function() local n = 0 for _ in pairs(WhyDoIHaveThisItemDB.history) do n = n + 1 end return n end)(), errors, failed))

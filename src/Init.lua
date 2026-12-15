@@ -22,7 +22,7 @@ local ToggleGuide, ToggleList, ToggleOptions = ns.ToggleGuide, ns.ToggleList, ns
 
 local function Toggle(key, label)
 	SetOption(key, not ns.db.opts[key])
-	print(PREFIX .. label .. (ns.db.opts[key] and " |cff7dff5aon|r" or " |cffff5050off|r"))
+	print(PREFIX .. label .. ": " .. (ns.db.opts[key] and "|cff7dff5aon|r" or "|cffff5050off|r"))
 end
 
 SLASH_WHYDOIHAVETHISITEM1 = "/why"
@@ -33,7 +33,7 @@ SlashCmdList.WHYDOIHAVETHISITEM = Safe("slash command", function(msg)
 	msg = strtrim(msg or ""):lower()
 
 	if not ns.db then
-		print(PREFIX .. "not loaded yet.")
+		print(PREFIX .. "Not loaded yet. Try again in a moment.")
 	elseif msg == "" then -- the guide, unless the player would rather have the checklist
 		if ns.db.opts.whyList then
 			ToggleList()
@@ -47,42 +47,43 @@ SlashCmdList.WHYDOIHAVETHISITEM = Safe("slash command", function(msg)
 	elseif msg == "options" or msg == "config" or msg == "settings" then
 		ToggleOptions()
 	elseif msg == "tracker" or msg == "questie" then
-		Toggle("tracker", "Numbers on Questie's tracker:")
+		Toggle("tracker", "Numbers on Questie's tracker")
 	elseif msg == "swap" then
 		SetOption("whyList", not ns.db.opts.whyList)
 		print(PREFIX .. "/why now opens the " .. (ns.db.opts.whyList and "checklist. /why guide opens the guide."
 			or "guide. /why list opens the checklist."))
 	elseif msg == "unknown" then
-		Toggle("unknown", "X ! ? marks on items that match no quest in your log:")
+		Toggle("unknown", "Marks on items with no quest in your log")
 	elseif msg == "warn" then
-		Toggle("warn", "Reminder when quest items stay in the bank:")
+		Toggle("warn", "Reminder when quest items stay in the bank")
 	elseif msg == "questlog" or msg == "log" then
-		Toggle("questlog", "Numbers in the quest log:")
+		Toggle("questlog", "Numbers in the quest log")
 	elseif msg == "minimap" then
-		Toggle("minimap", "Minimap button:")
+		Toggle("minimap", "Minimap button")
 	elseif msg == "debug" then
-		Toggle("debug", "Debug messages in chat:")
+		Toggle("debug", "Debug messages in chat")
 	elseif msg == "dump" then
 		ShowDump()
 	elseif msg == "reset" then
 		wipe(ns.db.slots)
 		Log("reset: all spots cleared by the player")
 		Sync()
-		print(PREFIX .. "all quests renumbered.")
+		print(PREFIX .. "Every quest is numbered again from 1.")
 	else
-		print(PREFIX .. VERSION .. " - /why opens the " .. (ns.db.opts.whyList and "checklist" or "guide"))
-		print("   /why guide - what the marks mean")
-		print("   /why options - every setting below, as tick boxes")
-		print("   /why list - checklist of every quest, its items, and where they are")
-		print("   /why swap - choose whether /why alone opens the guide or the checklist")
-		print("   /why minimap - toggle the minimap button")
-		print("   /why questlog - toggle numbers in the quest log (" .. BANK_ICON .. " = one of its items is in your bank)")
-		print("   /why tracker - toggle numbers on Questie's tracker")
-		print("   /why unknown - toggle the X ! ? marks on items with no quest in your log")
-		print("   /why warn - toggle the one-line reminder when quest items stay in the bank")
-		print("   /why debug - toggle debug messages in chat")
-		print("   /why dump - window with the debug log, to copy when reporting a problem")
-		print("   /why reset - renumber every quest from 1")
+		print(PREFIX .. VERSION .. ": /why opens the " .. (ns.db.opts.whyList and "checklist" or "guide"))
+		print("   /why guide: what the marks mean")
+		print("   /why options: every setting, as tick boxes")
+		print("   /why list: a checklist of every quest, its items, and where they are")
+		print("   /why swap: choose whether /why alone opens the guide or the checklist")
+		print("   /why minimap: show or hide the minimap button")
+		print("   /why questlog: show or hide numbers in the quest log (" .. BANK_ICON
+			.. " means one of its items is in your bank)")
+		print("   /why tracker: show or hide numbers on Questie's tracker")
+		print("   /why unknown: show or hide marks on items with no quest in your log")
+		print("   /why warn: turn the bank reminder on or off")
+		print("   /why debug: show or hide debug messages in chat")
+		print("   /why dump: open the debug log, to copy when reporting a problem")
+		print("   /why reset: number every quest again from 1")
 	end
 end)
 
@@ -148,7 +149,13 @@ function handlers.PLAYER_LOGIN()
 	if not status.bagnon then
 		Log("Bagnon not found, only the default bags get numbers")
 	end
-	print(("|cff66ccffWhyDoIHaveThisItem|r %s loaded. Type |cffffffff/why|r to get started."):format(VERSION))
+	local seen = ns.db.seenVersion
+	if type(seen) ~= "string" then
+		print(PREFIX .. "Ready. Type |cffffffff/why|r to see your quest items.")
+	elseif seen ~= VERSION then
+		print(PREFIX .. "Updated to " .. VERSION .. ": a new themed checklist. Type |cffffffff/why|r to open it.")
+	end
+	ns.db.seenVersion = VERSION
 end
 
 function handlers.PLAYER_ENTERING_WORLD()
@@ -170,8 +177,8 @@ function handlers.PLAYER_ENTERING_WORLD()
 				end
 			end
 			if not GetQuestieDB() then
-				print(PREFIX .. "QuestieDB is not installed. Numbers still work for items listed in a quest's objectives, "
-					.. "but the safe-to-destroy and keep marks need QuestieDB.")
+				print(PREFIX .. "QuestieDB isn't installed. Numbers still work for items in a quest's objectives, "
+					.. "but the Safe to destroy and Keep marks need QuestieDB.")
 			end
 			QueueSync()
 		end)

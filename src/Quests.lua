@@ -14,14 +14,23 @@ local pending, slotOf, status, turnedIn = ns.pending, ns.slotOf, ns.status, ns.t
 local BuildNeedIndex, GetQuestieDB, QuestieQuery = ns.BuildNeedIndex, ns.GetQuestieDB, ns.QuestieQuery
 local RelatedQuests, ZoneFromQuestie = ns.RelatedQuests, ns.ZoneFromQuestie
 
--- "#3 Zone - Quest name", the zone first because that is how the quest log is grouped
-local function Describe(n)
+-- Two tooltip lines for an item that belongs to the quest in spot n: "[3]  Quest name", then
+-- the zone and how many of the item you have collected, when the quest counts it.
+local function Describe(n, itemID)
 	local slot = ns.db.slots[n]
 	if not slot then
 		return Tag(n)
 	end
-	local zone = slot.zone and ("|cffffd100" .. slot.zone .. "|r  ") or ""
-	return ("%s  %s|cffffffff%s|r"):format(Tag(n), zone, slot.title or ("Quest " .. slot.id))
+	local title = ("%s  |cffffffff%s|r"):format(Tag(n), slot.title or ("Quest " .. slot.id))
+
+	local progress
+	local name = itemID and ItemName(itemID)
+	local counted = name and ns.ObjectiveProgress(slot.id)[name]
+	if counted then
+		progress = counted.have .. "/" .. counted.need .. " collected"
+	end
+	local facts = ns.JoinFacts({ slot.zone or "", progress or "" })
+	return title, facts ~= "" and ("|cff999999" .. facts .. "|r") or nil
 end
 
 

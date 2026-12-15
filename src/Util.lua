@@ -16,7 +16,7 @@ if type(VERSION) ~= "string" or VERSION == "" or VERSION:find("^@") then
 end
 
 if not (C_Container and C_Timer and C_QuestLog and hooksecurefunc) then
-	print(PREFIX .. "this game client is not supported, the addon stays off.")
+	print(PREFIX .. "This game client isn't supported, so the addon stays off.")
 	ns.disabled = true -- every other file checks this and stays out
 	return
 end
@@ -97,7 +97,8 @@ local function OnError(where, err)
 	local key = where .. message
 	if not seenErrors[key] then -- tell the player once per distinct error, never spam
 		seenErrors[key] = true
-		print(PREFIX .. "|cffff5050error in " .. where .. "|r - type |cffffffff/why dump|r for details.")
+		print(PREFIX .. "|cffff5050Something went wrong in the " .. where .. ".|r "
+			.. "Type |cffffffff/why dump|r to copy a report.")
 	end
 end
 
