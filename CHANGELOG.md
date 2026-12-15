@@ -5,6 +5,8 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-15
+
 A new look: one themed checklist window with a guide and settings drawer, five themes, and clearer wording everywhere. **This update adds files, so quit the game and restart it fully; `/reload` is not enough.**
 
 ### Added
