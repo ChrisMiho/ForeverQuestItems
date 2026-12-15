@@ -61,7 +61,7 @@ local LIST = {
 		name = "Night",
 		colors = { -- deep blue, twilight purple on the zone bars, row hover and drawer edge, silver text
 			BG = "0d1330", BORDER = "2c3a78", TITLE_BG = "121a42", TITLE = "d6dcff", TEXT = "d9def0",
-			MUTED = "8d96bd", HEADER_BG = "3a2463", HEADER_TEXT = "ead9ff", ROW_HOVER = "2a1f52",
+			MUTED = "8d96bd", HEADER_BG = "3a2463", HEADER_TEXT = "ead9ff", ROW_HOVER = "34215e",
 			DIVIDER = "253063", BAR_TRACK = "080c22", BAR_FILL = "8a6cff", BAR_DONE = "6fe0a8",
 			SOURCE = "7cb6ff", DRAWER_BG = "0a1028", BUTTON_BG = "151d45", BUTTON_EDGE = "3b3f8a",
 			ACCENT = "a678ff",

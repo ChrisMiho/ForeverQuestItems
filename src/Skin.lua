@@ -16,6 +16,8 @@ local CHEVRON = "Interface\\ChatFrame\\ChatFrameExpandArrow" -- points right; tu
 local CLOSE = "\195\151" -- multiplication sign
 local TITLE_HEIGHT = 24
 
+-- Pieces are built once and pooled by their windows, so each one's theme registration is permanent.
+
 local FLAT = { bgFile = WHITE, edgeFile = WHITE, edgeSize = 1, insets = { left = 1, right = 1, top = 1, bottom = 1 } }
 
 local function Fill(texture, slot, alpha)
@@ -192,7 +194,7 @@ local function IconButton(parent, texture, tooltipText, onClick)
 	local icon = button:CreateTexture(nil, "ARTWORK")
 	icon:SetPoint("TOPLEFT", 3, -3)
 	icon:SetPoint("BOTTOMRIGHT", -3, 3)
-	if texture:find("[\\/]") then
+	if type(texture) ~= "string" or texture:find("[\\/]") then -- a path or a file ID, else an atlas
 		icon:SetTexture(texture)
 	else
 		icon:SetAtlas(texture)
@@ -276,6 +278,8 @@ local function Check(parent, label, note, onClick)
 		baseSetEnabled(self, enabled)
 		Paint()
 	end
+	function check:Enable() self:SetEnabled(true) end
+	function check:Disable() self:SetEnabled(false) end
 
 	check.caption, check.note = caption, hint
 	Themes.Register(Paint)
@@ -287,7 +291,12 @@ end
 
 -- The dark chip that marks, quest numbers and the bank and ready tags sit on. It is the same
 -- in every theme, so their fixed colors read the same everywhere. Pass colored text.
-local CHIP = { bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 }
+-- Rounded: the tooltip's background and its round-cornered edge, drawn small.
+local CHIP = {
+	bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
+	edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 8,
+	insets = { left = 2, right = 2, top = 2, bottom = 2 },
+}
 
 local function Chip(parent)
 	local chip = CreateFrame("Frame", nil, parent, "BackdropTemplate")
@@ -325,7 +334,9 @@ local function Bar(parent, width, height)
 		if part <= 0 then
 			fill:Hide()
 		else
-			fill:SetWidth(math.max(1, width * part))
+			local full = bar:GetWidth() -- read now: the bar may have been resized since it was built
+			if not full or full <= 0 then full = width end
+			fill:SetWidth(math.max(1, full * part))
 			Fill(fill, done and "BAR_DONE" or "BAR_FILL")
 			fill:Show()
 		end
