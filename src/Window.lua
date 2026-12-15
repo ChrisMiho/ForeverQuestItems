@@ -189,7 +189,7 @@ local OPTIONS = {
 	{ "Shortcuts",
 		{ "minimap", "Minimap button", "Right-click it for the settings." } },
 }
-local NO_TRACKER = "Needs Questie, which isn't loaded."
+local NO_TRACKER = "Needs Questie's tracker."
 
 local function BuildSettings(parent)
 	local y = Heading(parent, "Theme", -4)
@@ -609,9 +609,9 @@ local function CreateMinimapButton()
 		GameTooltip:AddLine("Drag: move this button", .6, .6, .6)
 		GameTooltip:Show()
 	end))
-	b:SetScript("OnLeave", function()
+	b:SetScript("OnLeave", Safe("minimap button", function()
 		GameTooltip:Hide()
-	end)
+	end))
 
 	-- dragging slides the button around the edge of the minimap
 	local follow = Safe("minimap drag", function()
@@ -623,12 +623,12 @@ local function CreateMinimapButton()
 			UpdateMinimapButton()
 		end
 	end)
-	b:SetScript("OnDragStart", function(self)
+	b:SetScript("OnDragStart", Safe("minimap button", function(self)
 		self:SetScript("OnUpdate", follow)
-	end)
-	b:SetScript("OnDragStop", function(self)
+	end))
+	b:SetScript("OnDragStop", Safe("minimap button", function(self)
 		self:SetScript("OnUpdate", nil)
-	end)
+	end))
 
 	minimapButton = b
 	UpdateMinimapButton()

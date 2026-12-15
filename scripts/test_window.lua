@@ -76,5 +76,14 @@ book._scripts.OnClick(book)
 env.ok("book button", bookOpens and page() == nil and shown("WhyDoIHaveThisItemFrame"))
 why("")
 
+-- Escape or the close button: the window hides itself, and its OnHide shuts the drawer
+why("guide")
+frame:Hide()
+frame._scripts.OnHide(frame)
+why("")
+env.ok("escape closes the drawer", shown("WhyDoIHaveThisItemFrame") and not shown("WhyDoIHaveThisItemDrawer")
+	and page() == nil)
+why("")
+
 env.ok("no errors", errors() == 0)
 env.Finish()
