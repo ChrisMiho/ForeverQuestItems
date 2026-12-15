@@ -120,8 +120,59 @@ env.ok("loading", ok and Shows("Loading\226\128\166") and Errors() == 0)
 local data = ns.ChecklistData
 ns.ChecklistData = function() return { zones = {}, loose = {} } end
 ok, height = Render()
-ns.ChecklistData = data
 env.ok("empty", ok and Shows("No quests yet. Pick some up and their items show up here.")
 	and not Shows("Mount Hyjal") and not Shows("Bear Paw") and height > 0)
+
+-- color codes in the data (QuestLabel's gold zone) are not drawn: the view colors its own text
+local function RawShown(fragment)
+	for _, frame in ipairs(env.frames) do
+		if frame._shown then
+			for _, v in pairs(frame) do
+				if type(v) == "table" and v._kind == "CreateFontString" and v._shown and v._text
+					and v._text:find(fragment, 1, true) then
+					return v._text
+				end
+			end
+		end
+	end
+end
+ns.ChecklistData = function()
+	return {
+		zones = { { key = "Z", name = "Z", quests = 1, needing = 0, inBank = 0, empty = 0, rows = {
+			{ n = 3, questID = 900, title = "Coded |cffffd100Title|r", items = {
+				{ itemID = 501, name = "Bear Paw", inBags = 1, inBank = 0, missing = true,
+					source = "Angry Bear |cffffd100(Mount Hyjal)|r" } } } } } },
+		loose = { { kind = "future", items = { { itemID = 508, name = "Future Thing", inBags = 1, inBank = 0,
+			note = "starts Later Quest |cffffd100(Mount Hyjal)|r" } } } },
+	}
+end
+ok = Render()
+local note, title, source = RawShown("starts Later Quest"), RawShown("Coded"), RawShown("Angry Bear")
+env.ok("no color codes in data text", ok and note == "starts Later Quest (Mount Hyjal)"
+	and title == "Coded Title" and source == "Angry Bear (Mount Hyjal)")
+
+-- a reused row under the cursor: its tooltip follows the new item
+local owner
+GameTooltip.SetOwner = function(_, frame) owner = frame end
+GameTooltip.IsOwned = function(_, frame) return frame == owner end
+local paw
+for _, frame in ipairs(env.frames) do
+	if frame._shown and type(rawget(frame, "name")) == "table" and frame.name._text == "Bear Paw" then paw = frame end
+end
+if paw then paw._scripts.OnEnter(paw) end
+tipped = nil
+ns.ChecklistData = function()
+	return { zones = { { key = "Z", name = "Z", quests = 1, needing = 0, inBank = 0, empty = 0, rows = {
+		{ n = 3, questID = 900, title = "T", items = { { itemID = 507, name = "Linen Cloth", inBags = 1, inBank = 0 } } } } } },
+		loose = {} }
+end
+ok = Render()
+env.ok("tooltip follows a reused row", ok and paw ~= nil and tipped == 507)
+local hidden
+GameTooltip.Hide = function() hidden = true end
+owner = nil
+if paw then paw._scripts.OnLeave(paw) end
+env.ok("leave hides only its own tooltip", not hidden)
+ns.ChecklistData = data
 
 env.Finish()

@@ -24,15 +24,22 @@ local WAITING = { mark = "|cff999999" .. ELLIPSIS .. "|r", name = "Still checkin
 
 -- The grid every row follows (x from the left edge, in pixels)
 local PAD = 8          -- left and right margin
-local CHIP_X = 21      -- center of the chip column: quest numbers and marks
+local CHIP_X = 31      -- center of the chip column: quest numbers and marks, in rows and mark headers
 local CHIP_MIN = 30    -- quest number chips are at least this wide, so titles line up
-local INDENT = 42      -- quest titles and item icons start here
+local MARK_MIN = 22    -- mark chips are at least this wide; clear of the header's chevron (x 5 to 17)
+local INDENT = 52      -- quest titles, item icons and mark header titles start here
 local ICON = 16
 local TEXT_X = INDENT + ICON + 6 -- item names, source and note lines
 local COUNT_W = 56     -- the count column ("9/15", "3 in bags")
 local BAR_W, BAR_H = 54, 4
 local BANK_W = 64      -- the bank chip column, reserved when any row in the section has one
 local HEADER_H, QUEST_H, ITEM_H = 20, 20, 20
+
+-- Data strings can carry the game's color codes (QuestLabel's gold zone): the view colors them itself
+local function Plain(text)
+	if type(text) ~= "string" then return text end
+	return (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
+end
 
 local function Ink(fontString, slot, alpha)
 	local r, g, b = Themes.RGB(slot)
@@ -52,7 +59,7 @@ local function ItemIcon(itemID)
 	return icon or QUESTION
 end
 
--- the quality's color, or nil while the item's data is loading
+-- the quality's color for uncommon and better; nil for poor and common, or while the data loads
 local function QualityColor(itemID)
 	local quality
 	if C_Item and C_Item.GetItemQualityByID then
@@ -62,7 +69,7 @@ local function QualityColor(itemID)
 		local f = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 		quality = f and select(3, f(itemID))
 	end
-	if type(quality) ~= "number" then return end
+	if type(quality) ~= "number" or quality <= 1 then return end
 	if C_Item and C_Item.GetItemQualityColor then
 		local r, g, b = C_Item.GetItemQualityColor(quality)
 		if r then return r, g, b end
@@ -95,7 +102,7 @@ local function NewHeader(parent, width)
 	local header = Skin.Header(parent, width)
 	header:SetHeight(HEADER_H)
 	header.chip = Skin.Chip(header)
-	header.chip:SetPoint("LEFT", 22, 0)
+	header.chip:SetPoint("CENTER", header, "LEFT", CHIP_X, 0)
 	header.title:SetWordWrap(false)
 
 	local tipShown = false
@@ -190,9 +197,11 @@ local function NewItem(parent)
 			GameTooltip:Show()
 		end
 	end))
-	row:SetScript("OnLeave", Safe("checklist item", function()
+	row:SetScript("OnLeave", Safe("checklist item", function(self)
 		hover:Hide()
-		GameTooltip:Hide()
+		if GameTooltip:IsOwned(self) then
+			GameTooltip:Hide()
+		end
 	end))
 	row:SetScript("OnClick", Safe("checklist item", function(self)
 		if self.itemID and IsShiftKeyDown and IsShiftKeyDown() and ChatEdit_InsertLink then
@@ -257,6 +266,9 @@ end
 local function ReleaseRest(mine)
 	for _, pool in pairs(mine) do
 		for i = pool.used + 1, #pool do
+			if GameTooltip:IsOwned(pool[i]) then -- a hidden row never hears the mouse leave
+				GameTooltip:Hide()
+			end
 			pool[i]:Hide()
 		end
 	end
@@ -267,12 +279,12 @@ end
 
 local function PlaceHeader(header, key, title, summary, mark)
 	header.key = key -- our own frame: a field here taints nothing
-	header.title:SetText(title)
+	header.title:SetText(Plain(title))
 	header.summary:SetText(summary)
 	header.title:ClearAllPoints()
 	if mark then
-		SetChip(header.chip, mark, 18)
-		header.title:SetPoint("LEFT", header.chip, "RIGHT", 6, 0)
+		SetChip(header.chip, mark, MARK_MIN)
+		header.title:SetPoint("LEFT", INDENT, 0)
 	else
 		header.chip:Hide()
 		header.title:SetPoint("LEFT", 22, 0)
@@ -285,7 +297,7 @@ end
 local function PlaceItem(row, item, mark, bankColumn)
 	row.itemID = item.itemID
 	if mark then
-		SetChip(row.mark, mark, 22)
+		SetChip(row.mark, mark, MARK_MIN)
 	else
 		row.mark:Hide()
 	end
@@ -306,7 +318,7 @@ local function PlaceItem(row, item, mark, bankColumn)
 	end
 
 	if item.name then
-		row.name:SetText(item.name)
+		row.name:SetText(Plain(item.name))
 		row.nameSlot = "TEXT"
 	else
 		row.name:SetText("Loading" .. ELLIPSIS)
@@ -348,6 +360,17 @@ local function PlaceItem(row, item, mark, bankColumn)
 	row.name:SetPoint("LEFT", row, "LEFT", item.itemID and TEXT_X or INDENT, 0)
 	row.name:SetPoint("RIGHT", row, "RIGHT", nameRight, 0)
 	row.Paint()
+
+	-- a reused row under the cursor: its tooltip follows the item it now shows
+	if GameTooltip:IsOwned(row) then
+		if item.itemID then
+			GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
+			GameTooltip:SetItemByID(item.itemID)
+			GameTooltip:Show()
+		else
+			GameTooltip:Hide()
+		end
+	end
 end
 
 local function PlaceLine(line, text, slot, width, opts)
@@ -419,7 +442,7 @@ local function RenderChecklist(parent, width)
 			for _, quest in ipairs(zone.rows) do
 				local row = Put("quest")
 				SetChip(row.number, Tag(quest.n), CHIP_MIN)
-				row.title:SetText(quest.title)
+				row.title:SetText(Plain(quest.title))
 				row.title:ClearAllPoints()
 				row.title:SetPoint("LEFT", INDENT, 0)
 				if quest.ready then
@@ -436,7 +459,7 @@ local function RenderChecklist(parent, width)
 					PlaceItem(Put("item"), item, nil, column)
 					y = y - ITEM_H
 					if item.missing and item.source then
-						Line(item.source, "SOURCE", TEXT_X, nil, 2)
+						Line(Plain(item.source), "SOURCE", TEXT_X, nil, 2)
 					end
 				end
 				y = y - 4
@@ -462,7 +485,7 @@ local function RenderChecklist(parent, width)
 					PlaceItem(Put("item"), item, mark.mark, column)
 					y = y - ITEM_H
 					if item.note then
-						Line(item.note, "MUTED", TEXT_X, nil, 3)
+						Line(Plain(item.note), "MUTED", TEXT_X, nil, 3)
 					end
 				end
 			end
