@@ -5,6 +5,13 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Resize the window: drag the grip in its bottom-right corner (or in the drawer's corner while the drawer is out). The list re-flows to the new width, and the size is saved per character.
+
+### Changed
+- Settings: the theme is picked from a dropdown that shows only the theme in use; click it for the list of all five. The settings page is about 70 pixels shorter for it.
+- Night theme: one family of colors instead of navy with bright purple bars. A near-black ground with a violet tint, quiet dusky bars, pale text, and lavender only for highlights, so it no longer looks like Alliance with purple added.
+
 ## [1.3.1] - 2026-12-15
 
 ### Changed

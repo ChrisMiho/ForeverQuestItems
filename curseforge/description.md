@@ -47,7 +47,7 @@ Type `/why`, or click the gold question mark on your minimap. That opens the che
 
 ![The checklist: quests by zone, with progress and where to find items](https://raw.githubusercontent.com/ChrisMiho/WhyDoIHaveThisItem/main/curseforge/images/04-checklist.png)
 
-Two buttons in the title bar open a drawer on the window's side. The book shows what every mark means. The gear shows the settings: tick boxes, each with a line on what it does, and five themes (Parchment, Stone, Night, Horde and Alliance). The marks look the same in every theme. Drag the title bar to move the window; it stays where you put it.
+Two buttons in the title bar open a drawer on the window's side. The book shows what every mark means. The gear shows the settings: tick boxes, each with a line on what it does, and five themes (Parchment, Stone, Night, Horde and Alliance). The marks look the same in every theme. Drag the title bar to move the window and the corner grip to resize it; it keeps its place and size.
 
 | Command | What it does |
 |---|---|

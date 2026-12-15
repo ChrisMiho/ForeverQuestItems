@@ -1,6 +1,6 @@
 --[[
 	Themed building blocks for the addon's windows: the window with its title
-	bar, icon buttons, tick boxes, zone headers, progress bars, theme swatches,
+	bar, icon buttons, tick boxes, zone headers, progress bars, the theme picker,
 	and the dark chip that marks and quest numbers sit on. Every piece paints
 	itself from the current theme and repaints when the theme changes.
 --]]
@@ -291,7 +291,7 @@ local function Check(parent, label, note, onClick)
 end
 
 
---[[ Chips, bars, headers, swatches ]]--
+--[[ Chips, bars, headers, the theme picker ]]--
 
 -- The dark chip that marks, quest numbers and the bank and ready tags sit on. It is the same
 -- in every theme, so their fixed colors read the same everywhere. Pass colored text.
@@ -395,44 +395,148 @@ local function Header(parent, width)
 	return header
 end
 
--- A theme's sample: a square in its background, header and accent colors, its name under it
-local function Swatch(parent, theme, onClick)
-	local swatch = CreateFrame("Button", nil, parent, "BackdropTemplate")
-	swatch:SetSize(28, 28)
-	local colors = theme.colors
-	local function Band(slot, top, bottom)
-		local band = swatch:CreateTexture(nil, "ARTWORK")
-		band:SetPoint("TOPLEFT", 2, -top)
-		band:SetPoint("BOTTOMRIGHT", swatch, "TOPRIGHT", -2, -bottom)
-		local r, g, b = Themes.ToRGB(colors[slot])
-		band:SetColorTexture(r, g, b, 1)
+-- A theme's sample: a small square in its background, header and accent colors, stacked as bands.
+-- Its edge is a hairline in the theme's own border color; SetTheme repaints it for another theme.
+local function Sample(parent, size)
+	local sample = parent:CreateTexture(nil, "ARTWORK") -- the edge; the bands sit 1px inside it
+	sample:SetSize(size, size)
+	local bands = {}
+	local split = { { "BG", 0, 0.55 }, { "HEADER_BG", 0.55, 0.78 }, { "ACCENT", 0.78, 1 } }
+	for i, part in ipairs(split) do
+		local band = parent:CreateTexture(nil, "ARTWORK", nil, 1)
+		local inner = size - 2
+		band:SetPoint("TOPLEFT", sample, "TOPLEFT", 1, -1 - math.floor(inner * part[2] + 0.5))
+		band:SetPoint("BOTTOMRIGHT", sample, "TOPRIGHT", -1, -1 - math.floor(inner * part[3] + 0.5))
+		bands[i] = { band, part[1] }
 	end
-	Band("BG", 2, 14)
-	Band("HEADER_BG", 14, 20)
-	Band("ACCENT", 20, 26)
+	function sample.SetTheme(_, theme)
+		local r, g, b = Themes.ToRGB(theme.colors.BORDER)
+		sample:SetColorTexture(r, g, b, 1)
+		for _, entry in ipairs(bands) do
+			r, g, b = Themes.ToRGB(theme.colors[entry[2]])
+			entry[1]:SetColorTexture(r, g, b, 1)
+		end
+	end
+	return sample
+end
 
-	local name = Font(swatch, "GameFontHighlightSmall")
-	name:SetPoint("TOP", swatch, "BOTTOM", 0, -3)
-	name:SetText(theme.name)
+local PICKER_HEIGHT, PICK_ROW = 26, 22
 
-	local selected, hover = false, false
+-- The theme picker: one button showing the theme in use (its sample, its name, an arrow), which
+-- drops a list of every theme over what is under it. onPick(themeID) is called with the choice.
+-- The list hangs from UIParent: inside the settings page it would be clipped by the page's scroll.
+local function ThemePicker(parent, width, onPick)
+	local picker = CreateFrame("Button", nil, parent, "BackdropTemplate")
+	picker:SetSize(width, PICKER_HEIGHT)
+	local sample = Sample(picker, 16)
+	sample:SetPoint("LEFT", 6, 0)
+	local name = Font(picker, "GameFontHighlight")
+	name:SetPoint("LEFT", sample, "RIGHT", 8, 0)
+	local arrow = picker:CreateTexture(nil, "ARTWORK")
+	arrow:SetSize(12, 12)
+	arrow:SetPoint("RIGHT", -7, 0)
+	arrow:SetTexture(CHEVRON)
+
+	local list = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
+	list:SetFrameStrata("DIALOG") -- above the window, which is HIGH
+	list:SetToplevel(true)
+	list:EnableMouse(true)
+	list:SetPoint("TOPLEFT", picker, "BOTTOMLEFT", 0, -2)
+	list:SetWidth(width)
+	list:SetHeight(#Themes.LIST * PICK_ROW + 6)
+	list:Hide()
+
+	local hover = false
 	local function Paint()
-		FlatBackdrop(swatch, "BUTTON_BG", (selected or hover) and "ACCENT" or "BUTTON_EDGE")
-		Ink(name, selected and "TEXT" or "MUTED")
+		local theme = Themes.Current()
+		local open = list:IsShown()
+		FlatBackdrop(picker, "BUTTON_BG", (hover or open) and "ACCENT" or "BUTTON_EDGE")
+		sample:SetTheme(theme)
+		name:SetText(theme.name)
+		Ink(name, "TEXT")
+		Tint(arrow, (hover or open) and "ACCENT" or "MUTED")
+		arrow:SetRotation(open and math.pi / 2 or -math.pi / 2) -- down when shut, up when open
 	end
 
-	swatch:SetScript("OnClick", Safe("theme swatch", function(self) onClick(self, theme) end))
-	swatch:SetScript("OnEnter", Safe("theme swatch", function() hover = true; Paint() end))
-	swatch:SetScript("OnLeave", Safe("theme swatch", function() hover = false; Paint() end))
+	local rows = {}
+	for i, theme in ipairs(Themes.LIST) do
+		local row = CreateFrame("Button", nil, list)
+		row:SetHeight(PICK_ROW)
+		row:SetPoint("TOPLEFT", 3, -3 - (i - 1) * PICK_ROW)
+		row:SetPoint("TOPRIGHT", -3, -3 - (i - 1) * PICK_ROW)
+		local glow = row:CreateTexture(nil, "BACKGROUND")
+		glow:SetAllPoints()
+		glow:Hide()
+		local rowSample = Sample(row, 14)
+		rowSample:SetPoint("LEFT", 5, 0)
+		rowSample:SetTheme(theme) -- each row always shows its own theme
+		local label = Font(row, "GameFontHighlightSmall")
+		label:SetPoint("LEFT", rowSample, "RIGHT", 8, 0)
+		label:SetText(theme.name)
+		local tick = row:CreateTexture(nil, "ARTWORK")
+		tick:SetSize(14, 14)
+		tick:SetPoint("RIGHT", -5, 0)
+		tick:SetTexture(CHECK)
 
-	function swatch.SetSelected(_, on)
-		selected = on and true or false
+		local rowHover = false
+		local function PaintRow()
+			local current = Themes.Current().id == theme.id
+			Fill(glow, "ROW_HOVER")
+			glow:SetShown(rowHover)
+			Ink(label, (current or rowHover) and "TEXT" or "MUTED")
+			Tint(tick, "ACCENT")
+			tick:SetShown(current)
+		end
+		row:SetScript("OnEnter", Safe("theme swatch", function() rowHover = true; PaintRow() end))
+		row:SetScript("OnLeave", Safe("theme swatch", function() rowHover = false; PaintRow() end))
+		row:SetScript("OnClick", Safe("theme swatch", function()
+			list:Hide()
+			onPick(theme.id)
+		end))
+		row.label = label -- our own frame: a field here taints nothing
+		rows[i] = PaintRow
+	end
+
+	local function PaintList()
+		FlatBackdrop(list, "DRAWER_BG", "ACCENT")
+		for _, paintRow in ipairs(rows) do
+			paintRow()
+		end
+	end
+
+	picker:SetScript("OnClick", Safe("theme swatch", function()
+		list:SetShown(not list:IsShown())
+	end))
+	picker:SetScript("OnEnter", Safe("theme swatch", function() hover = true; Paint() end))
+	picker:SetScript("OnLeave", Safe("theme swatch", function() hover = false; Paint() end))
+	-- the list never outlives its button: closing the page, the drawer or the window shuts it
+	picker:SetScript("OnHide", Safe("theme swatch", function() list:Hide() end))
+	-- a click anywhere else shuts it, like the game's own dropdowns (where the client has the event)
+	local hearsClicks = pcall(list.RegisterEvent, list, "GLOBAL_MOUSE_DOWN")
+	if hearsClicks then
+		list:UnregisterEvent("GLOBAL_MOUSE_DOWN")
+	end
+	list:SetScript("OnEvent", Safe("theme swatch", function(self)
+		if not (self:IsMouseOver() or picker:IsMouseOver()) then
+			self:Hide()
+		end
+	end))
+	list:SetScript("OnShow", Safe("theme swatch", function(self)
+		if hearsClicks then self:RegisterEvent("GLOBAL_MOUSE_DOWN") end
+		PaintList()
 		Paint()
-	end
+	end))
+	list:SetScript("OnHide", Safe("theme swatch", function(self)
+		if hearsClicks then self:UnregisterEvent("GLOBAL_MOUSE_DOWN") end
+		Paint()
+	end))
 
-	swatch.label = name
-	Themes.Register(Paint)
-	return swatch
+	Themes.Register(function()
+		Paint()
+		PaintList()
+	end)
+	picker.list = list
+	return picker
 end
 
 ns.Skin = {
@@ -443,5 +547,6 @@ ns.Skin = {
 	Chip = Chip,
 	Bar = Bar,
 	Header = Header,
-	Swatch = Swatch,
+	ThemePicker = ThemePicker,
+	PICKER_HEIGHT = PICKER_HEIGHT,
 }

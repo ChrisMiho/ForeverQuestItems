@@ -15,7 +15,10 @@ local Lookup, CountBags, RefreshButtons = ns.Lookup, ns.CountBags, ns.RefreshBut
 local BANK_ICON, StampQuestLog, RefreshQuestieTracker = ns.BANK_ICON, ns.StampQuestLog, ns.RefreshQuestieTracker
 local Color, Tag, Skin, Themes = ns.Color, ns.Tag, ns.Skin, ns.Themes
 
-local WIDTH, HEIGHT = 460, 480
+local WIDTH, HEIGHT = 460, 480 -- the window's size until it is resized
+local MIN_WIDTH, MIN_HEIGHT = 360, 240
+local MAX_WIDTH, MAX_HEIGHT = 1000, 1100
+local GRIP = "Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-" -- -Up, -Down, -Highlight
 local LIST_LEFT, LIST_RIGHT = 12, 16 -- the list's margins in the window's body; the right one holds the scroll thumb
 local DRAWER_WIDTH = 220
 local PAGE_WIDTH = 188
@@ -110,7 +113,8 @@ end
 -- the scroll area's width: the window's inside (its edge is thicker in some themes) less the margins
 local function ListWidth()
 	local inset = (Themes.Current().textures or {}).inset or 1
-	return WIDTH - 2 * inset - LIST_LEFT - LIST_RIGHT
+	local width = frame and tonumber(frame:GetWidth()) or WIDTH
+	return math.floor(width - 2 * inset - LIST_LEFT - LIST_RIGHT)
 end
 
 local function RefreshList()
@@ -198,21 +202,9 @@ local NO_TRACKER = "Needs Questie's tracker."
 
 local function BuildSettings(parent)
 	local y = Heading(parent, "Theme", -4)
-	local swatches = {}
-	for i, theme in ipairs(Themes.LIST) do
-		local swatch = Skin.Swatch(parent, theme, function(_, picked)
-			Themes.Set(picked.id)
-		end)
-		local column, row = (i - 1) % 3, math.floor((i - 1) / 3)
-		swatch:SetPoint("TOPLEFT", column * 64 + 18, y - row * 50)
-		swatches[theme.id] = swatch
-	end
-	Themes.Register(function(theme)
-		for id, swatch in pairs(swatches) do
-			swatch:SetSelected(id == theme.id)
-		end
-	end)
-	y = y - math.ceil(#Themes.LIST / 3) * 50 - 4
+	local picker = Skin.ThemePicker(parent, PAGE_WIDTH, Themes.Set)
+	picker:SetPoint("TOPLEFT", 0, y)
+	y = y - Skin.PICKER_HEIGHT - 12
 
 	local checks = {}
 	for _, group in ipairs(OPTIONS) do
@@ -419,8 +411,80 @@ local function SavePosition(self)
 	end
 end
 
+local function Clamp(value, low, high, default)
+	value = tonumber(value)
+	if not value then return default end
+	return math.min(math.max(value, low), high)
+end
+
+local function SaveSize(self)
+	self:StopMovingOrSizing()
+	ns.db.window.width = math.floor((self:GetWidth() or WIDTH) + 0.5)
+	ns.db.window.height = math.floor((self:GetHeight() or HEIGHT) + 0.5)
+	SavePosition(self) -- sizing from a corner moves the window's center
+end
+
+local function CursorXY(f)
+	local x, y = GetCursorPosition()
+	local scale = f:GetEffectiveScale() or 1
+	return x / scale, y / scale
+end
+
+-- A corner grip on host that resizes the window f by however far the mouse moves, so it works
+-- from the drawer's corner too, a drawer-width right of the window's own. place(grip, theme)
+-- anchors it; it is redone on every theme change, as the window's edge thickness changes.
+local function AddGrip(host, f, place)
+	local grip = CreateFrame("Button", nil, host)
+	grip:SetSize(16, 16)
+	grip:SetFrameLevel(host:GetFrameLevel() + 20) -- above the lists, which reach into the corner
+	grip:SetNormalTexture(GRIP .. "Up")
+	grip:SetPushedTexture(GRIP .. "Down")
+	grip:SetHighlightTexture(GRIP .. "Highlight")
+
+	local startX, startY, startW, startH
+	local step = Safe("window resize", function()
+		local x, y = CursorXY(f)
+		f:SetSize(Clamp(startW + x - startX, MIN_WIDTH, MAX_WIDTH, WIDTH),
+			Clamp(startH + startY - y, MIN_HEIGHT, MAX_HEIGHT, HEIGHT))
+	end)
+	grip:SetScript("OnMouseDown", Safe("window resize", function(self, mouseButton)
+		if mouseButton ~= "LeftButton" then return end
+		-- the window is kept by its center: pin its top-left, so only the bottom-right moves
+		local left, top = f:GetLeft(), f:GetTop()
+		if left and top then
+			f:ClearAllPoints()
+			f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
+		end
+		startX, startY = CursorXY(f)
+		startW, startH = f:GetWidth() or WIDTH, f:GetHeight() or HEIGHT
+		self:SetScript("OnUpdate", step)
+	end))
+	grip:SetScript("OnMouseUp", Safe("window resize", function(self)
+		if not self:GetScript("OnUpdate") then return end
+		self:SetScript("OnUpdate", nil)
+		SaveSize(f)
+	end))
+	grip:SetScript("OnHide", Safe("window resize", function(self) -- closed mid-drag: keep what was reached
+		if self:GetScript("OnUpdate") then
+			self:SetScript("OnUpdate", nil)
+			SaveSize(f)
+		end
+	end))
+
+	Themes.Register(function(theme)
+		grip:ClearAllPoints()
+		place(grip, theme)
+		local r, g, b = Themes.RGB("MUTED")
+		for _, texture in ipairs({ grip:GetNormalTexture(), grip:GetPushedTexture() }) do
+			if texture then texture:SetVertexColor(r, g, b, 1) end
+		end
+	end)
+	return grip
+end
+
 local function PlaceWindow()
 	local saved = ns.db.window
+	frame:SetSize(Clamp(saved.width, MIN_WIDTH, MAX_WIDTH, WIDTH), Clamp(saved.height, MIN_HEIGHT, MAX_HEIGHT, HEIGHT))
 	if type(saved.point) == "string" and tonumber(saved.x) and tonumber(saved.y) then
 		frame:ClearAllPoints()
 		frame:SetPoint(saved.point, UIParent, type(saved.relativePoint) == "string" and saved.relativePoint or saved.point,
@@ -456,7 +520,29 @@ local function BuildWindow()
 		RefreshList()
 	end)
 
+	-- a resize re-lays the rows only when the width changes; a taller window just scrolls less
+	local lastWidth = ListWidth()
+	f:SetScript("OnSizeChanged", Safe("window resize", function()
+		local width = ListWidth()
+		if width ~= lastWidth then
+			lastWidth = width
+			listChild:SetWidth(width)
+			RefreshList()
+		end
+	end))
+
 	BuildDrawer()
+
+	-- one grip in whichever corner is the bottom-right of what is showing: the window's, or the drawer's when it is out
+	local windowGrip = AddGrip(f, f, function(grip, theme)
+		local inset = (theme.textures or {}).inset or 1
+		grip:SetPoint("BOTTOMRIGHT", -inset - 1, inset + 1)
+	end)
+	AddGrip(drawer, f, function(grip)
+		grip:SetPoint("BOTTOMRIGHT", -2, 2) -- inside the drawer's 1px edge
+	end)
+	drawer:HookScript("OnShow", function() windowGrip:Hide() end)
+	drawer:HookScript("OnHide", function() windowGrip:Show() end)
 	return f
 end
 

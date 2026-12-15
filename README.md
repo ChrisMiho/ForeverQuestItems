@@ -60,6 +60,9 @@ move the window; it stays where you put it, per character.
 - Quest items for no quest in your log come last, one foldable section per
   mark.
 
+Drag the grip in the bottom-right corner to resize the window (the drawer's
+corner has one too while it is out). The size is saved per character.
+
 Two buttons in the title bar open a drawer on the window's right side. The
 book shows what the marks mean. The gear shows the settings: the theme, then
 every option as a tick box with a line on what it does. Press the same button
@@ -67,8 +70,8 @@ again to close the drawer.
 
 ### Themes
 
-Pick Parchment (the default), Stone, Night, Horde or Alliance at the top of
-the settings. The window changes at once and the choice is saved per
+Pick Parchment (the default), Stone, Night, Horde or Alliance from the
+dropdown at the top of the settings. The window changes at once and the choice is saved per
 character. Themes color the window only: the marks and quest numbers look the
 same in all of them.
 

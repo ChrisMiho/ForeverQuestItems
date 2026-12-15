@@ -95,9 +95,12 @@ local built, why = pcall(function()
 	local header = Skin.Header(window.body, 400)
 	assert(header.title and header.summary, "header parts")
 	header:SetCollapsed(true); header:SetCollapsed(false)
-	for _, theme in ipairs(Themes.LIST) do
-		Skin.Swatch(window.body, theme, function() end):SetSelected(theme.id == "night")
-	end
+	local picker = Skin.ThemePicker(window.body, 188, function() end)
+	picker._scripts.OnClick(picker)
+	assert(picker.list:IsShown(), "picker opens its list")
+	picker.list._scripts.OnShow(picker.list)
+	picker._scripts.OnHide(picker)
+	assert(not picker.list:IsShown(), "the list shuts with its button")
 	for _, theme in ipairs(Themes.LIST) do Themes.Set(theme.id) end -- every piece repaints in every theme
 end)
 local errors = 0

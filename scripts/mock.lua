@@ -29,12 +29,13 @@ function M.Load(repo)
 	function print(...) local t = {} for i = 1, select("#", ...) do t[i] = tostring((select(i, ...))) end printed[#printed + 1] = table.concat(t, " ") end
 	
 	local FIELDS = { _color = true, _lines = true, _link = true, _text = true, TitleText = true, Text = true, text = true, info = true, isBag = true, questID = true,
-		_shadow = true, _disabledChecked = true }
+		_shadow = true, _disabledChecked = true, _w = true, _h = true }
 	local function widget(kind)
 		local o = { _kind = kind, _scripts = {}, _shown = true }
 		return setmetatable(o, { __index = function(t, k)
 			if FIELDS[k] then return nil end
 			if k == "SetScript" or k == "HookScript" then return function(self, name, fn) self._scripts[name] = fn end end
+			if k == "GetScript" then return function(self, name) return self._scripts[name] end end
 			if k == "SetText" then return function(self, v) self._text = v end end
 			if k == "GetText" then return function(self) return self._text end end
 			if k == "AddLine" then return function(self, v) self._lines = self._lines or {}; self._lines[#self._lines + 1] = v end end
@@ -43,7 +44,13 @@ function M.Load(repo)
 			if k == "SetShown" then return function(self, v) self._shown = v and true or false end end
 			if k == "IsShown" then return function(self) return self._shown end end
 			if k == "GetFrameLevel" then return function() return 1 end end
-			if k == "GetStringHeight" or k == "GetWidth" or k == "GetEffectiveScale" then return function() return 100 end end
+			-- sizes are remembered, so the window's resize can be tested; an unsized frame is 100 wide
+			if k == "SetSize" then return function(self, w, h) self._w, self._h = w, h end end
+			if k == "SetWidth" then return function(self, w) self._w = w end end
+			if k == "SetHeight" then return function(self, h) self._h = h end end
+			if k == "GetWidth" then return function(self) return rawget(self, "_w") or 100 end end
+			if k == "GetHeight" then return function(self) return rawget(self, "_h") or 100 end end
+			if k == "GetStringHeight" or k == "GetEffectiveScale" then return function() return 100 end end
 			if k == "GetCenter" then return function() return 50, 50 end end
 			if k == "HasScript" then return function() return true end end
 			if k == "GetChecked" then return function() return true end end

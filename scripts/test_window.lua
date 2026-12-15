@@ -48,8 +48,21 @@ for _, f in ipairs(env.frames) do
 	local label = rawget(f, "label")
 	if label and label._text == "Night" then night = f end
 end
+-- the theme picker: one button that drops the list of themes, and a row there picks one
+local picker
+for _, f in ipairs(env.frames) do
+	if rawget(f, "list") then picker = f end
+end
+local listOpens = false
+if picker then
+	picker.list:Hide()
+	picker._scripts.OnClick(picker)
+	listOpens = picker.list:IsShown()
+end
 if night then night._scripts.OnClick(night) end
-env.ok("swatch sets theme", night ~= nil and ns.db.opts.theme == "night")
+env.ok("theme picker opens its list", listOpens)
+env.ok("theme picker sets theme", night ~= nil and ns.db.opts.theme == "night"
+	and picker ~= nil and not picker.list:IsShown())
 why("settings")
 
 local frame = WhyDoIHaveThisItemFrame
@@ -104,6 +117,37 @@ end
 ns.RenderChecklist = render
 why("")
 env.ok("list width follows the theme", fits)
+
+-- the corner grip: dragging it resizes the window, re-lays the list and saves the size
+why("")
+local grip
+for _, f in ipairs(env.frames) do
+	if f._scripts.OnMouseDown and not grip then grip = f end
+end
+local cursorX, cursorY = 0, 0
+local realCursor = GetCursorPosition
+GetCursorPosition = function() return cursorX, cursorY end -- the mock's effective scale is 100
+widths = {}
+ns.RenderChecklist = function(parent, width, ...)
+	widths[#widths + 1] = width
+	return render(parent, width, ...)
+end
+grip._scripts.OnMouseDown(grip, "LeftButton")
+cursorX, cursorY = 14000, -6000 -- 140 wider, 60 taller
+grip._scripts.OnUpdate(grip)
+frame._scripts.OnSizeChanged(frame)
+grip._scripts.OnMouseUp(grip)
+local inset = (ns.Themes.Current().textures or {}).inset or 1
+env.ok("grip resizes", frame:GetWidth() == 600 and frame:GetHeight() == 540
+	and ns.db.window.width == 600 and ns.db.window.height == 540 and widths[#widths] == 600 - 2 * inset - 28)
+cursorX, cursorY = 0, 0
+grip._scripts.OnMouseDown(grip, "LeftButton")
+cursorX, cursorY = -100000, 100000 -- far past the smallest size
+grip._scripts.OnUpdate(grip)
+grip._scripts.OnMouseUp(grip)
+env.ok("grip stops at the smallest size", frame:GetWidth() == 360 and frame:GetHeight() == 240)
+GetCursorPosition, ns.RenderChecklist = realCursor, render
+why("")
 
 env.ok("no errors", errors() == 0)
 env.Finish()

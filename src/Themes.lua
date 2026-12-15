@@ -59,12 +59,12 @@ local LIST = {
 	{
 		id = "night",
 		name = "Night",
-		colors = { -- deep blue, twilight purple on the zone bars, row hover and drawer edge, silver text
-			BG = "0d1330", BORDER = "2c3a78", TITLE_BG = "121a42", TITLE = "d6dcff", TEXT = "d9def0",
-			MUTED = "8d96bd", HEADER_BG = "3a2463", HEADER_TEXT = "ead9ff", ROW_HOVER = "34215e",
-			DIVIDER = "253063", BAR_TRACK = "080c22", BAR_FILL = "8a6cff", BAR_DONE = "6fe0a8",
-			SOURCE = "7cb6ff", DRAWER_BG = "0a1028", BUTTON_BG = "151d45", BUTTON_EDGE = "3b3f8a",
-			ACCENT = "a678ff",
+		colors = { -- one hue family: violet-black ink, dusky muted bars, moonlight text, lavender only as accent
+			BG = "13111f", BORDER = "4a4270", TITLE_BG = "0b0a14", TITLE = "e6e1ff", TEXT = "dcd8ea",
+			MUTED = "8e88a8", HEADER_BG = "262040", HEADER_TEXT = "d8ccff", ROW_HOVER = "221d38",
+			DIVIDER = "2e2848", BAR_TRACK = "0a0912", BAR_FILL = "9c88e8", BAR_DONE = "7fd6a8",
+			SOURCE = "9fb4ff", DRAWER_BG = "100e1a", BUTTON_BG = "1b1830", BUTTON_EDGE = "4a4270",
+			ACCENT = "b9a4ff",
 		},
 	},
 	{
