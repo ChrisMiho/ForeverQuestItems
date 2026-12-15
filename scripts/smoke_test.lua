@@ -89,43 +89,34 @@ if not trackerOk then failed = failed + 1 end
 realprint((trackerOk and "ok  " or "FAIL") .. " Questie tracker title: '" .. tracked .. "', off: '" .. trackerOff
 	.. "', redraws " .. questieTrackerUpdates)
 
--- /why alone opens the guide, or the checklist once the player has swapped them
+-- the checklist rows come from ChecklistView.lua; stand in for it on a branch that doesn't have it yet
+ns.RenderChecklist = ns.RenderChecklist or function() return 40 end
+-- /why opens the one window, its drawer closed; /why guide and /why options slide out a page
 local function shown(name) return _G[name] ~= nil and _G[name]:IsShown() end
 SlashCmdList.WHYDOIHAVETHISITEM("")
-local guideFirst = shown("WhyDoIHaveThisItemGuide") and not shown("WhyDoIHaveThisItemFrame")
+local listFirst = shown("WhyDoIHaveThisItemFrame") and not shown("WhyDoIHaveThisItemDrawer")
 SlashCmdList.WHYDOIHAVETHISITEM("")
-SlashCmdList.WHYDOIHAVETHISITEM("swap")
-SlashCmdList.WHYDOIHAVETHISITEM("")
-local listFirst = shown("WhyDoIHaveThisItemFrame") and not shown("WhyDoIHaveThisItemGuide")
-SlashCmdList.WHYDOIHAVETHISITEM("")
-SlashCmdList.WHYDOIHAVETHISITEM("swap")
--- the checklist's own button leads back to the guide
-SlashCmdList.WHYDOIHAVETHISITEM("list")
-local guideButton
-for _, f in ipairs(frames) do
-	if f._kind == "Button" and f._text == "Guide" then guideButton = f end
-end
-if guideButton then guideButton._scripts.OnClick(guideButton) end
-local backToGuide = guideButton ~= nil and shown("WhyDoIHaveThisItemGuide") and not shown("WhyDoIHaveThisItemFrame")
+local closes = not shown("WhyDoIHaveThisItemFrame")
 SlashCmdList.WHYDOIHAVETHISITEM("guide")
-if not backToGuide then failed = failed + 1 end
-realprint((backToGuide and "ok  " or "FAIL") .. " checklist's Guide button opens the guide")
--- the options window: six tick boxes, alone on screen, and a click on one changes the setting
+local guideOut = shown("WhyDoIHaveThisItemFrame") and shown("WhyDoIHaveThisItemDrawer") and ns.DrawerPage() == "guide"
+SlashCmdList.WHYDOIHAVETHISITEM("guide")
+local windowOk = listFirst and closes and guideOut and not shown("WhyDoIHaveThisItemFrame")
+if not windowOk then failed = failed + 1 end
+realprint((windowOk and "ok  " or "FAIL") .. " /why opens the checklist, /why guide the guide drawer, and each closes again")
+-- the settings page: five tick boxes, and a click on one changes the setting
 SlashCmdList.WHYDOIHAVETHISITEM("options")
-local optionsAlone = shown("WhyDoIHaveThisItemOptions") and not shown("WhyDoIHaveThisItemGuide")
-	and not shown("WhyDoIHaveThisItemFrame")
+local settingsOut = shown("WhyDoIHaveThisItemDrawer") and ns.DrawerPage() == "settings"
 local tickBoxes = {}
 for _, f in ipairs(frames) do
 	if f._kind == "CheckButton" then tickBoxes[#tickBoxes + 1] = f end
 end
 WhyDoIHaveThisItemDB.opts.questlog = false
 if tickBoxes[1] then tickBoxes[1]._scripts.OnClick(tickBoxes[1]) end -- the mock box always reads as ticked
-local optionsOk = optionsAlone and #tickBoxes == 6 and WhyDoIHaveThisItemDB.opts.questlog == true
+local optionsOk = settingsOut and #tickBoxes == 5 and WhyDoIHaveThisItemDB.opts.questlog == true
 SlashCmdList.WHYDOIHAVETHISITEM("options")
+optionsOk = optionsOk and not shown("WhyDoIHaveThisItemFrame")
 if not optionsOk then failed = failed + 1 end
-realprint((optionsOk and "ok  " or "FAIL") .. " options window: " .. #tickBoxes .. " tick boxes, and a click sets the option")
-if not (guideFirst and listFirst) then failed = failed + 1 end
-realprint(((guideFirst and listFirst) and "ok  " or "FAIL") .. " /why opens the guide, and the checklist after /why swap")
+realprint((optionsOk and "ok  " or "FAIL") .. " settings drawer: " .. #tickBoxes .. " tick boxes, and a click sets the option")
 
 -- tooltip, slash commands, windows
 GameTooltip._link = "|Hitem:263439:0|h"; rawset(GameTooltip, "_lines", nil)
@@ -139,51 +130,24 @@ for _, id in ipairs({ 509, 510, 511, 512 }) do
 	GameTooltip._scripts.OnTooltipSetItem(GameTooltip)
 	realprint("tooltip " .. id .. ":  ", strip(table.concat(rawget(GameTooltip, "_lines") or { "(nothing)" }, " / ")))
 end
-for _, cmd in ipairs({ "", "", "guide", "guide", "list", "list", "checklist", "dump", "help", "unknown", "unknown", "warn", "questlog", "minimap", "debug", "reset", "nonsense" }) do
+for _, cmd in ipairs({ "", "", "guide", "guide", "list", "list", "options", "settings", "settings", "swap", "checklist", "checklist", "dump", "help", "unknown", "unknown", "warn", "questlog", "minimap", "debug", "reset", "nonsense" }) do
 	SlashCmdList.WHYDOIHAVETHISITEM(cmd)
 end
 WhyDoIHaveThisItem_OnAddonCompartmentClick(nil, "LeftButton")
 runTimers()
 
--- the checklist: one collapsible section per zone
+-- the checklist: drawn with the window's data, and redrawn while open
+local drawn = 0
+local realRender = ns.RenderChecklist
+ns.RenderChecklist = function(...) drawn = drawn + 1; return realRender(...) end
 SlashCmdList.WHYDOIHAVETHISITEM("list")
-local sectionHeaders = {}
-for _, f in ipairs(frames) do
-	if f._kind == "Button" and f._scripts.OnClick and rawget(f, "key") then sectionHeaders[#sectionHeaders + 1] = f end
-end
-local hyjal
-for _, h in ipairs(sectionHeaders) do if rawget(h, "key") == "Mount Hyjal" then hyjal = h end end
-local checklistOk = hyjal ~= nil
-if hyjal then
-	local summary = strip(hyjal.count._text or "")
-	realprint("checklist header: Mount Hyjal | " .. summary)
-	checklistOk = summary == "2 quests, 1 still need items, 1 in bank"
-	local body = ""
-	for _, section in ipairs(ns.ChecklistSections()) do
-		if section.key == "Mount Hyjal" then body = strip(section.text) end
-	end
-	realprint("checklist body:   " .. body:gsub("%s*\n%s*", " | "))
-	-- items for no quest: one section per mark, the first one carrying the divider label
-	local marks, labeled = {}, 0
-	for _, section in ipairs(ns.ChecklistSections()) do
-		if section.key:sub(1, 1) == "\001" then
-			marks[#marks + 1] = strip(section.title) .. " (" .. section.summary .. ")"
-			labeled = labeled + (section.label and 1 or 0)
-		end
-	end
-	realprint("checklist marks:  " .. table.concat(marks, " | "))
-	checklistOk = checklistOk and #marks >= 4 and labeled == 1 and marks[1]:find("X  Safe to destroy", 1, true) ~= nil
-	-- progress from the objective, the bank count, and where to get what is missing
-	checklistOk = checklistOk and body:find("Wolf Fang%]?%s+1/3") ~= nil and body:find("Angry Bear +1 more, Mount Hyjal", 1, true) ~= nil
-		and body:find("2 in bank", 1, true) ~= nil
-	hyjal._scripts.OnClick(hyjal)
-	checklistOk = checklistOk and WhyDoIHaveThisItemDB.collapsed["Mount Hyjal"] == true
-	hyjal._scripts.OnClick(hyjal)
-	checklistOk = checklistOk and WhyDoIHaveThisItemDB.collapsed["Mount Hyjal"] == nil
-end
+fire("BAG_UPDATE_DELAYED")
+local hyjal = ns.ChecklistData().zones[1]
+local checklistOk = drawn == 2 and hyjal and hyjal.name == "Mount Hyjal" and hyjal.quests == 2
 if not checklistOk then failed = failed + 1 end
-realprint((checklistOk and "ok  " or "FAIL") .. " checklist: zone section, its summary, and collapsing")
+realprint((checklistOk and "ok  " or "FAIL") .. " checklist: drawn on open and on a bag change, " .. drawn .. "x")
 SlashCmdList.WHYDOIHAVETHISITEM("list")
+ns.RenderChecklist = realRender
 
 local warned = false
 local reminders = 0

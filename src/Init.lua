@@ -14,8 +14,8 @@ local AdoptBagnonBank, CountBags, HookBagnon = ns.AdoptBagnonBank, ns.CountBags,
 local HookBlizzard, ScanBank, WarnLeftInBank = ns.HookBlizzard, ns.ScanBank, ns.WarnLeftInBank
 local BANK_ICON, HookQuestLog, HookTooltip = ns.BANK_ICON, ns.HookQuestLog, ns.HookTooltip
 local HookQuestieTracker = ns.HookQuestieTracker
-local CreateMinimapButton, SetOption, ShowDump = ns.CreateMinimapButton, ns.SetOption, ns.ShowDump
-local ToggleGuide, ToggleList, ToggleOptions = ns.ToggleGuide, ns.ToggleList, ns.ToggleOptions
+local CreateMinimapButton, OpenWindow = ns.CreateMinimapButton, ns.OpenWindow
+local SetOption, ShowDump = ns.SetOption, ns.ShowDump
 
 
 --[[ Slash command ]]--
@@ -34,24 +34,16 @@ SlashCmdList.WHYDOIHAVETHISITEM = Safe("slash command", function(msg)
 
 	if not ns.db then
 		print(PREFIX .. "Not loaded yet. Try again in a moment.")
-	elseif msg == "" then -- the guide, unless the player would rather have the checklist
-		if ns.db.opts.whyList then
-			ToggleList()
-		else
-			ToggleGuide()
-		end
+	elseif msg == "" or msg == "list" or msg == "checklist" then
+		OpenWindow()
 	elseif msg == "guide" or msg == "key" then
-		ToggleGuide()
-	elseif msg == "list" or msg == "checklist" then
-		ToggleList()
+		OpenWindow("guide")
 	elseif msg == "options" or msg == "config" or msg == "settings" then
-		ToggleOptions()
+		OpenWindow("settings")
 	elseif msg == "tracker" or msg == "questie" then
 		Toggle("tracker", "Numbers on Questie's tracker")
-	elseif msg == "swap" then
-		SetOption("whyList", not ns.db.opts.whyList)
-		print(PREFIX .. "/why now opens the " .. (ns.db.opts.whyList and "checklist. /why guide opens the guide."
-			or "guide. /why list opens the checklist."))
+	elseif msg == "swap" then -- an old command: /why used to open the guide or the checklist
+		print(PREFIX .. "/why always opens the checklist now. The guide is behind the book button.")
 	elseif msg == "unknown" then
 		Toggle("unknown", "Marks on items with no quest in your log")
 	elseif msg == "warn" then
@@ -70,11 +62,9 @@ SlashCmdList.WHYDOIHAVETHISITEM = Safe("slash command", function(msg)
 		Sync()
 		print(PREFIX .. "Every quest is numbered again from 1.")
 	else
-		print(PREFIX .. VERSION .. " \194\183 /why opens the " .. (ns.db.opts.whyList and "checklist" or "guide"))
-		print("   /why guide: what the marks mean")
-		print("   /why options: every setting, as tick boxes")
-		print("   /why list: a checklist of every quest, its items, and where they are")
-		print("   /why swap: choose whether /why alone opens the guide or the checklist")
+		print(PREFIX .. VERSION .. " \194\183 /why opens the checklist of your quests and their items")
+		print("   /why guide: the checklist, with what the marks mean beside it")
+		print("   /why options: the checklist, with every setting and the themes beside it")
 		print("   /why minimap: show or hide the minimap button")
 		print("   /why questlog: show or hide numbers in the quest log (" .. BANK_ICON
 			.. " means one of its items is in your bank)")
@@ -109,19 +99,20 @@ function handlers.ADDON_LOADED(name)
 	if name == ADDON then
 		WhyDoIHaveThisItemDB = type(WhyDoIHaveThisItemDB) == "table" and WhyDoIHaveThisItemDB or {}
 		local saved = WhyDoIHaveThisItemDB
-		for _, key in ipairs({ "slots", "bank", "opts", "log", "history", "collapsed" }) do
+		for _, key in ipairs({ "slots", "bank", "opts", "log", "history", "collapsed", "window" }) do
 			if type(saved[key]) ~= "table" then
 				saved[key] = {}
 			end
 		end
 		for key, value in pairs({
 			unknown = true, warn = true, questlog = true, debug = false, minimap = true,
-			tracker = true, whyList = false, theme = "parchment",
+			tracker = true, theme = "parchment",
 		}) do
 			if saved.opts[key] == nil then
 				saved.opts[key] = value
 			end
 		end
+		saved.opts.whyList = nil -- /why swap is gone: /why always opens the checklist
 		for n, slot in pairs(saved.slots) do -- drop anything damaged rather than erroring on it forever
 			if type(n) ~= "number" or type(slot) ~= "table" or type(slot.id) ~= "number" then
 				saved.slots[n] = nil
