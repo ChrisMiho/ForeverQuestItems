@@ -38,7 +38,7 @@ Upload `images/logo.png` (400 x 400).
 
 Switch the editor to Markdown and paste the whole of `description.md`.
 
-Its four images load straight from this GitHub repository, so nothing has to
+Its five images load straight from this GitHub repository, so nothing has to
 be uploaded or linked by hand for the description. Two things follow from
 that:
 
@@ -56,7 +56,7 @@ the one CurseForge gives that image.
 
 ## 4. Gallery images
 
-Upload the four numbered files in `images/` in order. The first is the one
+Upload the five numbered files in `images/` in order. The first is the one
 shown in search results.
 
 | File | Title | Description |
@@ -65,6 +65,7 @@ shown in search results.
 | `02-how-it-works.png` | How it works | Quests get a number, their items carry it, the rest get a mark. |
 | `03-marks.png` | What the marks mean | The full key: X to destroy, ! to keep, ? for no data. |
 | `04-checklist.png` | The checklist | Your quests by zone, with each item's progress, what is in the bank, and where to get what is missing. |
+| `05-themes.png` | Five themes | Parchment is the default; Stone, Night, Horde and Alliance are in the settings. |
 
 ## 5. Links
 
@@ -125,13 +126,6 @@ recognize the Forever game version, and the first run is the test of that.
 
 # Keeping the listing current
 
-**Stale now:** the screenshots in `images/` and `screenshots/` show the old
-plain checklist, guide and options windows, from before the themed window
-(Unreleased, v1.3.0). `description.md` already describes the new window, so
-retake the in-game screenshots (checklist in at least Parchment and Night,
-plus the drawer open on the guide and on the settings), then rebuild the
-images below, before the v1.3.0 listing goes live.
-
 The listing goes stale when a mark, a command or a window changes. Then:
 
 1. Update `description.md` (and `summary.txt` if the pitch changed).
@@ -146,31 +140,41 @@ The listing goes stale when a mark, a command or a window changes. Then:
 python scripts/make_listing_images.py
 ```
 
-It needs Python 3 and Pillow (`pip install pillow`). `01` and `04` are built
-around the screenshots in `screenshots/`; `02`, `03` and the logo are drawn by
-the script. The marks and their colors are repeated at the top of the script:
-when a mark changes in `src/Marks.lua`, change it there too and rebuild. The
-script also writes the two in-game icons in `media/`.
+It needs Python 3 and Pillow (`pip install pillow`). Only `01` uses a
+screenshot. Everything else is drawn by the script, the addon's window
+included: `02`, `04` and `05` draw it the way `src/Skin.lua` and
+`src/ChecklistView.lua` build it, in the colors read from `src/Themes.lua`.
+`01` to `04` show the Parchment theme, the default; `05` shows the other four.
+
+- A changed theme color needs only a rebuild.
+- A changed row layout (the grid at the top of `src/ChecklistView.lua`) or
+  window piece has to be repeated in the script's "The addon's window" part.
+- The marks and their colors are repeated at the top of the script: when a
+  mark changes in `src/Marks.lua`, change it there too.
+- The drawn windows use Palatino in place of the game's font, and a drawn
+  paper and gold trim in place of the game's textures. They are a likeness,
+  not a capture.
+
+The script also writes the two in-game icons in `media/`.
 
 ## Screenshots
 
 | File | Shows | Used in |
 |---|---|---|
 | `bags.png` | Bagnon's inventory with numbers, `X`, `!` and `?` on items | `01` |
-| `checklist-zone.png` | The checklist with one zone open | `04` |
-| `checklist-zones.png` | The checklist with every zone folded | `04` |
+| `icons/*.png` | Six item icons, cut from a screenshot of the checklist | `04`, `05` |
 
-To replace one: crop the screenshot to the inside of the addon's window,
-leaving out the title bar (the bag's carries the character's name) and
-blurring any other character, guild or friend name. Save it under the same
-name and rebuild. The callout circles on `01` sit at fixed spots on
-`bags.png`: after replacing it, move them (`callouts` in `image_bags`).
+To replace `bags.png`: crop the screenshot to the inside of the bag window,
+leaving out the title bar (it carries the character's name) and blurring any
+other character, guild or friend name. Save it under the same name and
+rebuild. The callout circles on `01` sit at fixed spots on `bags.png`: after
+replacing it, move them (`callouts` in `image_bags`).
 
 Not yet shown anywhere, and worth a screenshot each:
 
-1. **The bottom of the checklist**: quest items for no quest in the log, one
-   foldable section per mark. The screenshots here predate that change.
-2. **The guide window** (`/why`).
+1. **The drawer**: the guide page and the settings page beside the checklist.
+2. **Small, normal and large stamps** side by side, and a bag with the numbers
+   turned off.
 3. **The quest log** with numbers on the titles and a banker icon on one.
 4. **A tooltip on a numbered item**, showing the quest number, zone and name.
 5. **A tooltip on a red `X` item**, showing "Safe to destroy" and the quest.
