@@ -5,6 +5,10 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-15
+
+A resizable window, and a stricter rule for the red X: no "safe to destroy" without a finished quest.
+
 ### Added
 - Resize the window: drag the grip in its bottom-right corner (or in the drawer's corner while the drawer is out). The list re-flows to the new width, and the size is saved per character.
 
