@@ -146,6 +146,9 @@ included: `02`, `04` and `05` draw it the way `src/Skin.lua` and
 `src/ChecklistView.lua` build it, in the colors read from `src/Themes.lua`.
 `01` to `04` show the Parchment theme, the default; `05` shows the other four.
 
+- CurseForge shows these images at about half their size. Keep type at 26
+  pixels or more, and draw the window at about twice the game's size (the
+  `scale` in each panel). `05` is taller than the rest to make room for that.
 - A changed theme color needs only a rebuild.
 - A changed row layout (the grid at the top of `src/ChecklistView.lua`) or
   window piece has to be repeated in the script's "The addon's window" part.

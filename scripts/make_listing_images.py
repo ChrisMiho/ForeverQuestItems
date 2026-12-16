@@ -40,8 +40,8 @@ MARKS = [
     ("!", "4da6ff", "Keep", "Hand-in for a repeatable quest."),
     ("!", "d580ff", "Keep", "For a holiday or seasonal event quest."),
     ("!", "7dff5a", "Keep", "It opens something, or it's a reward you reuse."),
-    ("triangle", "ff9a3c", "Not sure", "A quest uses this item, but not whether you still need it. Check the tooltip."),
-    ("?", "999999", "No data", "No quest is known for this item, so keep it if unsure."),
+    ("triangle", "ff9a3c", "Not sure", "A quest uses it, but not whether you still need it."),
+    ("?", "999999", "No data", "No quest is known for it. Keep it if unsure."),
 ]
 
 
@@ -492,10 +492,10 @@ def image_bags():
 
     # (position of the mark in the screenshot, stamp, color, title, text)
     callouts = [
-        ((82, 246), "6", PALETTE[5], "A number is a quest", "This item is for quest #6 in your quest log. The number stays the same until that quest is done."),
+        ((82, 246), "6", PALETTE[5], "A number is a quest", "For quest #6 in your quest log. The number stays until the quest is done."),
         ((315, 303), "X", "ff3030", "Safe to destroy", "Every quest that used this item is finished."),
-        ((255, 303), "!", "4da6ff", "Keep", "This is a hand-in for a repeatable quest. The color of the ! tells you why to keep an item."),
-        ((489, 303), "?", "999999", "No data", "No quest is known for this item, so the addon does not guess."),
+        ((255, 303), "!", "4da6ff", "Keep", "A hand-in for a repeatable quest. The color of the ! says why to keep it."),
+        ((489, 303), "?", "999999", "No data", "No quest is known for it, so the addon does not guess."),
     ]
     left, top, gap = box[2] + 60, 196, 152
     for index, (point, stamp, color, title, text) in enumerate(callouts):
@@ -503,8 +503,8 @@ def image_bags():
         panel(draw, (left, y, W - 70, y + gap - 20))
         pin(draw, (left + 2, y + 2), index + 1, radius=20)
         slot(draw, (left + 34, y + 20), 92, stamp, rgb(color))
-        draw.text((left + 152, y + 16), title, font=font(31, bold=True), fill=rgb(color) if stamp != "?" else TEXT)
-        paragraph(draw, (left + 152, y + 58), text, font(23), TEXT, W - 70 - left - 176, spacing=5)
+        draw.text((left + 152, y + 10), title, font=font(34, bold=True), fill=rgb(color) if stamp != "?" else TEXT)
+        paragraph(draw, (left + 152, y + 56), text, font(26), TEXT, W - 70 - left - 170, spacing=4)
         # the same number on the screenshot, just below the mark it explains
         px, py = box[0] + point[0] * scale, box[1] + point[1] * scale
         draw.ellipse((px - 20, py - 20, px + 20, py + 20), outline=(255, 255, 255), width=3)
@@ -521,20 +521,20 @@ def image_marks():
     draw.text((100, 222), "For a quest in your log", font=font(30, bold=True), fill=GOLD)
     slot(draw, (100, 290), 110, "3", rgb(PALETTE[1]))
     draw.text((236, 300), "A number", font=font(30, bold=True), fill=TEXT)
-    paragraph(draw, (236, 344), "This item is for quest #3 in your quest log.", font(24), MUTED, 300)
-    slot(draw, (100, 440), 110, "3", rgb(PALETTE[1]), second=("5", rgb(PALETTE[4])))
-    draw.text((236, 450), "Two numbers", font=font(30, bold=True), fill=TEXT)
-    paragraph(draw, (236, 494), "Both quest #3 and quest #5 use this item.", font(24), MUTED, 300)
-    paragraph(draw, (100, 610), "Any item can carry a number, cloth and meat included, when a quest in your log asks for it.",
-              font(24), TEXT, 430)
+    paragraph(draw, (236, 342), "For quest #3 in your quest log.", font(27), MUTED, 300)
+    slot(draw, (100, 460), 110, "3", rgb(PALETTE[1]), second=("5", rgb(PALETTE[4])))
+    draw.text((236, 470), "Two numbers", font=font(30, bold=True), fill=TEXT)
+    paragraph(draw, (236, 512), "Quests #3 and #5 both use it.", font(27), MUTED, 300)
+    paragraph(draw, (100, 640), "Any item a quest in your log asks for gets a number, cloth and meat included.",
+              font(27), TEXT, 430)
 
     panel(draw, (590, 200, W - 70, 800))
     draw.text((620, 222), "Quest items that match no quest in your log", font=font(30, bold=True), fill=GOLD)
     y = 280
     for stamp, color, title, text in MARKS:
         slot(draw, (620, y), 62, stamp, rgb(color))
-        draw.text((704, y + 2), title, font=font(26, bold=True), fill=rgb(color) if stamp != "?" else TEXT)
-        draw.text((704, y + 34), text, font=font(22), fill=TEXT)
+        draw.text((704, y - 3), title, font=font(29, bold=True), fill=rgb(color) if stamp != "?" else TEXT)
+        draw.text((704, y + 33), text, font=font(26), fill=TEXT)
         y += 73
     footer(draw, "In game, the book button on the checklist shows this key. The addon never deletes anything.")
     image.save(os.path.join(OUT, "03-marks.png"))
@@ -542,91 +542,85 @@ def image_marks():
 
 def image_checklist():
     image, draw = canvas()
-    heading(draw, "The checklist", "Every quest by zone: what you have, what is missing, and where to get it.")
+    heading(draw, "The checklist", "Every quest and its items, by zone.")
     zones = [
         {"name": "Blackrock Depths", "summary": "3 quests \u00b7 1 needs items \u00b7 1 in bank", "quests": [
             LOVE_POTION, {"n": 2, "title": "Operation: Death to Angerforge"}, ROYAL_RESCUE]},
         {"name": "Blackrock Spire", "summary": "5 quests \u00b7 4 need items \u00b7 3 in bank", "collapsed": True},
-        {"name": "Burning Steppes", "summary": "1 quest \u00b7 1 needs items", "collapsed": True},
     ]
     loose = [
         {"mark": ("X", rgb("ff3030")), "name": "Safe to destroy \u00b7 every quest that used it is finished", "summary": "2 items"},
-        {"mark": ("!", rgb("ffd100")), "name": "Keep \u00b7 for a quest you haven't picked up", "summary": "1 item"},
-        {"mark": ("?", rgb("999999")), "name": "No data \u00b7 no quest is known for this item, so keep it if unsure", "summary": "3 items"},
     ]
-    scale = 1.36
-    window, mask, pins = draw_window(load_themes()["parchment"], scale, 460, 466, zones, loose)
-    x, y = W - 70 - window.width, 192
+    # CurseForge shows these images at about half size: the window is drawn at twice the game's
+    scale = 2
+    window, mask, pins = draw_window(load_themes()["parchment"], scale, 430, 386, zones, loose)
+    x, y = W - 60 - window.width, 64
     place(image, window, mask, (x, y))
     draw = ImageDraw.Draw(image)
 
     points = [
-        ("quest", "Every quest, under its number", "Grouped by zone like your quest log, with the zone you are standing in first. Click a zone to fold it away."),
-        ("progress", "Progress on every item", "A bar and a count for what the quest still needs. A quest you can hand in says \"Ready to turn in\"."),
-        ("source", "Where to get what is missing", "The blue line names what drops, holds or sells the item, and the zone."),
-        ("bank", "What you left in the bank", "A red tag on the item, and a count in its zone's header."),
-        ("loose", "Leftovers, sorted by mark", "Quest items for no quest in your log come last, one section per mark."),
+        ("quest", "Every quest, by zone", "Under the number it carries everywhere."),
+        ("progress", "Progress on every item", "A bar and a count. Ready quests say so."),
+        ("source", "Where to get what's missing", "What drops or sells it, and the zone."),
+        ("bank", "What you left in the bank", "A red tag on the item."),
+        ("loose", "Leftovers, sorted by mark", "Destroy, keep or no data."),
     ]
-    right = x - 70
-    top = 200
-    for index, (name, title, text) in enumerate(points):
-        pin(draw, (90, top + 20), index + 1, radius=20)
-        draw.text((130, top - 2), title, font=font(29, bold=True), fill=TEXT)
-        top = paragraph(draw, (130, top + 40), text, font(22), MUTED, right - 130, spacing=5) + 24
-        pin(draw, (x - 2, y + pins[name]), index + 1, radius=12)
-    # the last one points at the two buttons in the title bar
-    pin(draw, (90, top + 20), len(points) + 1, radius=20)
-    draw.text((130, top - 2), "The key and the settings, one click away", font=font(29, bold=True), fill=TEXT)
-    paragraph(draw, (130, top + 40), "The book shows what every mark means. The gear holds the themes, the size of the "
-              "numbers on your items, and a switch for everything else.", font(22), MUTED, right - 130, spacing=5)
-    pin(draw, (x + window.width - round(52 * scale), y), len(points) + 1, radius=12)
-    footer(draw, "Type /why, or click the minimap button. Drag the corner to resize the window.")
+    top = 226
+    for index, (name, title, text) in enumerate(points + [(None, "Guide and settings", "The book and the gear, top right.")]):
+        pin(draw, (92, top + 24), index + 1, radius=22)
+        draw.text((134, top - 4), title, font=font(35, bold=True), fill=TEXT)
+        draw.text((134, top + 46), text, font=font(26), fill=MUTED)
+        top += 106
+        if name:
+            pin(draw, (x - 2, y + pins[name]), index + 1, radius=17)
+        else:  # the two buttons in the title bar
+            pin(draw, (x + window.width - 52 * scale, y), index + 1, radius=17)
     image.save(os.path.join(OUT, "04-checklist.png"))
 
 
 def image_themes():
-    image, draw = canvas()
-    heading(draw, "Five themes", "Parchment is the default. Stone, Night, Horde and Alliance are one click away.")
+    height = 1070  # taller than the others, so four windows fit at a readable size
+    image, draw = canvas(W, height)
+    draw.text((70, 40), "Five themes", font=font(58, bold=True), fill=GOLD)
+    draw.text((W - 70, 74), "Parchment is the default. Pick another in the settings.", font=font(28), fill=TEXT, anchor="ra")
     themes = load_themes()
-    zones = [{"name": "Blackrock Depths", "summary": "3 quests \u00b7 1 needs items \u00b7 1 in bank",
-              "quests": [LOVE_POTION, ROYAL_RESCUE]}]
-    scale = 1.33
+    quest = dict(LOVE_POTION, items=LOVE_POTION["items"][:2])
+    zones = [{"name": "Blackrock Depths", "summary": "2 quests \u00b7 1 needs items", "quests": [quest, ROYAL_RESCUE]}]
+    scale = 1.85
     others = [theme for theme in themes.values() if theme["id"] != "parchment"]
     for index, theme in enumerate(others):
-        window, mask, _ = draw_window(theme, scale, 500, 212, zones)
-        gap = 50
+        window, mask, _ = draw_window(theme, scale, 400, 212, zones)
+        gap = 40
         x = (W - 2 * window.width - gap) // 2 + (index % 2) * (window.width + gap)
-        y = 218 + (index // 2) * (window.height + 44)
+        y = 186 + (index // 2) * (window.height + 62)
         draw = ImageDraw.Draw(image)
-        draw.text((x + 2, y - 38), theme["name"], font=font(27, bold=True), fill=TEXT)
+        draw.text((x + 2, y - 50), theme["name"], font=font(34, bold=True), fill=TEXT)
         place(image, window, mask, (x, y))
-    draw = ImageDraw.Draw(image)
-    footer(draw, "Pick one in the settings: the gear button, or /why options. Marks and numbers keep their colors.")
     image.save(os.path.join(OUT, "05-themes.png"))
 
 
 def image_how():
     image, draw = canvas()
     heading(draw, "How it works", "Three things to know.")
-    card_w, gap, top, bottom = 466, 31, 200, 740
+    card_w, gap, top, bottom = 466, 31, 200, 800
     quests = ["Rubble Rummage", "Violence Into Verdure", "Head Scratcher"]
     for index in range(3):
         x = 70 + index * (card_w + gap)
         panel(draw, (x, top, x + card_w, bottom))
         draw.text((x + 30, top + 24), str(index + 1), font=font(64, bold=True), fill=(70, 76, 96))
         title = ["Quests get a number", "Their items carry it", "The rest get a mark"][index]
-        draw.text((x + 84, top + 40), title, font=font(32, bold=True), fill=GOLD)
+        draw.text((x + 80, top + 36), title, font=font(36, bold=True), fill=GOLD)
         inner_top = top + 140
         if index == 0:
             theme = load_themes()["parchment"]
-            paper = parchment(card_w - 60, 200, seed=11)
+            paper = parchment(card_w - 50, 236, seed=11)
             zone = {"name": "Mount Hyjal", "summary": "3 quests", "quests": [
                 {"n": row + 1, "title": name, "bare": True} for row, name in enumerate(quests)]}
-            draw_list(paper, theme, 1.85, [zone])
+            draw_list(paper, theme, 2.2, [zone])
             edge = Image.new("L", paper.size, 0)
             ImageDraw.Draw(edge).rounded_rectangle((0, 0, paper.width - 1, paper.height - 1), radius=9, fill=255)
-            image.paste(paper, (x + 30, inner_top), edge)
-            draw.rounded_rectangle((x + 30, inner_top, x + 29 + paper.width, inner_top + paper.height - 1), radius=9,
+            image.paste(paper, (x + 25, inner_top), edge)
+            draw.rounded_rectangle((x + 25, inner_top, x + 24 + paper.width, inner_top + paper.height - 1), radius=9,
                                    outline=theme["colors"]["BORDER"], width=3)
             text = "Each quest in your log gets a number. It never changes until you turn the quest in or drop it."
         elif index == 1:
@@ -637,9 +631,9 @@ def image_how():
             for col, (stamp, color) in enumerate([("X", "ff3030"), ("!", "ffd100"), ("?", "999999")]):
                 slot(draw, (x + 40 + col * 132, inner_top + 20), 118, stamp, rgb(color))
                 label = ["destroy", "keep", "no data"][col]
-                draw.text((x + 40 + col * 132 + 59, inner_top + 158), label, font=font(22), fill=MUTED, anchor="ma")
+                draw.text((x + 40 + col * 132 + 59, inner_top + 152), label, font=font(27), fill=MUTED, anchor="ma")
             text = "Quest items that match no quest in your log get a mark instead. Hover over one to see why."
-        paragraph(draw, (x + 30, inner_top + 230), text, font(24), TEXT, card_w - 60)
+        paragraph(draw, (x + 30, inner_top + 262), text, font(29), TEXT, card_w - 56)
     footer(draw, "The addon only labels items. It never deletes or moves anything.")
     image.save(os.path.join(OUT, "02-how-it-works.png"))
 
