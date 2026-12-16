@@ -14,6 +14,20 @@ local IsMarkable, MARKS, Lookup = ns.IsMarkable, ns.MARKS, ns.Lookup
 
 --[[ Stamps on item buttons ]]--
 
+-- The sizes a stamp can be drawn in (the "size" option): the font's height and its outline.
+-- A thick outline swallows small digits, so the small size gets the thin one.
+local SIZES = {
+	small = { 10, "OUTLINE" },
+	normal = { 14, "THICKOUTLINE" },
+	large = { 18, "THICKOUTLINE" },
+}
+local SIZE_ORDER = { "small", "normal", "large" }
+
+local function StampSize()
+	local name = ns.db and ns.db.opts.size
+	return SIZES[name] and name or "normal"
+end
+
 local function Decorate(button, itemID)
 	if Secret(itemID) or type(itemID) ~= "number" then
 		itemID = nil
@@ -24,11 +38,13 @@ local function Decorate(button, itemID)
 	local text
 
 	if slots then
-		local parts = {}
-		for i = 1, math.min(#slots, 2) do
-			parts[i] = ("|cff%s%d|r"):format(Color(slots[i]), slots[i])
+		if ns.db.opts.bags then -- numbers on items switched off: no stamp, and no mark in its place
+			local parts = {}
+			for i = 1, math.min(#slots, 2) do
+				parts[i] = ("|cff%s%d|r"):format(Color(slots[i]), slots[i])
+			end
+			text = table.concat(parts, "|cffaaaaaa/|r") .. (#slots > 2 and "|cffaaaaaa+|r" or "")
 		end
-		text = table.concat(parts, "|cffaaaaaa/|r") .. (#slots > 2 and "|cffaaaaaa+|r" or "")
 	elseif itemID and ns.db and ns.db.opts.unknown and IsMarkable(itemID) then
 		local mark = MARKS[Classify(itemID).kind]
 		text = mark and mark.mark -- no mark while the database is still loading
@@ -49,7 +65,6 @@ local function Decorate(button, itemID)
 		holder:SetFrameLevel(button:GetFrameLevel() + 6)
 
 		local label = holder:CreateFontString(nil, "OVERLAY")
-		label:SetFont(STANDARD_TEXT_FONT, 14, "THICKOUTLINE")
 		label:SetPoint("TOPLEFT", 2, -2)
 
 		local shade = holder:CreateTexture(nil, "ARTWORK")
@@ -61,6 +76,11 @@ local function Decorate(button, itemID)
 	end
 
 	if text then
+		local size = StampSize()
+		if state.size ~= size then -- the shade is anchored to the label, so it follows the new size
+			state.label:SetFont(STANDARD_TEXT_FONT, SIZES[size][1], SIZES[size][2])
+			state.size = size
+		end
 		state.label:SetText(text)
 		state.holder:Show()
 	elseif state.holder then
@@ -332,6 +352,8 @@ end
 
 -- Shared with the other files
 ns.RefreshButtons = RefreshButtons
+ns.SIZE_ORDER = SIZE_ORDER
+ns.StampSize = StampSize
 ns.CountBags = CountBags
 ns.BankSpots = BankSpots
 ns.HookBagnon = HookBagnon

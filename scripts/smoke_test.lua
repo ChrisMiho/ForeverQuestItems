@@ -108,7 +108,7 @@ SlashCmdList.WHYDOIHAVETHISITEM("guide")
 local windowOk = listFirst and closes and guideOut and not shown("WhyDoIHaveThisItemFrame")
 if not windowOk then failed = failed + 1 end
 realprint((windowOk and "ok  " or "FAIL") .. " /why opens the checklist, /why guide the guide drawer, and each closes again")
--- the settings page: five tick boxes, and a click on one changes the setting
+-- the settings page: six tick boxes (the second is the quest log), and a click on one changes the setting
 SlashCmdList.WHYDOIHAVETHISITEM("options")
 local settingsOut = shown("WhyDoIHaveThisItemDrawer") and ns.DrawerPage() == "settings"
 local tickBoxes = {}
@@ -116,8 +116,8 @@ for _, f in ipairs(frames) do
 	if f._kind == "CheckButton" then tickBoxes[#tickBoxes + 1] = f end
 end
 WhyDoIHaveThisItemDB.opts.questlog = false
-if tickBoxes[1] then tickBoxes[1]._scripts.OnClick(tickBoxes[1]) end -- the mock box always reads as ticked
-local optionsOk = settingsOut and #tickBoxes == 5 and WhyDoIHaveThisItemDB.opts.questlog == true
+if tickBoxes[2] then tickBoxes[2]._scripts.OnClick(tickBoxes[2]) end -- the mock box always reads as ticked
+local optionsOk = settingsOut and #tickBoxes == 6 and WhyDoIHaveThisItemDB.opts.questlog == true
 SlashCmdList.WHYDOIHAVETHISITEM("options")
 optionsOk = optionsOk and not shown("WhyDoIHaveThisItemFrame")
 if not optionsOk then failed = failed + 1 end

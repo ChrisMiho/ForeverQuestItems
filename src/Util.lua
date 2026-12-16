@@ -97,7 +97,8 @@ local AREA = {
 	bar = "checklist",
 	button = "checklist", window = "checklist", ["window drag"] = "checklist", ["window close"] = "checklist",
 	["window resize"] = "checklist",
-	drawer = "checklist", ["tick box"] = "settings", ["theme swatch"] = "settings", theme = "settings",
+	drawer = "checklist", ["tick box"] = "settings", dropdown = "settings",
+	["theme swatch"] = "settings", theme = "settings",
 	["debug report"] = "debug report", ["minimap button"] = "minimap button", ["minimap drag"] = "minimap button",
 	["addon list button"] = "minimap button", ["slash command"] = "chat command",
 }

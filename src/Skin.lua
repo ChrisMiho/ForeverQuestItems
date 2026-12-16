@@ -15,6 +15,7 @@ local CHECK = "Interface\\Buttons\\UI-CheckBox-Check"
 local CHEVRON = "Interface\\ChatFrame\\ChatFrameExpandArrow" -- points right; turned down when open
 local CLOSE = "\195\151" -- multiplication sign
 local TITLE_HEIGHT = 24
+local HANDHOLD = 120 -- how much of a window's title bar always stays on screen
 
 -- Pieces are built once and pooled by their windows, so each one's theme registration is permanent.
 
@@ -77,8 +78,20 @@ local function Window(name, title, width, height)
 	frame:SetToplevel(true)
 	frame:SetMovable(true)
 	frame:SetClampedToScreen(true)
+	-- Only a handhold must stay on screen: the middle of the title bar. With the whole window
+	-- clamped, a drag stops dead at the screen's edge while the cursor goes on, and a tall window
+	-- hits the top and bottom almost at once. Call frame.fitClamp() again after a resize.
+	function frame.fitClamp()
+		if not frame.SetClampRectInsets then return end
+		local w, h = frame:GetWidth() or width, frame:GetHeight() or height
+		local side = math.max(0, (w - HANDHOLD) / 2)
+		frame:SetClampRectInsets(side, -side, 0, math.max(0, h - TITLE_HEIGHT))
+	end
+	frame.fitClamp()
 	frame:EnableMouse(true)
 	tinsert(UISpecialFrames, name)
+	-- Never register with the client's RegisterGameMenuEscHandler: an addon's entry taints the
+	-- list of Escape handlers, and the game then blocks its own SpellStopCasting on every press.
 
 	-- under the theme's art: its average color, so the text is readable before the art loads
 	local base = frame:CreateTexture(nil, "BACKGROUND", nil, -8)
@@ -289,7 +302,6 @@ local function Check(parent, label, note, onClick)
 	Themes.Register(Paint)
 	return check
 end
-
 
 --[[ Chips, bars, headers, the theme picker ]]--
 
@@ -561,11 +573,129 @@ local function ThemePicker(parent, width, onPick)
 	return picker
 end
 
+-- A dropdown for a setting with a few named values, built to look like the theme picker: one
+-- button showing the value in use and an arrow, which drops the list of every value over what is
+-- under it. onPick(index) is called with the choice; SetValue(index) shows which one is in use.
+local function Dropdown(parent, width, labels, onPick)
+	local picker = CreateFrame("Button", nil, parent, "BackdropTemplate")
+	picker:SetSize(width, PICKER_HEIGHT)
+	local name = Font(picker, "GameFontHighlight")
+	name:SetPoint("LEFT", 8, 0)
+	local arrow = picker:CreateTexture(nil, "ARTWORK")
+	arrow:SetSize(12, 12)
+	arrow:SetPoint("RIGHT", -7, 0)
+	arrow:SetTexture(CHEVRON)
+
+	local list = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
+	list:SetFrameStrata("DIALOG") -- above the window, which is HIGH
+	list:SetToplevel(true)
+	list:EnableMouse(true)
+	list:SetPoint("TOPLEFT", picker, "BOTTOMLEFT", 0, -2)
+	list:SetWidth(width)
+	list:SetHeight(#labels * PICK_ROW + 6)
+	list:Hide()
+
+	local value = 1
+	local hover = false
+	local function Paint()
+		local open = list:IsShown()
+		FlatBackdrop(picker, "BUTTON_BG", (hover or open) and "ACCENT" or "BUTTON_EDGE")
+		name:SetText(labels[value])
+		Ink(name, "TEXT")
+		Tint(arrow, (hover or open) and "ACCENT" or "MUTED")
+		arrow:SetRotation(open and math.pi / 2 or -math.pi / 2) -- down when shut, up when open
+	end
+
+	local rows = {}
+	for i, text in ipairs(labels) do
+		local row = CreateFrame("Button", nil, list)
+		row:SetHeight(PICK_ROW)
+		row:SetPoint("TOPLEFT", 3, -3 - (i - 1) * PICK_ROW)
+		row:SetPoint("TOPRIGHT", -3, -3 - (i - 1) * PICK_ROW)
+		local glow = row:CreateTexture(nil, "BACKGROUND")
+		glow:SetAllPoints()
+		glow:Hide()
+		local label = Font(row, "GameFontHighlightSmall")
+		label:SetPoint("LEFT", 5, 0)
+		label:SetText(text)
+		local tick = row:CreateTexture(nil, "ARTWORK")
+		tick:SetSize(14, 14)
+		tick:SetPoint("RIGHT", -5, 0)
+		tick:SetTexture(CHECK)
+
+		local rowHover = false
+		local function PaintRow()
+			local current = value == i
+			Fill(glow, "ROW_HOVER")
+			glow:SetShown(rowHover)
+			Ink(label, (current or rowHover) and "TEXT" or "MUTED")
+			Tint(tick, "ACCENT")
+			tick:SetShown(current)
+		end
+		row:SetScript("OnEnter", Safe("dropdown", function() rowHover = true; PaintRow() end))
+		row:SetScript("OnLeave", Safe("dropdown", function() rowHover = false; PaintRow() end))
+		row:SetScript("OnClick", Safe("dropdown", function()
+			list:Hide()
+			onPick(i)
+		end))
+		row.label = label -- our own frame: a field here taints nothing
+		rows[i] = PaintRow
+	end
+
+	local function PaintList()
+		FlatBackdrop(list, "DRAWER_BG", "ACCENT")
+		for _, paintRow in ipairs(rows) do
+			paintRow()
+		end
+	end
+
+	picker:SetScript("OnClick", Safe("dropdown", function()
+		list:SetShown(not list:IsShown())
+	end))
+	picker:SetScript("OnEnter", Safe("dropdown", function() hover = true; Paint() end))
+	picker:SetScript("OnLeave", Safe("dropdown", function() hover = false; Paint() end))
+	-- the list never outlives its button: closing the page, the drawer or the window shuts it
+	picker:SetScript("OnHide", Safe("dropdown", function() list:Hide() end))
+	-- a click anywhere else shuts it, like the game's own dropdowns (where the client has the event)
+	local hearsClicks = pcall(list.RegisterEvent, list, "GLOBAL_MOUSE_DOWN")
+	if hearsClicks then
+		list:UnregisterEvent("GLOBAL_MOUSE_DOWN")
+	end
+	list:SetScript("OnEvent", Safe("dropdown", function(self)
+		if not (self:IsMouseOver() or picker:IsMouseOver()) then
+			self:Hide()
+		end
+	end))
+	list:SetScript("OnShow", Safe("dropdown", function(self)
+		if hearsClicks then self:RegisterEvent("GLOBAL_MOUSE_DOWN") end
+		PaintList()
+		Paint()
+	end))
+	list:SetScript("OnHide", Safe("dropdown", function(self)
+		if hearsClicks then self:UnregisterEvent("GLOBAL_MOUSE_DOWN") end
+		Paint()
+	end))
+
+	function picker.SetValue(_, index)
+		value = labels[index] and index or 1
+		Paint()
+		PaintList()
+	end
+
+	Themes.Register(function()
+		Paint()
+		PaintList()
+	end)
+	picker.menu, picker.value = list, name
+	return picker
+end
+
 ns.Skin = {
 	TITLE_HEIGHT = TITLE_HEIGHT,
 	Window = Window,
 	IconButton = IconButton,
 	Check = Check,
+	Dropdown = Dropdown,
 	Chip = Chip,
 	Bar = Bar,
 	Header = Header,

@@ -58,6 +58,14 @@ hand-picked list (below).
   well. The addon never moves or resizes anything of Questie's.
 - An item used by two quests shows both numbers (`3/7`); more than two shows a
   trailing `+`.
+- The numbers on items can be switched off (the "On your items" setting, or
+  `/why bags`). An item for a quest in the log then carries no stamp at all:
+  never a mark in the number's place. The quest log, the checklist and the
+  tooltip still show the number. Marks on other items are a separate switch
+  and stay as they are.
+- Numbers and marks on items come in three sizes: small, normal (the default)
+  and large (the "Size on items" dropdown, or `/why size <name>`). The size
+  changes how a stamp is drawn, never which stamp an item gets.
 - Numbers are not freed during the first seconds after login, when the client
   may report an incomplete quest log.
 

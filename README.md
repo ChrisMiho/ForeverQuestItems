@@ -64,8 +64,12 @@ Drag the grip in the bottom-right corner to resize the window (the drawer's
 corner has one too while it is out). The size is saved per character.
 
 Two buttons in the title bar open a drawer on the window's right side. The
-book shows what the marks mean. The gear shows the settings: the theme, then
-every option as a tick box with a line on what it does. Press the same button
+book shows what the marks mean. The gear shows the settings: the theme, the
+size of the numbers and marks on your items (small, normal or large), then
+every option as a tick box with a line on what it does. "On your items" turns
+the quest numbers in your bags and bank off, for when the checklist is enough.
+The page fits the window without scrolling unless you have made the window
+shorter. Press the same button
 again to close the drawer.
 
 ### Themes
@@ -89,6 +93,8 @@ button is in the addon list next to the minimap.
 | `/why guide` | Opens the checklist with what the marks mean in the drawer. |
 | `/why options` | Opens the checklist with the settings and themes in the drawer. |
 | `/why minimap` | Toggles the minimap button. |
+| `/why bags` | Toggles the quest numbers on the items in your bags and bank. The marks stay. |
+| `/why size small` | Draws the numbers and marks on your items small. Also `normal` and `large`. |
 | `/why questlog` | Toggles the numbers in the quest log. |
 | `/why tracker` | Toggles the numbers on Questie's tracker. |
 | `/why unknown` | Toggles the marks on quest items that match no quest in your log. |

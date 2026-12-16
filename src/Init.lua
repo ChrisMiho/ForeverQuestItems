@@ -15,10 +15,10 @@ local HookBlizzard, ScanBank, WarnLeftInBank = ns.HookBlizzard, ns.ScanBank, ns.
 local BANK_ICON, HookQuestLog, HookTooltip = ns.BANK_ICON, ns.HookQuestLog, ns.HookTooltip
 local HookQuestieTracker = ns.HookQuestieTracker
 local CreateMinimapButton, OpenWindow = ns.CreateMinimapButton, ns.OpenWindow
-local SetOption, ShowDump = ns.SetOption, ns.ShowDump
+local SetOption, SetSize, ShowDump = ns.SetOption, ns.SetSize, ns.ShowDump
 
 -- What this release brings, for the "Updated to" line at login. Update it every release.
-local WHATS_NEW = "a new themed checklist"
+local WHATS_NEW = "the settings can now hide the numbers on your items, or change their size"
 
 local oldSave -- a save from before seenVersion existed (1.2.0 and earlier): the player is updating
 
@@ -45,6 +45,17 @@ SlashCmdList.WHYDOIHAVETHISITEM = Safe("slash command", function(msg)
 		OpenWindow("guide")
 	elseif msg == "options" or msg == "config" or msg == "settings" then
 		OpenWindow("settings")
+	elseif msg == "bags" or msg == "items" then
+		Toggle("bags", "Numbers on your items")
+	elseif msg == "size" or msg:find("^size ") then
+		local size = msg:match("^size%s+(%a+)$")
+		if size == "medium" or size == "default" then size = "normal" end
+		if size == "big" then size = "large" end
+		if size and SetSize(size) then
+			print(PREFIX .. "Numbers and marks on your items: " .. size .. ".")
+		else
+			print(PREFIX .. "Type /why size small, /why size normal or /why size large.")
+		end
 	elseif msg == "tracker" or msg == "questie" then
 		Toggle("tracker", "Numbers on Questie's tracker")
 	elseif msg == "swap" then -- an old command: /why used to open the guide or the checklist
@@ -71,6 +82,8 @@ SlashCmdList.WHYDOIHAVETHISITEM = Safe("slash command", function(msg)
 		print("   /why guide: the checklist, with what the marks mean beside it")
 		print("   /why options: the checklist, with every setting and the themes beside it")
 		print("   /why minimap: show or hide the minimap button")
+		print("   /why bags: show or hide the quest numbers on your items")
+		print("   /why size small, normal or large: the size of the numbers and marks on your items")
 		print("   /why questlog: show or hide numbers in the quest log (" .. BANK_ICON
 			.. " means one of its items is in your bank)")
 		print("   /why tracker: show or hide numbers on Questie's tracker")
@@ -115,7 +128,7 @@ function handlers.ADDON_LOADED(name)
 		end
 		for key, value in pairs({
 			unknown = true, warn = true, questlog = true, debug = false, minimap = true,
-			tracker = true, theme = "parchment",
+			tracker = true, theme = "parchment", bags = true, size = "normal",
 		}) do
 			if saved.opts[key] == nil then
 				saved.opts[key] = value

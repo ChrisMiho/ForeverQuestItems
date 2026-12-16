@@ -5,6 +5,21 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-16
+
+Two settings for the stamps on your items: hide the quest numbers, or draw numbers and marks smaller or larger.
+
+### Added
+- Settings: "On your items" under Numbers turns the quest numbers on your bag and bank items off or on (`/why bags`). With them off, the checklist, the quest log and the tooltip still say which quest an item is for, and the marks on leftover items stay.
+- Settings: "Size on items", a dropdown under the theme, draws the numbers and marks on your items small, normal or large (`/why size small`, `/why size normal`, `/why size large`). Saved per character.
+
+### Changed
+- Settings: the "Bank" heading is now "Reminder" and "Shortcuts" is now "Minimap", with the tick boxes reworded to match.
+- A window that was never resized is 80 pixels taller, so the whole settings page fits without scrolling.
+
+### Fixed
+- Dragging the window by its title bar: the window no longer stops at the edge of the screen while the cursor moves on. It can now slide partly off screen; the middle of its title bar always stays reachable.
+
 ## [1.4.0] - 2026-12-15
 
 A resizable window, and a stricter rule for the red X: no "safe to destroy" without a finished quest.

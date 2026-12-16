@@ -47,13 +47,15 @@ Type `/why`, or click the gold question mark on your minimap. That opens the che
 
 ![The checklist: quests by zone, with progress and where to find items](https://raw.githubusercontent.com/ChrisMiho/WhyDoIHaveThisItem/main/curseforge/images/04-checklist.png)
 
-Two buttons in the title bar open a drawer on the window's side. The book shows what every mark means. The gear shows the settings: tick boxes, each with a line on what it does, and five themes (Parchment, Stone, Night, Horde and Alliance). The marks look the same in every theme. Drag the title bar to move the window and the corner grip to resize it; it keeps its place and size.
+Two buttons in the title bar open a drawer on the window's side. The book shows what every mark means. The gear shows the settings: five themes (Parchment, Stone, Night, Horde and Alliance), the size of the numbers and marks on your items (small, normal or large), and tick boxes, each with a line on what it does. One of them turns the quest numbers on your items off, for when the checklist is enough. The marks look the same in every theme. Drag the title bar to move the window and the corner grip to resize it; it keeps its place and size.
 
 | Command | What it does |
 |---|---|
 | `/why` | The checklist. |
 | `/why guide` | The checklist, with what the marks mean beside it. |
 | `/why options` | The checklist, with the settings and themes beside it. |
+| `/why bags` | Shows or hides the quest numbers on your items. |
+| `/why size small` | Draws the numbers and marks on your items small. Also `normal` and `large`. |
 | `/why help` | Every command. |
 
 ## What you need

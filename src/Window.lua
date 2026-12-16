@@ -14,8 +14,9 @@ local IsMarkable, KnownReport, MARKS, MARK_ORDER = ns.IsMarkable, ns.KnownReport
 local Lookup, CountBags, RefreshButtons = ns.Lookup, ns.CountBags, ns.RefreshButtons
 local BANK_ICON, StampQuestLog, RefreshQuestieTracker = ns.BANK_ICON, ns.StampQuestLog, ns.RefreshQuestieTracker
 local Color, Tag, Skin, Themes = ns.Color, ns.Tag, ns.Skin, ns.Themes
+local SIZE_ORDER, StampSize = ns.SIZE_ORDER, ns.StampSize
 
-local WIDTH, HEIGHT = 460, 480 -- the window's size until it is resized
+local WIDTH, HEIGHT = 460, 560 -- the window's size until it is resized; the settings page fits this height
 local MIN_WIDTH, MIN_HEIGHT = 360, 240
 local MAX_WIDTH, MAX_HEIGHT = 1000, 1100
 local GRIP = "Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-" -- -Up, -Down, -Highlight
@@ -189,24 +190,50 @@ local function SetOption(key, value)
 	end
 end
 
+-- The size of the numbers and marks on items: "small", "normal" or "large". Anything else is refused.
+local function SetSize(size)
+	if not tContains(SIZE_ORDER, size) then return false end
+	ns.db.opts.size = size
+	RefreshButtons()
+	if RefreshSettings then
+		RefreshSettings()
+	end
+	return true
+end
+
 -- Every option, in the order the settings page shows them: a heading, then { key, label, what it does }.
+local TRACKER_NOTE = "On each quest you track."
 local OPTIONS = {
 	{ "Numbers",
+		{ "bags", "On your items", "In your bags and bank." },
 		{ "questlog", "In the quest log", "Beside each quest's title." },
-		{ "tracker", "On Questie's tracker", "On each quest you track." } },
+		{ "tracker", "On Questie's tracker", TRACKER_NOTE } },
 	{ "Marks",
 		{ "unknown", "On other quest items", "Items no quest in your log uses." } },
-	{ "Bank",
-		{ "warn", "Reminder in chat", "Says which ones you left there." } },
-	{ "Shortcuts",
-		{ "minimap", "Minimap button", "Right-click it for the settings." } },
+	{ "Reminder",
+		{ "warn", "Items left in the bank", "Says in chat which ones." } },
+	{ "Minimap",
+		{ "minimap", "Show the button", "Right-click it for the settings." } },
 }
 local NO_TRACKER = "Needs Questie's tracker."
+local SIZE_LABEL = { small = "Small", normal = "Normal", large = "Large" }
 
 local function BuildSettings(parent)
 	local y = Heading(parent, "Theme", -4)
 	local picker = Skin.ThemePicker(parent, PAGE_WIDTH, Themes.Set)
 	picker:SetPoint("TOPLEFT", 0, y)
+	y = y - Skin.PICKER_HEIGHT - 12
+
+	-- the size of the stamps: a dropdown like the theme's, right under it
+	y = Heading(parent, "Size on items", y)
+	local labels = {}
+	for i, size in ipairs(SIZE_ORDER) do
+		labels[i] = SIZE_LABEL[size]
+	end
+	local sizes = Skin.Dropdown(parent, PAGE_WIDTH, labels, function(i)
+		SetSize(SIZE_ORDER[i])
+	end)
+	sizes:SetPoint("TOPLEFT", 0, y)
 	y = y - Skin.PICKER_HEIGHT - 12
 
 	local checks = {}
@@ -233,7 +260,10 @@ local function BuildSettings(parent)
 		-- nothing to number without Questie's tracker: show the option, but grayed out
 		local hasTracker = status.questieTracker and true or false
 		checks.tracker:SetEnabled(hasTracker)
-		checks.tracker.note:SetText(hasTracker and OPTIONS[1][3][3] or NO_TRACKER)
+		checks.tracker.note:SetText(hasTracker and TRACKER_NOTE or NO_TRACKER)
+		for i, size in ipairs(SIZE_ORDER) do
+			if size == StampSize() then sizes:SetValue(i) end
+		end
 	end
 	return -y + 8
 end
@@ -489,6 +519,7 @@ end
 local function PlaceWindow()
 	local saved = ns.db.window
 	frame:SetSize(Clamp(saved.width, MIN_WIDTH, MAX_WIDTH, WIDTH), Clamp(saved.height, MIN_HEIGHT, MAX_HEIGHT, HEIGHT))
+	frame.fitClamp()
 	if type(saved.point) == "string" and tonumber(saved.x) and tonumber(saved.y) then
 		frame:ClearAllPoints()
 		frame:SetPoint(saved.point, UIParent, type(saved.relativePoint) == "string" and saved.relativePoint or saved.point,
@@ -525,6 +556,7 @@ local function BuildWindow()
 	-- a resize re-lays the rows only when the width changes; a taller window just scrolls less
 	local lastWidth = ListWidth()
 	f:SetScript("OnSizeChanged", Safe("window resize", function()
+		f.fitClamp()
 		local width = ListWidth()
 		if width ~= lastWidth then
 			lastWidth = width
@@ -742,6 +774,7 @@ end
 ns.OpenWindow = OpenWindow
 ns.RefreshList = RefreshList
 ns.SetOption = SetOption
+ns.SetSize = SetSize
 ns.ShowDump = ShowDump
 ns.CreateMinimapButton = CreateMinimapButton
 ns.DrawerPage = function() return page end -- for the tests
