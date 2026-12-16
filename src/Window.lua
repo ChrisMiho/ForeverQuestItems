@@ -16,7 +16,7 @@ local BANK_ICON, StampQuestLog, RefreshQuestieTracker = ns.BANK_ICON, ns.StampQu
 local Color, Tag, Skin, Themes = ns.Color, ns.Tag, ns.Skin, ns.Themes
 local SIZE_ORDER, StampSize, DestroyedLine = ns.SIZE_ORDER, ns.StampSize, ns.DestroyedLine
 
-local WIDTH, HEIGHT = 460, 560 -- the window's size until it is resized; the settings page fits this height
+local WIDTH, HEIGHT = 460, 600 -- the window's size until it is resized; the settings page fits this height
 local MIN_WIDTH, MIN_HEIGHT = 360, 240
 local MAX_WIDTH, MAX_HEIGHT = 1000, 1100
 local GRIP = "Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-" -- -Up, -Down, -Highlight
@@ -210,8 +210,9 @@ local OPTIONS = {
 		{ "tracker", "On Questie's tracker", TRACKER_NOTE } },
 	{ "Marks",
 		{ "unknown", "On other quest items", "Items no quest in your log uses." } },
-	{ "Reminder",
-		{ "warn", "Items left in the bank", "Says in chat which ones." } },
+	{ "Chat",
+		{ "welcome", "Welcome line at login", "The addon's name and version." },
+		{ "warn", "Items left in the bank", "Says which ones when you close it." } },
 	{ "Minimap",
 		{ "minimap", "Show the button", "Right-click it for the settings." } },
 }

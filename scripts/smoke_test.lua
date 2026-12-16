@@ -108,7 +108,7 @@ SlashCmdList.WHYDOIHAVETHISITEM("guide")
 local windowOk = listFirst and closes and guideOut and not shown("WhyDoIHaveThisItemFrame")
 if not windowOk then failed = failed + 1 end
 realprint((windowOk and "ok  " or "FAIL") .. " /why opens the checklist, /why guide the guide drawer, and each closes again")
--- the settings page: six tick boxes (the second is the quest log), and a click on one changes the setting
+-- the settings page: seven tick boxes (the second is the quest log), and a click on one changes the setting
 SlashCmdList.WHYDOIHAVETHISITEM("options")
 local settingsOut = shown("WhyDoIHaveThisItemDrawer") and ns.DrawerPage() == "settings"
 local tickBoxes = {}
@@ -117,7 +117,7 @@ for _, f in ipairs(frames) do
 end
 WhyDoIHaveThisItemDB.opts.questlog = false
 if tickBoxes[2] then tickBoxes[2]._scripts.OnClick(tickBoxes[2]) end -- the mock box always reads as ticked
-local optionsOk = settingsOut and #tickBoxes == 6 and WhyDoIHaveThisItemDB.opts.questlog == true
+local optionsOk = settingsOut and #tickBoxes == 7 and WhyDoIHaveThisItemDB.opts.questlog == true
 SlashCmdList.WHYDOIHAVETHISITEM("options")
 optionsOk = optionsOk and not shown("WhyDoIHaveThisItemFrame")
 if not optionsOk then failed = failed + 1 end
@@ -141,7 +141,7 @@ for _, id in ipairs({ 509, 510, 511, 512 }) do
 	GameTooltip._scripts.OnTooltipSetItem(GameTooltip)
 	realprint("tooltip " .. id .. ":  ", strip(table.concat(rawget(GameTooltip, "_lines") or { "(nothing)" }, " / ")))
 end
-for _, cmd in ipairs({ "", "", "guide", "guide", "list", "list", "options", "settings", "settings", "swap", "checklist", "checklist", "dump", "help", "unknown", "unknown", "warn", "questlog", "minimap", "debug", "reset", "nonsense" }) do
+for _, cmd in ipairs({ "", "", "guide", "guide", "list", "list", "options", "settings", "settings", "swap", "checklist", "checklist", "dump", "help", "unknown", "unknown", "warn", "welcome", "welcome", "questlog", "minimap", "debug", "reset", "nonsense" }) do
 	SlashCmdList.WHYDOIHAVETHISITEM(cmd)
 end
 WhyDoIHaveThisItem_OnAddonCompartmentClick(nil, "LeftButton")

@@ -102,6 +102,7 @@ button is in the addon list next to the minimap.
 | `/why tracker` | Toggles the numbers on Questie's tracker. |
 | `/why unknown` | Toggles the marks on quest items that match no quest in your log. |
 | `/why warn` | Toggles the reminder when you close the bank. |
+| `/why welcome` | Toggles the welcome line in chat at login. |
 | `/why debug` | Toggles debug messages in chat. |
 | `/why dump` | Opens a window with the addon's state and debug log, to copy into a bug report. |
 | `/why reset` | Renumbers every quest from 1. |

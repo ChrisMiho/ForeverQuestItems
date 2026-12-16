@@ -6,7 +6,7 @@
 
 local ADDON, ns = ...
 
-local PREFIX = "|cffffd100Why?|r "
+local PREFIX = "|cff40c8ffWhy?|r " -- blue: most addons tag their chat lines in gold
 
 -- The packager stamps the git tag into the TOC; a plain copy of the repo still has the token.
 local VERSION = C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(ADDON, "Version")

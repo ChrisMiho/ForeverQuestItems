@@ -5,6 +5,14 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- A welcome line in chat at every login: the addon's name, its version and "Type /why to get started". Turn it off with "Welcome line at login" in the settings, or `/why welcome`. The first login after an update still shows what the update brings instead, now opening with the addon's full name.
+
+### Changed
+- Chat: the addon's name and its `Why?` tag are now blue instead of gold, so its lines stand apart from other addons'.
+- Settings: the "Reminder" heading is now "Chat", and holds the welcome line and the bank reminder.
+- A window that was never resized is 40 pixels taller, so the settings page still fits without scrolling.
+
 ## [1.6.0] - 2026-12-16
 
 The checklist crosses out quest items you have used up, and the addon keeps a record of the quest items you destroy.

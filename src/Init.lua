@@ -21,6 +21,8 @@ local SetOption, SetSize, ShowDump = ns.SetOption, ns.SetSize, ns.ShowDump
 -- What this release brings, for the "Updated to" line at login. Update it every release.
 local WHATS_NEW = "the checklist now crosses out quest items you have used up"
 
+local TITLE = "|cff40c8ffWhy Do I Have This Item?|r" -- the welcome line says the full name, in the tag's blue
+
 local oldSave -- a save from before seenVersion existed (1.2.0 and earlier): the player is updating
 
 
@@ -65,6 +67,8 @@ SlashCmdList.WHYDOIHAVETHISITEM = Safe("slash command", function(msg)
 		Toggle("unknown", "Marks on items with no quest in your log")
 	elseif msg == "warn" then
 		Toggle("warn", "Reminder when quest items stay in the bank")
+	elseif msg == "welcome" then
+		Toggle("welcome", "Welcome line at login")
 	elseif msg == "questlog" or msg == "log" then
 		Toggle("questlog", "Numbers in the quest log")
 	elseif msg == "minimap" then
@@ -90,6 +94,7 @@ SlashCmdList.WHYDOIHAVETHISITEM = Safe("slash command", function(msg)
 		print("   /why tracker: show or hide numbers on Questie's tracker")
 		print("   /why unknown: show or hide marks on items with no quest in your log")
 		print("   /why warn: turn the bank reminder on or off")
+		print("   /why welcome: turn the welcome line at login on or off")
 		print("   /why debug: show or hide debug messages in chat")
 		print("   /why dump: open the debug log, to copy when reporting a problem")
 		print("   /why reset: number every quest again from 1")
@@ -130,7 +135,7 @@ function handlers.ADDON_LOADED(name)
 		end
 		for key, value in pairs({
 			unknown = true, warn = true, questlog = true, debug = false, minimap = true,
-			tracker = true, theme = "parchment", bags = true, size = "normal",
+			tracker = true, theme = "parchment", bags = true, size = "normal", welcome = true,
 		}) do
 			if saved.opts[key] == nil then
 				saved.opts[key] = value
@@ -165,11 +170,12 @@ function handlers.PLAYER_LOGIN()
 	if not status.bagnon then
 		Log("Bagnon not found, only the default bags get numbers")
 	end
+	-- one line at most: what is new after an update, the welcome otherwise (a first install included)
 	local seen = ns.db.seenVersion
-	if type(seen) ~= "string" and not oldSave then
-		print(PREFIX .. "Ready. Type |cffffffff/why|r to see your quest items.")
-	elseif seen ~= VERSION then
-		print(PREFIX .. "Updated to " .. VERSION .. ": " .. WHATS_NEW .. ". Type |cffffffff/why|r to open it.")
+	if seen ~= VERSION and (type(seen) == "string" or oldSave) then
+		print(TITLE .. " Updated to " .. VERSION .. ": " .. WHATS_NEW .. ". Type |cffffffff/why|r to open it.")
+	elseif ns.db.opts.welcome then
+		print(TITLE .. " " .. VERSION .. " \194\183 Type |cffffffff/why|r to get started.")
 	end
 	ns.db.seenVersion = VERSION
 end
