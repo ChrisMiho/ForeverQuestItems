@@ -267,7 +267,7 @@ def draw_list(layer, theme, s, zones, loose=()):
     """RenderChecklist: zone headers, quests, items, then the leftover items by mark.
 
     zones: [{name, summary, collapsed, quests: [{n, title, ready, bare, pin, items: [
-               {icon, name, have, need, bank, bags, source, quality, pin, source_pin}]}]}]
+               {icon, name, have, need, bank, bags, used, source, quality, pin, source_pin}]}]}]
     loose: [{mark: (symbol, color), name, summary, pin}]   (drawn folded)
     Returns {pin: y in pixels} and the height the rows take, in pixels.
     """
@@ -296,7 +296,15 @@ def draw_list(layer, theme, s, zones, loose=()):
         edge = item.get("quality") or c["DIVIDER"]
         draw.rectangle((round((INDENT - 1) * s), round(cy - 9 * s), round((INDENT + 17) * s), round(cy + 9 * s)), fill=edge)
         size = round(16 * s)
-        layer.paste(item_icon(item["icon"], size), (round(INDENT * s), round(cy - size / 2)))
+        used = item.get("used")  # held for this quest and used up since: faded, crossed out
+        icon_box = (round(INDENT * s), round(cy - size / 2))
+        icon = item_icon(item["icon"], size)
+        if used:
+            icon = icon.convert("L").convert("RGB")
+        layer.paste(icon, icon_box)
+        if used:  # the border and the icon at USED_ALPHA over the window
+            blend(layer, (round((INDENT - 1) * s), round(cy - 9 * s), round((INDENT + 17) * s), round(cy + 9 * s)),
+                  c["BG"], 0.55)
         right = width - PAD
         if item.get("bank"):
             chip(layer, s, right * s, cy, [("%d in bank" % item["bank"], BANK_RED)], anchor="right", fnt=f10)
@@ -315,8 +323,11 @@ def draw_list(layer, theme, s, zones, loose=()):
         elif item.get("bags"):
             ink(draw, (right * s, cy), "%d in bags" % item["bags"], f10, c["TEXT"], anchor="rm")
         elif not item.get("bank"):
-            ink(draw, (right * s, cy), "none yet", f10, c["MUTED"], anchor="rm")
-        ink(draw, (TEXT_X * s, cy), fit(draw, item["name"], f12, (name_right - TEXT_X) * s), f12, c["TEXT"])
+            ink(draw, (right * s, cy), "used" if used else "none yet", f10, c["MUTED"], anchor="rm")
+        name = fit(draw, item["name"], f12, (name_right - TEXT_X) * s)
+        ink(draw, (TEXT_X * s, cy), name, f12, c["MUTED" if used else "TEXT"])
+        if used:
+            blend(layer, (TEXT_X * s, cy, TEXT_X * s + draw.textlength(name, font=f12), cy + max(1, round(s))), c["MUTED"])
 
     y = 4
     for zone in zones:
@@ -479,6 +490,7 @@ LOVE_POTION = {"n": 1, "title": "The Love Potion", "pin": "quest", "items": [
     {"icon": "gromsblood", "name": "Gromsblood", "have": 2, "need": 4,
      "source": "Razorlash, Maraudon", "source_pin": "source"},
     {"icon": "nagmaras-filled-vial", "name": "Nagmara's Filled Vial", "have": 0, "need": 1, "bank": 1, "pin": "bank"},
+    {"icon": "nagmaras-vial", "name": "Nagmara's Vial", "used": True, "pin": "used"},
 ]}
 ROYAL_RESCUE = {"n": 3, "title": "The Royal Rescue", "ready": True}
 
@@ -553,7 +565,7 @@ def image_checklist():
     ]
     # CurseForge shows these images at about half size: the window is drawn at twice the game's
     scale = 2
-    window, mask, pins = draw_window(load_themes()["parchment"], scale, 430, 386, zones, loose)
+    window, mask, pins = draw_window(load_themes()["parchment"], scale, 430, 406, zones, loose)
     x, y = W - 60 - window.width, 64
     place(image, window, mask, (x, y))
     draw = ImageDraw.Draw(image)
@@ -563,14 +575,15 @@ def image_checklist():
         ("progress", "Progress on every item", "A bar and a count. Ready quests say so."),
         ("source", "Where to get what's missing", "What drops or sells it, and the zone."),
         ("bank", "What you left in the bank", "A red tag on the item."),
+        ("used", "What you already used", "Crossed out, so the next step stands out."),
         ("loose", "Leftovers, sorted by mark", "Destroy, keep or no data."),
     ]
-    top = 226
+    top = 214
     for index, (name, title, text) in enumerate(points + [(None, "Guide and settings", "The book and the gear, top right.")]):
         pin(draw, (92, top + 24), index + 1, radius=22)
         draw.text((134, top - 4), title, font=font(35, bold=True), fill=TEXT)
         draw.text((134, top + 46), text, font=font(26), fill=MUTED)
-        top += 106
+        top += 93
         if name:
             pin(draw, (x - 2, y + pins[name]), index + 1, radius=17)
         else:  # the two buttons in the title bar

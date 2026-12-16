@@ -5,6 +5,10 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-16
+
+The checklist crosses out quest items you have used up, and the addon keeps a record of the quest items you destroy.
+
 ### Added
 - Checklist: an item a quest gave you that you have used up (an empty vial you filled) is crossed out and says "used", so the row beside it reads as the next step. It comes back if you hold the item again. This works for the item a quest hands you when you accept it, and for any other item the addon has seen in your bags; an item of the second kind that was used up before this update still says "none yet".
 - Checklist: if you destroy the last of such an item, its row says "destroyed" in red instead, and still says where to get another.

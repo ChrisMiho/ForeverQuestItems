@@ -19,7 +19,7 @@ local CreateMinimapButton, OpenWindow = ns.CreateMinimapButton, ns.OpenWindow
 local SetOption, SetSize, ShowDump = ns.SetOption, ns.SetSize, ns.ShowDump
 
 -- What this release brings, for the "Updated to" line at login. Update it every release.
-local WHATS_NEW = "the settings can now hide the numbers on your items, or change their size"
+local WHATS_NEW = "the checklist now crosses out quest items you have used up"
 
 local oldSave -- a save from before seenVersion existed (1.2.0 and earlier): the player is updating
 

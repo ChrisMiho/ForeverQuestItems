@@ -47,10 +47,11 @@ It opens the checklist: every quest in your log, grouped by zone, with the zone 
 - **Progress on every item**: a bar and a count like `9/15`, and "Ready to turn in" on a finished quest.
 - **Where to get what is missing**: what drops, holds or sells the item, and in which zone.
 - **What is in the bank**: a red "in bank" tag on the item, and a count in its zone's header.
+- **What you already used**: an empty vial you have filled is crossed out, so the next step stands out.
 - **Leftover quest items** come last, in one foldable section per mark.
 - **Hover over an item** for its tooltip, or shift-click it to link it in chat.
 
-![The checklist: every quest by zone, with progress, where to find items, and what is in the bank](https://raw.githubusercontent.com/ChrisMiho/WhyDoIHaveThisItem/main/curseforge/images/04-checklist.png?v=2)
+![The checklist: every quest by zone, with progress, where to find items, and what is in the bank](https://raw.githubusercontent.com/ChrisMiho/WhyDoIHaveThisItem/main/curseforge/images/04-checklist.png?v=3)
 
 Two buttons in the window's title bar open a drawer beside the checklist:
 
@@ -97,5 +98,7 @@ Parchment is the default theme. The marks and quest numbers keep their colors in
 That is the most useful report there is. Open an [issue on GitHub](https://github.com/ChrisMiho/WhyDoIHaveThisItem/issues) with the item's name and what it is for.
 
 If something looks broken, type `/why dump`, copy the text, and include it in the issue.
+
+The dump also lists the quest items you destroyed and what the addon showed on each, to catch a wrong `X`.
 
 Source and changelog: [github.com/ChrisMiho/WhyDoIHaveThisItem](https://github.com/ChrisMiho/WhyDoIHaveThisItem)
