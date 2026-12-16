@@ -1,1 +1,1 @@
-Shows which quest every quest item in your bags and bank is for, and which are safe to destroy.
+Numbers your quests and stamps each number on its items. Leftovers are marked destroy or keep.

@@ -21,7 +21,7 @@ is uploaded.
 | Game | World of Warcraft |
 | Project type | Addons |
 | Name | `Why Do I Have This Item?` |
-| Summary | the one line in `summary.txt` (100 characters) |
+| Summary | the one line in `summary.txt` (at most 100 characters) |
 | Main category | Quests & Leveling |
 | Additional categories | Bags & Inventory |
 | License | GNU General Public License version 3 (GPLv3) |
@@ -38,6 +38,11 @@ Upload `images/logo.png` (400 x 400).
 
 Switch the editor to Markdown and paste the whole of `description.md`.
 
+Its text is written to the page's column: 836 pixels of 16-pixel Lato, about
+105 characters. Every bullet and table cell fits on one line there, so nothing
+wraps to leave one word alone. Keep a new line under about 100 characters, and
+keep the first column of a table to one or two short words.
+
 Its five images load straight from this GitHub repository, so nothing has to
 be uploaded or linked by hand for the description. Two things follow from
 that:
@@ -46,6 +51,10 @@ that:
   on GitHub's `main` branch. A rebuilt image appears on CurseForge by itself
   once it is pushed, though it can take a few minutes for the old copy to
   expire.
+- **CurseForge keeps its own copy of each image.** If a rebuilt image does not
+  show up, raise the `?v=2` at the end of the image addresses in
+  `description.md` by one and paste the description again: a new address makes
+  CurseForge fetch the image afresh.
 - **The addresses contain the repository's name** (`ChrisMiho/WhyDoIHaveThisItem`).
   If the repository is renamed on GitHub, replace that name throughout
   `description.md` and here, and paste the description again.
