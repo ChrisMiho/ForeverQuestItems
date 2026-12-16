@@ -279,12 +279,40 @@ quest number: the marks mean the same in every theme.
   bank, where it comes from: what drops, holds or sells it, and the zone
   ("Wormwing Harpy +6 more, Mount Hyjal"). That is zone-level guidance from the
   quest database; putting it on the map is Questie's job.
+- **Used items are crossed out.** Some quests hand you an item that turns into
+  another (an empty vial you fill). The quest database lists both, but does not
+  say that one becomes the other. An item the quest's objectives do not count,
+  which you held while on the quest and now hold none of, gets a line through
+  its name, a faded icon and "used". It no longer says where it comes from, and
+  the quest no longer counts as needing items because of it. If it is in your
+  bags or bank again, the row is back to normal. An item you never held stays
+  "none yet": the addon remembers what it saw you hold, per character and per
+  quest. The one thing it takes on trust is the item the quest database says
+  the quest hands over when you accept it: being on the quest means you were
+  given it, so it counts as held even if the addon never saw it. An item that left your bags some other way (handed
+  to an NPC, taken by the quest) also reads as used.
+- **A destroyed item is not a used one.** When you destroy the last of such an
+  item, its row says "destroyed" in red, is not crossed out, and keeps saying
+  where the item comes from.
 - **Every quest is listed**, in number order, whether or not it has items. One
   with none says "No items to collect" under its title. The checklist is the
   player's whole quest log by zone, and a quest left out of it reads as lost.
 - **Quest items with no active quest** (items for no quest in your log) come last, under a plain label, with one
   collapsible section per mark (safe to destroy, each kind of keep, not sure,
   no data), so the kinds you do not care about can be folded away.
+
+### The record of destroyed items
+
+When the player destroys an item the addon says something about (a numbered
+quest item, or one that can carry a mark), the addon writes down the time, the
+item, how many, and what it was showing on that item at that moment: the quest
+number, or the mark and why. An `X` on an item the player later needed is a
+gap in the data, and this is how it is found. The last 50 are kept per
+character and printed in `/why dump`.
+
+The addon only records. It never blocks or warns on a destroy, never destroys
+anything itself, and sends nothing anywhere: the record reaches the author
+only when a player pastes a dump into a report.
 
 ### Wording
 

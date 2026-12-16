@@ -14,6 +14,7 @@ local AdoptBagnonBank, CountBags, HookBagnon = ns.AdoptBagnonBank, ns.CountBags,
 local HookBlizzard, ScanBank, WarnLeftInBank = ns.HookBlizzard, ns.ScanBank, ns.WarnLeftInBank
 local BANK_ICON, HookQuestLog, HookTooltip = ns.BANK_ICON, ns.HookQuestLog, ns.HookTooltip
 local HookQuestieTracker = ns.HookQuestieTracker
+local HookDestroy, NoteCursor, NoteHeld = ns.HookDestroy, ns.NoteCursor, ns.NoteHeld
 local CreateMinimapButton, OpenWindow = ns.CreateMinimapButton, ns.OpenWindow
 local SetOption, SetSize, ShowDump = ns.SetOption, ns.SetSize, ns.ShowDump
 
@@ -104,6 +105,7 @@ for _, event in ipairs({
 	"ADDON_LOADED", "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "GET_ITEM_INFO_RECEIVED",
 	"QUEST_LOG_UPDATE", "QUEST_ACCEPTED", "QUEST_REMOVED", "QUEST_TURNED_IN",
 	"BAG_UPDATE_DELAYED", "PLAYERBANKSLOTS_CHANGED", "BANKFRAME_OPENED", "BANKFRAME_CLOSED",
+	"CURSOR_CHANGED", "DELETE_ITEM_CONFIRM",
 }) do
 	-- an event this client lacks must not break the rest
 	if not pcall(frame.RegisterEvent, frame, event) then
@@ -121,7 +123,7 @@ function handlers.ADDON_LOADED(name)
 		oldSave = saved.seenVersion == nil
 			and ((type(saved.slots) == "table" and next(saved.slots) ~= nil)
 				or (type(saved.opts) == "table" and next(saved.opts) ~= nil))
-		for _, key in ipairs({ "slots", "bank", "opts", "log", "history", "collapsed", "window" }) do
+		for _, key in ipairs({ "slots", "bank", "opts", "log", "history", "collapsed", "window", "destroyed" }) do
 			if type(saved[key]) ~= "table" then
 				saved[key] = {}
 			end
@@ -158,6 +160,7 @@ function handlers.PLAYER_LOGIN()
 	HookTooltip()
 	HookQuestLog()
 	HookQuestieTracker()
+	HookDestroy()
 	CreateMinimapButton()
 	if not status.bagnon then
 		Log("Bagnon not found, only the default bags get numbers")
@@ -243,11 +246,17 @@ function handlers.BAG_UPDATE_DELAYED()
 	if ns.db then
 		RememberBags()
 		ScanBank()
+		NoteHeld()
 		ns.RefreshList()
 	end
 end
 
 handlers.PLAYERBANKSLOTS_CHANGED = handlers.BAG_UPDATE_DELAYED
+
+-- the item on the cursor is remembered, so a destroy can be recorded: the game does not say which item went
+handlers.CURSOR_CHANGED = NoteCursor
+
+handlers.DELETE_ITEM_CONFIRM = NoteCursor -- the Destroy prompt opens with the item still on the cursor
 
 function handlers.GET_ITEM_INFO_RECEIVED(itemID, success)
 	-- fires for every item any addon asks about: only react to the ones we were waiting for

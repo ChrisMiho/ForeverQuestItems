@@ -21,6 +21,9 @@ local NO_ITEMS = "No items to collect"
 local EMPTY = "No quests yet. Pick some up and their items show up here."
 local READY = "|cff7dff5aReady to turn in|r"
 local BANK = "|cffff5050%d in bank|r"
+local DESTROYED = "|cffff5050destroyed|r" -- in the bank chip's place: the last of it was destroyed by the player
+local USED = "used" -- a crossed-out item: held for this quest, used up since
+local USED_ALPHA = 0.45 -- its icon, faded
 local WAITING = { mark = "|cff999999" .. ELLIPSIS .. "|r", name = "Still checking" .. ELLIPSIS }
 
 -- The grid every row follows (x from the left edge, in pixels)
@@ -215,6 +218,10 @@ local function NewItem(parent)
 	row.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92) -- trim the icon's own frame
 	row.name = Font(row, "GameFontHighlight")
 	row.name:SetWordWrap(false)
+	row.strike = row:CreateTexture(nil, "OVERLAY") -- the line through a used item's name
+	row.strike:SetHeight(1)
+	row.strike:SetPoint("LEFT", row.name, "LEFT", 0, 0)
+	row.strike:Hide()
 	row.bar = Skin.Bar(row, BAR_W, BAR_H)
 	row.count = Font(row, "GameFontHighlightSmall")
 	row.count:SetWidth(COUNT_W)
@@ -230,6 +237,8 @@ local function NewItem(parent)
 		hover:SetColorTexture(r, g, b, 1)
 		Ink(row.name, row.nameSlot)
 		Ink(row.count, row.countSlot)
+		r, g, b = Themes.RGB("MUTED")
+		row.strike:SetColorTexture(r, g, b, 1)
 		if not row.quality then
 			r, g, b = Themes.RGB("DIVIDER")
 			row.border:SetVertexColor(r, g, b, 1)
@@ -376,9 +385,20 @@ local function PlaceItem(row, item, mark, bankColumn)
 		row.nameSlot = "MUTED"
 	end
 
+	local used = item.used and true or false
+	local fade = used and USED_ALPHA or 1
+	row.icon:SetDesaturated(used)
+	row.icon:SetAlpha(fade)
+	row.border:SetAlpha(fade)
+	if used then
+		row.nameSlot = "MUTED"
+	end
+
 	local right = -PAD
 	if (item.inBank or 0) > 0 then
 		SetChip(row.bank, BANK:format(item.inBank))
+	elseif item.destroyed then
+		SetChip(row.bank, DESTROYED)
 	else
 		row.bank:Hide()
 	end
@@ -402,7 +422,7 @@ local function PlaceItem(row, item, mark, bankColumn)
 		row.count:SetText("")
 		row.bar:Hide()
 	else
-		row.count:SetText("none yet")
+		row.count:SetText(used and USED or "none yet")
 		row.countSlot = "MUTED"
 		row.bar:Hide()
 	end
@@ -410,6 +430,14 @@ local function PlaceItem(row, item, mark, bankColumn)
 	row.name:ClearAllPoints()
 	row.name:SetPoint("LEFT", row, "LEFT", item.itemID and TEXT_X or INDENT, 0)
 	row.name:SetPoint("RIGHT", row, "RIGHT", nameRight, 0)
+	if used then -- as long as the name, or as the room the name has when it is cut short
+		local nameLeft = item.itemID and TEXT_X or INDENT
+		local room = row:GetWidth() + nameRight - nameLeft
+		row.strike:SetWidth(math.max(1, math.min(row.name:GetStringWidth(), room)))
+		row.strike:Show()
+	else
+		row.strike:Hide()
+	end
 	row.Paint()
 
 	-- a reused row under the cursor: its tooltip follows the item it now shows
@@ -444,7 +472,7 @@ end
 
 local function NeedsColumn(items)
 	for _, item in ipairs(items) do
-		if (item.inBank or 0) > 0 then return BANK_W end
+		if (item.inBank or 0) > 0 or item.destroyed then return BANK_W end
 	end
 	return 0
 end

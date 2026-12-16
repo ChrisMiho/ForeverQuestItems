@@ -14,7 +14,7 @@ local IsMarkable, KnownReport, MARKS, MARK_ORDER = ns.IsMarkable, ns.KnownReport
 local Lookup, CountBags, RefreshButtons = ns.Lookup, ns.CountBags, ns.RefreshButtons
 local BANK_ICON, StampQuestLog, RefreshQuestieTracker = ns.BANK_ICON, ns.StampQuestLog, ns.RefreshQuestieTracker
 local Color, Tag, Skin, Themes = ns.Color, ns.Tag, ns.Skin, ns.Themes
-local SIZE_ORDER, StampSize = ns.SIZE_ORDER, ns.StampSize
+local SIZE_ORDER, StampSize, DestroyedLine = ns.SIZE_ORDER, ns.StampSize, ns.DestroyedLine
 
 local WIDTH, HEIGHT = 460, 560 -- the window's size until it is resized; the settings page fits this height
 local MIN_WIDTH, MIN_HEIGHT = 360, 240
@@ -605,6 +605,16 @@ end
 
 --[[ Debug dump (text that can be selected and copied) ]]--
 
+-- the keys of a table of item IDs as "1,2,3"; a missing or damaged table is ""
+local function SortedKeys(t)
+	local keys = {}
+	for key in pairs(type(t) == "table" and t or {}) do
+		keys[#keys + 1] = tostring(key)
+	end
+	sort(keys)
+	return table.concat(keys, ",")
+end
+
 local function BuildDumpText()
 	local out = {}
 	local version, build, _, interface = GetBuildInfo()
@@ -651,8 +661,20 @@ local function BuildDumpText()
 			names[#names + 1] = name
 		end
 		sort(names)
-		out[#out + 1] = ("#%d quest %d [%s] %s | ids: %s | names: %s"):format(n, slot.id, tostring(slot.zone),
-			tostring(slot.title), table.concat(ids, ","), table.concat(names, "; "))
+		out[#out + 1] = ("#%d quest %d [%s] %s | ids: %s | names: %s | held: %s | destroyed: %s"):format(n, slot.id,
+			tostring(slot.zone), tostring(slot.title), table.concat(ids, ","), table.concat(names, "; "),
+			SortedKeys(slot.held), SortedKeys(slot.destroyed))
+	end
+
+	out[#out + 1] = ""
+	out[#out + 1] = "--- destroyed items (oldest first), and what the addon said about each ---"
+	for _, entry in ipairs(ns.db.destroyed) do
+		if type(entry) == "table" then
+			out[#out + 1] = DestroyedLine(entry)
+		end
+	end
+	if #ns.db.destroyed == 0 then
+		out[#out + 1] = "none recorded"
 	end
 
 	out[#out + 1] = ""

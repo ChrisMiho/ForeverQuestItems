@@ -91,7 +91,7 @@ end
 
 -- what the player is told instead of the raw handler name; anything unlisted is just "addon"
 local AREA = {
-	tooltip = "tooltip", ["Bagnon button"] = "bags", ["bag update"] = "bags",
+	tooltip = "tooltip", ["Bagnon button"] = "bags", ["bag update"] = "bags", ["destroyed item"] = "bags",
 	["bank button"] = "bank", ["bank panel"] = "bank", ["quest log"] = "quest log",
 	["checklist header"] = "checklist", ["checklist item"] = "checklist", header = "checklist", scroll = "checklist",
 	bar = "checklist",

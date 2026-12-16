@@ -350,7 +350,110 @@ local function WarnLeftInBank()
 end
 
 
+--[[ Destroyed items ]]--
+
+-- A record of what the player destroyed and what the addon was saying about it at that moment.
+-- An X on an item that was still needed is a gap in the data: this is how it gets found.
+-- The addon only records. It never blocks a destroy, and never destroys anything itself.
+
+local DESTROYED_LIMIT = 50
+
+local cursorItem, cursorHad, cursorGone -- the item last seen on the cursor, how many the player had, when it left
+
+local function Held(itemID)
+	return (CountBags()[itemID] or 0) + (ns.db.bank[itemID] or 0)
+end
+
+-- Called whenever the cursor may have changed: the game only says an item is destroyed, not which
+local function NoteCursor()
+	if not ns.db then return end
+	local kind, itemID
+	if GetCursorInfo then
+		kind, itemID = GetCursorInfo()
+	end
+	if not Secret(kind) and kind == "item" and type(itemID) == "number" and not Secret(itemID) then
+		if cursorItem ~= itemID or cursorGone then
+			cursorItem, cursorHad, cursorGone = itemID, Held(itemID), nil
+		end
+	elseif cursorItem and not cursorGone then
+		cursorGone = GetTime()
+	end
+end
+
+-- What the addon says about an item right now: its quests' numbers, or its mark
+local function Verdict(itemID)
+	local slots = Lookup(itemID)
+	if slots then
+		local spots, parts = {}, {}
+		for i, n in ipairs(slots) do
+			local slot = ns.db.slots[n]
+			spots[n] = slot and slot.id
+			parts[i] = ("#%d %s (quest %s)"):format(n, tostring(slot and slot.title), tostring(slot and slot.id))
+		end
+		return "number", table.concat(parts, ", "), ns.db.opts.bags and true or false, spots
+	end
+	if IsMarkable(itemID) then
+		local class = Classify(itemID)
+		return class.kind, class.states or "", ns.db.opts.unknown and MARKS[class.kind] ~= nil or false
+	end
+end
+
+-- One record as a line of text, for the log and /why dump
+local function DestroyedLine(entry)
+	return ("%s  %sx %s %s, %s left | it showed: %s%s%s"):format(tostring(entry.time),
+		entry.count and tostring(entry.count) or "?", tostring(entry.id), tostring(entry.name), tostring(entry.left),
+		entry.mark == "number" and "a quest number" or tostring(entry.mark),
+		entry.detail and entry.detail ~= "" and (" - " .. tostring(entry.detail)) or "",
+		entry.shown and "" or " (not drawn: that stamp is switched off, or was still loading)")
+end
+
+-- Runs after the game's DeleteCursorItem: the item that was on the cursor is gone
+local function OnDestroy()
+	NoteCursor()
+	local itemID, had = cursorItem, cursorHad or 0
+	local fresh = itemID and (not cursorGone or GetTime() - cursorGone < 1)
+	cursorItem, cursorHad, cursorGone = nil, nil, nil
+	if not fresh or not ns.db then return end
+
+	local mark, detail, shown, spots = Verdict(itemID)
+	if not mark then return end -- not an item this addon says anything about
+
+	-- the bags catch up a moment later: then it is known how many went, and whether any are left
+	ns.After(1.5, "destroyed item", function()
+		local left = Held(itemID)
+		local entry = {
+			time = date("%Y-%m-%d %H:%M"), id = itemID, name = ns.ItemName(itemID),
+			count = had > left and had - left or nil, left = left,
+			mark = mark, detail = detail, shown = shown,
+		}
+		local list = ns.db.destroyed
+		list[#list + 1] = entry
+		while #list > DESTROYED_LIMIT do
+			table.remove(list, 1)
+		end
+		Log("destroyed", DestroyedLine(entry))
+
+		if left == 0 and spots then
+			ns.NoteDestroyed(itemID, spots)
+		end
+		ns.RefreshList()
+	end)
+end
+
+local destroyHooked
+
+local function HookDestroy()
+	if destroyHooked or not DeleteCursorItem then return end
+	destroyHooked = true
+	hooksecurefunc("DeleteCursorItem", Safe("destroyed item", OnDestroy))
+	Log("destroyed items are recorded")
+end
+
+
 -- Shared with the other files
+ns.NoteCursor = NoteCursor
+ns.HookDestroy = HookDestroy
+ns.DestroyedLine = DestroyedLine
 ns.RefreshButtons = RefreshButtons
 ns.SIZE_ORDER = SIZE_ORDER
 ns.StampSize = StampSize

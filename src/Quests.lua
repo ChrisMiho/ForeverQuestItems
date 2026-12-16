@@ -36,7 +36,7 @@ end
 
 --[[ Learning which items belong to a quest ]]--
 
-local function LearnFromQuestie(QuestieDB, questID, items)
+local function LearnFromQuestie(QuestieDB, questID, items, held)
 	local objectives = QuestieQuery(QuestieDB, questID, "objectives")
 	if type(objectives) == "table" and type(objectives[3]) == "table" then
 		for _, objective in pairs(objectives[3]) do
@@ -53,9 +53,11 @@ local function LearnFromQuestie(QuestieDB, questID, items)
 		end
 	end
 
+	-- the item the quest hands over when it is accepted: the player has held it, seen or not
 	local source = QuestieQuery(QuestieDB, questID, "sourceItemId")
 	if type(source) == "number" and source > 0 then
 		items[source] = true
+		held[source] = true
 	end
 
 	local required = QuestieQuery(QuestieDB, questID, "requiredSourceItems")
@@ -100,7 +102,10 @@ local function Learn(slot, QuestieDB, header)
 	local before = CountKeys(slot.items) + CountKeys(slot.names)
 
 	if QuestieDB then
-		LearnFromQuestie(QuestieDB, slot.id, slot.items)
+		if type(slot.held) ~= "table" then
+			slot.held = {}
+		end
+		LearnFromQuestie(QuestieDB, slot.id, slot.items, slot.held)
 	end
 	LearnFromObjectives(slot.id, slot.names)
 
@@ -256,6 +261,43 @@ local function WatchForGivenItems(questID)
 end
 
 
+--[[ What became of a quest's items ]]--
+
+-- Remembers, per spot, which of its items the player has held. An item that was held and is
+-- gone was used up; one never held is still to get. An item held again is no longer destroyed.
+local function NoteHeld()
+	for _, source in ipairs({ ns.CountBags(), ns.db.bank }) do
+		for itemID in pairs(source) do
+			for _, n in ipairs(Lookup(itemID) or {}) do
+				local slot = ns.db.slots[n]
+				if slot then
+					if type(slot.held) ~= "table" then
+						slot.held = {}
+					end
+					slot.held[itemID] = true
+					if type(slot.destroyed) == "table" then
+						slot.destroyed[itemID] = nil
+					end
+				end
+			end
+		end
+	end
+end
+
+-- The player destroyed the last of an item: its quests say so until it is held again
+local function NoteDestroyed(itemID, spots)
+	for n, questID in pairs(spots) do
+		local slot = ns.db.slots[n]
+		if slot and slot.id == questID then
+			if type(slot.destroyed) ~= "table" then
+				slot.destroyed = {}
+			end
+			slot.destroyed[itemID] = true
+		end
+	end
+end
+
+
 --[[ Keeping the spots in step with the quest log ]]--
 
 local function Sync()
@@ -344,6 +386,7 @@ local function Sync()
 	end
 
 	RebuildIndex()
+	NoteHeld()
 	ns.RefreshButtons()
 	ns.RefreshList()
 	ns.HookQuestLog()
@@ -400,6 +443,8 @@ ns.Describe = Describe
 ns.ObjectiveProgress = ObjectiveProgress
 ns.Lookup = Lookup
 ns.RebuildIndex = RebuildIndex
+ns.NoteHeld = NoteHeld
+ns.NoteDestroyed = NoteDestroyed
 ns.RememberBags = RememberBags
 ns.WatchForGivenItems = WatchForGivenItems
 ns.Sync = Sync

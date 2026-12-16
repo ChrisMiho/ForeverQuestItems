@@ -87,11 +87,17 @@ local function ChecklistData()
 				zone.inBank = zone.inBank + 1
 			end
 			local missing = (counted and counted.have < counted.need) or (not counted and inBags == 0)
+			-- An item the quest does not count, and none of it left: used up if it was held on this
+			-- quest, unless the player destroyed it. Never held: still to get.
+			local gone = not counted and inBags == 0 and inBank == 0
+			local destroyed = gone and type(slot.destroyed) == "table" and slot.destroyed[itemID] == true
+			local used = gone and not destroyed and type(slot.held) == "table" and slot.held[itemID] == true
 			local item = {
 				itemID = itemID, name = name,
 				have = counted and counted.have or nil, need = counted and counted.need or nil,
 				inBags = inBags, inBank = inBank,
-				missing = missing and inBank == 0 or false,
+				missing = missing and inBank == 0 and not used or false,
+				used = used or nil, destroyed = destroyed or nil,
 			}
 			if item.missing then
 				questNeeds = true

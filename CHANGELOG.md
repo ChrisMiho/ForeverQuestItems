@@ -5,6 +5,11 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Checklist: an item a quest gave you that you have used up (an empty vial you filled) is crossed out and says "used", so the row beside it reads as the next step. It comes back if you hold the item again. This works for the item a quest hands you when you accept it, and for any other item the addon has seen in your bags; an item of the second kind that was used up before this update still says "none yet".
+- Checklist: if you destroy the last of such an item, its row says "destroyed" in red instead, and still says where to get another.
+- `/why dump` now lists the last 50 quest items you destroyed, with the number or mark the addon was showing on each. This helps find items that were wrongly marked safe to destroy. The addon only records: it never blocks a destroy.
+
 ## [1.5.0] - 2026-12-16
 
 Two settings for the stamps on your items: hide the quest numbers, or draw numbers and marks smaller or larger.

@@ -56,6 +56,9 @@ move the window; it stays where you put it, per character.
   an item for its tooltip; shift-click to link it in chat.
 - An item you still need and don't have in the bank says where it comes from:
   what drops, holds or sells it, and the zone.
+- An item a quest gave you and that you have since used up (an empty vial you
+  filled) is crossed out and says "used". If you destroyed it instead, it says
+  "destroyed" in red and still says where to get another.
 - Every quest in your log is listed. One with no items says "No items to collect".
 - Quest items for no quest in your log come last, one foldable section per
   mark.
@@ -190,6 +193,11 @@ there are in [`docs/PRD.md`](docs/PRD.md).
 
 Type `/why dump`, copy the text (Ctrl+A, Ctrl+C), and include it in a
 [GitHub issue](https://github.com/ChrisMiho/WhyDoIHaveThisItem/issues).
+
+The dump also lists the last 50 quest items you destroyed, with what the addon
+was showing on each at that moment. If an item marked safe to destroy turned
+out to be needed, that list shows it. It stays on your computer unless you
+paste it into a report.
 
 ## Development
 

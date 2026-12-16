@@ -99,8 +99,9 @@ function M.Load(repo)
 		-- 514 is for a classic quest of another class, 515 for one of Forever's own; 18629 is on the hand-picked list
 		[514] = { "Warrior Thing", 12 }, [515] = { "Forever Class Thing", 12 }, [18629] = { "Black Lodestone", 12 },
 		[516] = { "Doubted Thing", 12 }, [517] = { "Doubted But Wanted", 12 },
-		[513] = { "Wolf Fang", 12 } } -- needed by quest 101, not in the bags: the checklist says where to get it
-	local NOT_HELD = { [513] = true }
+		[513] = { "Wolf Fang", 12 },
+		[518] = { "Handed Over Vial", 12 } } -- quest 101 gives it on accept; it is gone, so it was used up -- needed by quest 101, not in the bags: the checklist says where to get it
+	local NOT_HELD = { [513] = true, [518] = true }
 	C_Item = {
 		GetItemInfo = function(id) local i = ITEMS[id]; if i then return i[1], "[" .. i[1] .. "]" end end,
 		GetItemInfoInstant = function(id) local i = ITEMS[id]; return id, nil, nil, nil, nil, i and i[2] end,
@@ -135,7 +136,7 @@ function M.Load(repo)
 	}
 	local QUESTS = {
 		[100] = { name = "Bear Necessities", objectives = { nil, nil, { { 501 } } }, zoneOrSort = 616 },
-		[101] = { name = "Other", objectives = { nil, nil, { { 513 } } }, zoneOrSort = 616 },
+		[101] = { name = "Other", objectives = { nil, nil, { { 513 } } }, zoneOrSort = 616, sourceItemId = 518 },
 		[200] = { name = "Rep Turn-in", objectives = { nil, nil, { { 502 } } }, specialFlags = 1 },
 		[300] = { name = "Done Quest", objectives = { nil, nil, { { 503 }, { 506 }, { 18629 }, { 516 } } } },
 		[700] = { name = "Warriors Only", objectives = { nil, nil, { { 514 } } }, requiredClasses = 1 },
