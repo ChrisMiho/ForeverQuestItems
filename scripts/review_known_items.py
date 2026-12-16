@@ -10,6 +10,7 @@ needed) and says, for every line:
   - for a repeatable hand-in ("again"): whether the database now ties the item
     to a quest, in which case the line can probably go,
   - for an access item: nothing to compare, only the ID check,
+  - for a doubted item ("unsure"): which quest's X the line holds back,
   - for a hand-confirmed safe item: whether the database now knows a quest that
     uses it, in which case the "safe" claim needs another look.
 
@@ -352,6 +353,14 @@ def review(database, known, addons_dir):
                     flagged = True
                 else:
                     notes.append("confirmed safe by hand: the database has no quest for it")
+            elif entry["mark"] == "unsure":
+                if quests:
+                    notes.append("X held back by hand (the database ties it to %s): remove the line, or make it "
+                                 "access, once a player has checked" % ", ".join(
+                                     "%d %s" % (quest, database.quest_name(quest)) for quest in quests[:3]))
+                else:
+                    notes.append("THE DATABASE HAS NO QUEST FOR IT, so there is no X to hold back: the line does nothing")
+                    flagged = True
             else:
                 rewards = [quest for quest in entries(database.field("Item", item, ITEM_QUEST_REWARDS))
                            if isinstance(quest, int)]

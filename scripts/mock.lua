@@ -96,6 +96,9 @@ function M.Load(repo)
 		-- leftovers the database knows nothing about: only the addon's own memory ties them to a quest
 		[509] = { "Plain Leftover", 12 }, [510] = { "Chain Leftover", 12 }, [511] = { "Twin Leftover", 12 },
 		[512] = { "Confirmed Junk", 12 },
+		-- 514 is for a classic quest of another class, 515 for one of Forever's own; 18629 is on the hand-picked list
+		[514] = { "Warrior Thing", 12 }, [515] = { "Forever Class Thing", 12 }, [18629] = { "Black Lodestone", 12 },
+		[516] = { "Doubted Thing", 12 }, [517] = { "Doubted But Wanted", 12 },
 		[513] = { "Wolf Fang", 12 } } -- needed by quest 101, not in the bags: the checklist says where to get it
 	local NOT_HELD = { [513] = true }
 	C_Item = {
@@ -134,9 +137,11 @@ function M.Load(repo)
 		[100] = { name = "Bear Necessities", objectives = { nil, nil, { { 501 } } }, zoneOrSort = 616 },
 		[101] = { name = "Other", objectives = { nil, nil, { { 513 } } }, zoneOrSort = 616 },
 		[200] = { name = "Rep Turn-in", objectives = { nil, nil, { { 502 } } }, specialFlags = 1 },
-		[300] = { name = "Done Quest", objectives = { nil, nil, { { 503 }, { 506 } } } },
+		[300] = { name = "Done Quest", objectives = { nil, nil, { { 503 }, { 506 }, { 18629 }, { 516 } } } },
+		[700] = { name = "Warriors Only", objectives = { nil, nil, { { 514 } } }, requiredClasses = 1 },
+		[95000] = { name = "Forever, Listed For Warriors", objectives = { nil, nil, { { 515 } } }, requiredClasses = 1 },
 		[400] = { name = "Hidden", objectives = { nil, nil, { { 505 } } } },
-		[500] = { name = "Later Quest", objectives = { nil, nil, { { 508 } } } },
+		[500] = { name = "Later Quest", objectives = { nil, nil, { { 508 }, { 517 } } } },
 		-- a chain: 600 is finished, 601 follows it and is not
 		[600] = { name = "Chain Start" },
 		[601] = { name = "Chain Second", preQuestSingle = { 600 } },
@@ -160,7 +165,7 @@ function M.Load(repo)
 	questieTrackerModule = { Update = function() questieTrackerUpdates = questieTrackerUpdates + 1 end }
 	QuestieLoader = { ImportModule = function(_, name)
 		if name == "QuestieCorrections" then return { hiddenQuests = { [400] = true } } end
-		if name == "QuestiePlayer" then return { HasRequiredRace = function() return true end, HasRequiredClass = function() return true end } end
+		if name == "QuestiePlayer" then return { HasRequiredRace = function() return true end, HasRequiredClass = function(mask) return not mask or mask == 0 or mask % 512 >= 256 end } end
 		if name == "QuestieEvent" then return { IsEventQuest = function() return false end, GetEventNameFor = function() return "" end } end
 		if name == "TrackerData" then return questieTrackerData end
 		if name == "QuestieTracker" then return questieTrackerModule end
@@ -205,6 +210,9 @@ function M.Load(repo)
 			loaded = loaded + 1
 			if line:find("KnownItems") then -- a hand-confirmed safe line, as a player report would add one
 				table.insert(ns.KnownItems, { name = "Confirmed Junk", mark = "safe", note = "Confirmed left over." })
+				-- doubted lines: one whose only quest is done, one whose quest is still open
+				table.insert(ns.KnownItems, { name = "Doubted Thing", mark = "unsure", note = "Nobody has checked." })
+				table.insert(ns.KnownItems, { name = "Doubted But Wanted", mark = "unsure", note = "Nobody has checked." })
 			end
 		end
 	end

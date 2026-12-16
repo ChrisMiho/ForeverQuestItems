@@ -48,7 +48,8 @@ local knownByID, knownByName = {}, {}
 
 local knownCache = {}                -- itemID -> entry | false, once the item's name is known
 
-local KNOWN_MARKS = { access = true, again = true, safe = true } -- the marks a line of the list may ask for
+-- the marks a line of the list may ask for
+local KNOWN_MARKS = { access = true, again = true, safe = true, unsure = true }
 
 for _, entry in ipairs(type(ns) == "table" and type(ns.KnownItems) == "table" and ns.KnownItems or {}) do
 	-- a line needs a name and a mark this addon has; anything else is skipped rather than trusted
@@ -122,8 +123,10 @@ local function Classify(itemID)
 		return cached
 	end
 
+	-- An "unsure" line does not decide the mark: it only holds back an X the database would give (further down).
 	local known = KnownEntry(itemID)
-	if known then
+	local doubted = known and known.mark == "unsure" and known or nil
+	if known and not doubted then
 		local result = { kind = known.mark, note = known.note, states = "on the hand-picked list",
 			confirmed = known.mark == "safe" or nil }
 		classCache[itemID] = result
@@ -137,7 +140,7 @@ local function Classify(itemID)
 		return WAITING
 	end
 
-	local lists = { open = {}, again = {}, event = {}, hidden = {}, done = {} }
+	local lists = { open = {}, again = {}, event = {}, hidden = {}, done = {}, never = {} }
 	local states = {}
 	quests = quests or {} -- no quest database: only this addon's own memory can tell
 	for _, questID in ipairs(quests) do
@@ -161,6 +164,10 @@ local function Classify(itemID)
 		result = { kind = "unknown" }
 	elseif #lists.hidden > 0 then
 		result = { kind = "unsure", quests = lists.hidden }
+	elseif #lists.done == 0 then
+		-- Every quest is closed to this race or class and none was finished. That rests on the database's
+		-- limits alone, which are sometimes wrong, and the item may be of use to someone else: no X.
+		result = { kind = "unsure", quests = lists.never, closed = true }
 	else
 		result = { kind = "safe", quests = lists.done }
 	end
@@ -197,6 +204,12 @@ local function Classify(itemID)
 			states[#states + 1] = "reward of " .. table.concat(rewards, "/")
 			result = { kind = "access", quests = rewards, reward = true }
 		end
+	end
+
+	-- the hand-picked list doubts that this item is junk after its quest: the triangle, never an X
+	if doubted and result.kind == "safe" then
+		states[#states + 1] = "X held back by the hand-picked list"
+		result = { kind = "unsure", quests = result.quests, note = doubted.note }
 	end
 
 	result.states = table.concat(states, ",") -- for /why dump

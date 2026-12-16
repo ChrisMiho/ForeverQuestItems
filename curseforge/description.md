@@ -29,7 +29,7 @@ It never deletes, sells or moves anything. It labels; you decide.
 | blue `!` | Keep: hand-in for a repeatable quest. |
 | purple `!` | Keep: for a holiday or seasonal event quest. |
 | green `!` | Keep: it opens something, or it's a reward you reuse. |
-| warning triangle | Not sure: a quest uses the item, but the addon can't tell whether you still need it. Check the tooltip. |
+| warning triangle | Not sure: a quest uses the item, but the addon can't tell whether you still need it, or there is a reason to doubt that it is junk. Check the tooltip. |
 | gray `?` | No data: no quest is known for this item, so keep it if unsure. |
 
 ![What the marks mean](https://raw.githubusercontent.com/ChrisMiho/WhyDoIHaveThisItem/main/curseforge/images/03-marks.png)
@@ -64,7 +64,7 @@ Two buttons in the title bar open a drawer on the window's side. The book shows 
 ## Good to know
 
 - A red `X` appears only on evidence: the quest database confirms that every quest using the item is done, or a player has confirmed it. An item the addon merely remembers as a leftover from a finished quest never gets an `X`. It shows "keep" while a later quest in the same chain is still open, and the "not sure" triangle otherwise.
-- The quest database does not know everything, and it knows least about Forever's own new quests. An item it has no record of shows a gray `?`, whatever its real status. A short hand-picked list fills the gaps players have reported: dungeon keys and tools, and repeatable hand-ins the database misses.
+- The quest database does not know everything, and it knows least about Forever's own new quests. An item it has no record of shows a gray `?`, whatever its real status. A short hand-picked list fills the gaps players have reported: dungeon keys and tools, repeatable hand-ins the database misses, and items that get the "not sure" triangle because there is a reason to doubt they are junk.
 - Marks are only for quest items and the items on that hand-picked list. Cloth and other trade goods get a number when a quest in your log asks for them; otherwise the addon leaves them alone.
 - Everything is saved per character.
 

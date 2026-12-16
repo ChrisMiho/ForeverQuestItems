@@ -5,6 +5,7 @@
 
 # Local tooling state
 /.superpowers/
-/.claude/
+/.claude/*
+!/.claude/skills/
 .DS_Store
 Thumbs.db

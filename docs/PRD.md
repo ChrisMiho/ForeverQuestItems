@@ -1,9 +1,11 @@
-# WhyDoIHaveThisItem: design
+# Why Do I Have This Item? Product requirements
 
-This document records what the addon is for, the rules it follows, and where
-the lines are drawn. The code is the detail; this is the intent. When the two
-disagree, one of them is a bug: fix the code or change this document, but do
-not leave them apart.
+What the addon is for, the rules it follows, and where the lines are drawn.
+This is the intent; the code is the detail. When the two disagree, one of them
+is a bug: fix the code or change this document, but do not leave them apart.
+
+How the code is laid out and how to build it is in the README's Development
+section, not here.
 
 ## The problem
 
@@ -76,12 +78,12 @@ triangle for "not sure".
 
 | Mark | Meaning | Rule |
 |---|---|---|
-| red `X` | Safe to destroy | Only on evidence, never on the addon's own guess. Either the quest database names the quests that use the item and every one is finished or closed to this character (wrong race or class, or the exclusive alternative was completed), or a player has confirmed the item is junk and it is on the hand-picked list as `safe`. Never given to a quest reward or an access item. |
+| red `X` | Safe to destroy | Only on evidence, never on the addon's own guess. Either the quest database names the quests that use the item, at least one of them is finished, and every other one is finished too or closed to this character (wrong race or class, or the exclusive alternative was completed; see "Closed to this character" below), or a player has confirmed the item is junk and it is on the hand-picked list as `safe`. Never given to a quest reward or an access item. |
 | yellow `!` | Keep | A quest you do not have still uses it, or the item starts a quest. Also the leftover of a quest you abandoned. |
 | blue `!` | Keep | It is a hand-in for a repeatable or daily quest, by the database or by the hand-picked list. Such a quest is never "finished". |
 | purple `!` | Keep | It is for a holiday or seasonal event quest. Needs Questie, which knows the events; with QuestieDB alone these show yellow. |
 | green `!` | Keep | It is an access item on the hand-picked list, or it is a quest-type item that a quest gave as a reward and that would otherwise be `X` or `?`. |
-| warning triangle | Not sure | A quest is known for the item, but the addon cannot tell whether you still need it, so it says neither destroy nor keep. This happens when the quest database lists the quest but the quest is on Questie's do-not-show list. That list (`hiddenQuests` in Questie's code, built from its quest blacklist) is nothing secret: the data is open. It names quests Questie chooses not to put on the map or tracker, because they were withdrawn, are not released yet, are duplicates, or cannot be completed. A quest on it may or may not be doable, which is exactly why the addon will not say destroy or keep. The tooltip names the quest. It is the game's own alert icon, the one mark that is not a letter, because it is the one case where the player should go and read. The wording shown to players is about the item ("not whether you still need it"), never about the game: saying the quest "may not be in this game" read as if the addon were not made for Forever. |
+| warning triangle | Not sure | A quest is known for the item, but the addon cannot tell whether you still need it, so it says neither destroy nor keep. This happens when every quest that uses the item is closed to this character and none is finished, when the hand-picked list doubts an `X` (an `unsure` line), or when the quest database lists the quest but the quest is on Questie's do-not-show list. That list (`hiddenQuests` in Questie's code, built from its quest blacklist) is nothing secret: the data is open. It names quests Questie chooses not to put on the map or tracker, because they were withdrawn, are not released yet, are duplicates, or cannot be completed. A quest on it may or may not be doable, which is exactly why the addon will not say destroy or keep. The tooltip names the quest. It is the game's own alert icon, the one mark that is not a letter, because it is the one case where the player should go and read. The wording shown to players is about the item ("not whether you still need it"), never about the game: saying the quest "may not be in this game" read as if the addon were not made for Forever. |
 | gray `?` | No data | No quest is known for the item at all. Kept quiet and gray on purpose: it is the common case for Forever's own quests, and a bag full of warning icons would cry wolf. |
 
 No mark is shown while the quest database is still loading.
@@ -99,10 +101,38 @@ order:
    leftover of a quest. See "Leftovers" below.
 6. A quest known, but the addon cannot tell whether it is still open to you
    (it is on Questie's do-not-show list): the warning triangle.
-7. Otherwise, every quest is finished or closed: red `X`.
+7. Every quest is closed to this character and none is finished: the warning
+   triangle.
+8. Otherwise, at least one quest is finished and the rest are finished or
+   closed: red `X`, unless the hand-picked list doubts it (an `unsure` line):
+   then the warning triangle.
 
 Then, if the result is `X`, `?` or the triangle and the item is a quest reward,
 it becomes green instead.
+
+### Closed to this character
+
+A quest counts as closed when the database limits it to another race or class.
+
+**Closed is not finished.** An `X` needs at least one quest the character has
+actually finished. An item whose quests are all closed, with none finished,
+shows the warning triangle: "its quests aren't open to your race or class".
+The `X` would rest on the database's limits alone, which are wrong often
+enough for Forever's quests, and the item may be worth something to another
+player (an Ahn'Qiraj idol only other classes hand in). A sweep of the database
+found 422 quest items of Forever-only quests that would otherwise show `X` to
+a whole faction on a race limit alone.
+
+One exception: **the class limit of a Forever quest (ID above 90000) is not
+believed.** The database has some of them wrong. "The Eyes of the Spire" comes
+in three versions, one per group of three classes; the database lists one of
+them for warlocks alone although it is also the warrior's and the shaman's, so
+a warrior's Eye of Blackhand showed an `X` the moment it dropped. With the
+class limit ignored, such an item shows a yellow keep until the character has
+finished the quest. The price is a wrong keep on a spare after the quest is
+done, when another class's version of the same quest also uses the item. Race
+limits are still believed: Forever copies many classic quests for the other
+faction, and ignoring those would keep every such item forever.
 
 ### Leftovers
 
@@ -134,6 +164,11 @@ the hand-picked list.
 costs the player a quest item. Whenever the data is missing, unsure or
 contradictory, the answer is a keep or a `?`, never an `X`.
 
+**Any doubt means no `X`.** "Probably junk" is not enough. When there is a
+known reason to doubt an `X` the database would give, the item goes on the
+hand-picked list as `unsure` and shows the warning triangle until a player
+has settled it. A doubt is never just written down while the `X` stays.
+
 **The addon never deletes or moves anything.** It labels. The player decides.
 
 ## The hand-picked list
@@ -142,13 +177,23 @@ contradictory, the answer is a keep or a `?`, never an `X`.
 cannot explain by itself. Each line names the mark the item gets and carries a
 one-line note that the tooltip shows.
 
-Three kinds of line:
+Four kinds of line:
 
 - **`access` (green `!`)**: the item opens a dungeon, summons a boss, or is
   reused long after its quest: the Seal of Ascension, the Drakefire Amulet, the
   Scepter of Celebras and the like. These get the mark whatever kind of item
   they are. Nothing in the game's data says "this ring opens a dungeon", and
   marking every quest reward would mark every quest weapon and armor piece.
+  Two more uses of the same mark:
+  - *Tools a quest leaves with you.* The database ties the warlock's Black
+    Lodestone, Xorothian Glyphs and J'eevee's Jar to "Dreadsteed of Xoroth"
+    alone, so they would turn `X` when it is done, although the ritual can be
+    run again for another warlock. A helper the database ties to no quest at
+    all (the Shadowy Potion for Jaedenar) is listed the same way.
+  - *Hand-ins for a Forever quest the database does not have.* There is no
+    quest to tie them to, so they would show a gray `?`. The note names the
+    quest. A spare keeps its green mark after the quest; the line comes out
+    when the database gains the quest.
 - **`again` (blue `!`)**: the item is a hand-in for a repeatable quest that the
   database does not know. Forever's own reputation hand-ins are the usual case:
   the Deadwood Tribal Beads for the Barkskin furbolgs showed a gray `?` until
@@ -160,7 +205,16 @@ Three kinds of line:
   someone actually checked: the whole chain is finished and the item is still
   there. The note names the quest.
 
-A listed item wins over everything the database says about it.
+- **`unsure` (warning triangle)**: the database would call the item safe to
+  destroy once its quest is done, and there is a reason to doubt it that
+  nobody has settled: Lord Grayson's Satchel, which still holds a Divination
+  Scryer if it was never opened. An `X` on doubt breaks the rule that an `X`
+  must be earned; the triangle is the mark for doubt. The note gives the
+  reason. Unlike the other three, this line does not decide the mark. It only
+  turns an `X` into the triangle; a number or any keep answer stands.
+
+Apart from `unsure`, a listed item wins over everything the database says
+about it.
 
 What belongs on it:
 
@@ -170,6 +224,9 @@ What belongs on it:
 - Not real keys: they live in the keyring and explain themselves.
 - Not consumables you simply use up, not gear that is merely good, and not
   trade goods such as cloth (see the number-versus-mark line above).
+- Not class tools that are no quest item and that nobody would throw away: the
+  shaman's four totems, Thieves' Tools, the priest's Eye of Divinity. They get
+  no mark at all, which is right.
 
 How to add an item: one line in `KnownItems.lua` with its exact English name,
 the mark, a short note, and its item ID when known. On an English client the
@@ -189,41 +246,21 @@ A hand-picked line is a patch over a gap in the quest database. QuestieDB keeps
 growing, and when it fills the gap the line should go, so that the database's
 answer (which knows the quest's name, zone and state) is used instead.
 
-This is checked at build time, not in game. Players never run anything.
-`scripts/review_known_items.py` reads QuestieDB's data straight out of the
-installed addon's `.toc` file and gives a verdict per line:
-
-- *still needed*: the database has no quest for the item;
-- *the database now knows this*: it lists a repeatable quest for the item, so
-  the line can go;
-- *the database ties it to other quests*: it knows the item but not as a
-  repeatable hand-in, so someone decides which is right;
-- *kept by hand*: access items, which no quest database can identify;
-- *confirmed safe by hand*, or a warning when the database now ties a `safe`
-  item to a quest, which means the claim needs another look;
-- *wrong or missing ID*: with the ID the database has for that name.
-
-`scripts/build.sh` runs the review before every build and prints the result. It
-never stops a build. Lines that need attention are marked `!`; `--strict` makes
-the script exit non-zero for use in a release checklist.
-
-The upkeep, then: update QuestieDB, run a build, and act on the lines marked
-`!`. The script only sees the data baked into the `.toc`; corrections that
-QuestieDB and Questie apply in Lua when the game starts are not evaluated, so
-an item fixed only by a correction still reads as "still needed". GitHub's CI
-cannot run the review, because QuestieDB is not in this repository.
+This is checked at build time, not in game. Players never run anything. Every
+build compares each line with the installed QuestieDB and says which lines are
+still needed, which the database has caught up with, and which carry a wrong
+or missing item ID. The upkeep: update QuestieDB, run a build, act on the
+lines it flags. The README ("Reviewing the hand-picked list") says how the
+review works and what it cannot see.
 
 ## The checklist
 
 `/why` (or `/why list`) opens the checklist, the addon's one window. It shows
-the same information as the stamps, as a list of themed rows. The data comes
-from `ns.ChecklistSections()` in `src/Checklist.lua` as plain tables with no
-formatting, and `src/ChecklistView.lua` draws it into pooled rows, so the look
-can change without touching the logic. The guide (what the marks mean) and the
-settings live in a drawer that slides out of the window's right side
-(`src/Window.lua`); `/why guide` and `/why options` open it on that page.
-Five themes (`src/Themes.lua`) color the window and the drawer. They never
-change a mark or a quest number: the marks mean the same in every theme.
+the same information as the stamps, as a list of themed rows. The guide (what
+the marks mean) and the settings live in a drawer that slides out of the
+window's right side; `/why guide` and `/why options` open it on that page.
+Five themes color the window and the drawer. They never change a mark or a
+quest number: the marks mean the same in every theme.
 
 - **One section per zone**, named as in the quest log, the zone you are standing
   in first. A section collapses on a click, and stays collapsed between
@@ -246,11 +283,10 @@ change a mark or a quest number: the marks mean the same in every theme.
 Every line the addon shows follows one set of rules:
 
 - **Verdict first, then the reason**, joined by `·`: "Keep · for a quest you
-  haven't picked up". Each mark has one fixed phrase, used everywhere, kept in
-  `ns.VERDICT` (`src/Words.lua`) and read by `MARKS`: "Safe to destroy",
-  "Probably safe", "Keep", "Not sure", "No data".
-- Plain, friendly sentences, correct plurals (`ns.Plural`), no dashes as
-  separators and no trailing colons on headlines.
+  haven't picked up". Each mark has one fixed phrase, used everywhere: "Safe
+  to destroy", "Probably safe", "Keep", "Not sure", "No data".
+- Plain, friendly sentences, correct plurals, no dashes as separators and no
+  trailing colons on headlines.
 - Each message carries the next useful fact: progress, which items, or where
   to get them.
 - Chat stays quiet: a short gold `Why?` tag, and the login line shows only
@@ -285,6 +321,9 @@ other quest item shows the gray `?`. Questie itself is not needed.
 - **Forever's own quests** (IDs above 90000) are thin in QuestieDB. An item for
   one of them can show a gray `?` although it is needed. The Parcel of Mail of
   "Mending Communications" is the example that started this.
+- **Class quests were checked once, class by class** (December 2026), against
+  the database and the other installed addons, not in game. What that left
+  open: see "Class quest items still unexplained" below.
 - **A reward that is in fact junk** shows green instead of `X`. That is the
   price of never calling a real key junk.
 - **A leftover is only ever "probably safe"** until a player confirms it. The
@@ -293,6 +332,28 @@ other quest item shows the gray `?`. Questie itself is not needed.
 - **Without Bagnon**, the bank is unknown until it has been opened once.
 - **Item names** in objective text are only matched in the client's own
   language, and the hand-picked list's names are English.
+
+### Class quest items still unexplained
+
+Found by the class-by-class check and left alone, because nobody could say for
+certain what they are for. Each shows a gray `?` (keep if unsure), which is
+safe. A player who knows one can turn it into a line on the hand-picked list.
+
+- Pyrewood Blacksmith's Hammer (267362): probably the Horde paladin weapon
+  quest "A Moon-Kissed Blade", which does not list it.
+- Charger's Lost Soul (276784): probably the Horde paladin epic mount quest
+  "Justice and Retribution", which does not list it.
+- Windshaper Ritual Dagger (281331), Token of the Wild King (268967), Druidic
+  Amulet (238802), the four "Concoction of Cleansing" items and the
+  Neutralizing Concoction (272314): no quest known.
+
+Four items the database would mark `X` after their quest are listed as
+`unsure` and show the triangle until a player settles them:
+
+- Lord Grayson's Satchel (18804) and Danitha's Satchel (276785), from the
+  paladin epic mount quest. An unopened one still holds a Divination Scryer.
+- Glowing Recall Crystal (282416, mage) and Squall-breakers Potion (212982,
+  shaman). Nothing says whether they are of any use after their quest.
 
 ## Out of scope
 

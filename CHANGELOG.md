@@ -16,6 +16,11 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - Night theme: one family of colors instead of navy with bright purple bars. A near-black ground with a violet tint, quiet dusky bars, pale text, and lavender only for highlights, so it no longer looks like Alliance with purple added.
 
 ### Fixed
+- Warlock epic mount: Black Lodestone, Xorothian Glyphs and J'eevee's Jar are now marked keep. They would have shown "safe to destroy" once Dreadsteed of Xoroth was done, although you can run the ritual again for another warlock. The Shadowy Potion no longer shows "no data".
+- Eye of Blackhand and Eye of Drakkisath no longer show "safe to destroy" for classes the quest database wrongly leaves out of The Eyes of the Spire (warriors and shamans, for one). For Forever's own quests, a class limit in the database no longer counts as "this quest is closed to you".
+- These no longer show "no data": the hand-ins for the shoulder, chest and boot armor quests in Mount Hyjal (Mantle of the Grand Crusader, Shattered Pauldron of Rivendare, Direhorn Matriarch's Heart, Stone Heart of the Watcher, Everfrost Sample, Gandling's Signet Ring), the Intricate Filigree, and the Cenarion Beacon.
+- "Safe to destroy" now needs a quest you actually finished. An item whose quests are all for another race or class, with none finished, used to show the red X; it now shows the "not sure" triangle and says why.
+- Four items now show the "not sure" triangle instead of "safe to destroy" after their quest, because nobody has confirmed they are junk: Lord Grayson's Satchel and Danitha's Satchel (an unopened one still holds a Divination Scryer), the Glowing Recall Crystal and the Squall-breakers Potion.
 - Drawer: a page's scroll bar no longer stays behind when you switch between the settings and the guide.
 
 ## [1.3.1] - 2026-12-15

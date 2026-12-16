@@ -264,10 +264,16 @@ end
 
 --[[ The state of one quest, for this character ]]--
 
+local FOREVER_QUESTS_FROM = 90000 -- quest IDs above this are Forever's own, and the database is thin for them
+
 -- Is this character's race or class shut out of the quest for good?
+-- The class limit of one of Forever's own quests is not believed: the database has some wrong. "The Eyes of
+-- the Spire" (98969) is listed for warlocks alone and is also the warrior's and the shaman's, which gave
+-- their Eye of Blackhand an X the moment it dropped.
 local function ClosedToCharacter(QuestieDB, questID)
 	local races = QuestieQuery(QuestieDB, questID, "requiredRaces")
 	local classes = QuestieQuery(QuestieDB, questID, "requiredClasses")
+	local trustClass = not (type(questID) == "number" and questID > FOREVER_QUESTS_FROM)
 
 	local player = QuestieModule("QuestiePlayer")
 	if player then
@@ -275,7 +281,7 @@ local function ClosedToCharacter(QuestieDB, questID)
 			local ok, can = pcall(player.HasRequiredRace, races)
 			if ok and can == false then return true end
 		end
-		if player.HasRequiredClass then
+		if trustClass and player.HasRequiredClass then
 			local ok, can = pcall(player.HasRequiredClass, classes)
 			if ok and can == false then return true end
 		end
@@ -293,7 +299,7 @@ local function ClosedToCharacter(QuestieDB, questID)
 	if type(raceID) == "number" and raceID <= 8 and not allows(races, raceID) then
 		return true
 	end
-	return not allows(classes, classID)
+	return trustClass and not allows(classes, classID)
 end
 
 -- Can the quest be done over and over? Such a quest is never "finished", so its items are never junk.

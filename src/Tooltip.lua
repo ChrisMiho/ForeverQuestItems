@@ -45,6 +45,7 @@ local function AddTooltipLines(tooltip, itemID)
 				or class.chain and Head("ffd100", VERDICT.keep, "a later quest in the same chain isn't finished")
 				or class.leftover and (class.twin and Head("ff9a3c", VERDICT.unsure, "left over from a quest you turned in")
 					or ("|cffff9a3c" .. VERDICT.probably .. " to destroy|r"))
+				or class.closed and Head("ff9a3c", VERDICT.unsure, "its quests aren't open to your race or class")
 				or class.confirmed and Head("ff3030", VERDICT.safe, "confirmed by players")
 				or mark.tip)
 		end

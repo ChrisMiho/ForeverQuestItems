@@ -17,12 +17,12 @@ or a bank dump you can see at a glance what to grab before flying out.
 | Mark | Meaning |
 |---|---|
 | colored number | The item belongs to the quest with that number. `3/7` means two quests use it. |
-| red `X` | Safe to destroy: the quest database confirms every quest that uses the item is finished or closed to your character, or a player has confirmed it is junk. |
+| red `X` | Safe to destroy: you finished a quest that uses the item, and the quest database confirms every other quest that uses it is finished or closed to your character. Or a player has confirmed it is junk. |
 | yellow `!` | Keep: for a quest you haven't picked up, or the item starts a quest. |
 | blue `!` | Keep: hand-in for a repeatable quest. |
 | purple `!` | Keep: for a holiday or seasonal event quest (needs Questie). |
 | green `!` | Keep: it opens something, or it's a reward you reuse (a dungeon key, a boss summon). |
-| warning triangle | Not sure: a quest uses the item, but the addon can't tell whether you still need it. Check the tooltip before destroying it. |
+| warning triangle | Not sure: a quest uses the item, but the addon can't tell whether you still need it, its quests are only for another race or class, or there is a reason to doubt that it is junk. Check the tooltip before destroying it. |
 | gray `?` | No data: no quest is known for this item, so keep it if unsure. |
 
 `X` means destroy, `!` means keep (the color says why), `?` means the addon
@@ -167,14 +167,18 @@ the gaps:
 
 - Dungeon keys and tools get the green `!` whatever kind of item they are: the
   Seal of Ascension, the Drakefire Amulet, the Scepter of Celebras and similar.
+  So do tools a quest leaves with you, such as the warlock's Black Lodestone,
+  and hand-ins for Forever quests the database does not have yet.
 - Repeatable hand-ins the database misses get the blue `!`, such as the
   Deadwood Tribal Beads.
 - Leftovers a player has confirmed are junk get the red `X`.
+- Items the database would call junk, where there is a reason to doubt it, get
+  the warning triangle instead of an `X`, such as Lord Grayson's Satchel.
 
 If an item shows a gray `?` and you know what it is for, or shows "probably
 safe" and you have confirmed it is junk, say so in an issue,
 or add a line to [`KnownItems.lua`](KnownItems.lua). The rules for what belongs
-there are in [`docs/DESIGN.md`](docs/DESIGN.md).
+there are in [`docs/PRD.md`](docs/PRD.md).
 
 ## Reporting a problem
 
@@ -192,7 +196,8 @@ Type `/why dump`, copy the text (Ctrl+A, Ctrl+C), and include it in a
 | `src/` | The addon. Each file's header comment says what it owns. |
 | `media/` | The addon's own icons (addon list and minimap button). |
 | `scripts/` | Build, smoke test and list review. Not shipped. |
-| `docs/DESIGN.md` | The rules: what gets a number or a mark, and why. Not shipped. |
+| `docs/PRD.md` | The product requirements: what gets a number or a mark, which answer wins, and what is out of scope. Not shipped. |
+| `.claude/skills/` | Procedures for Claude Code, such as the release steps. Not shipped. |
 | `curseforge/` | Listing text and images for the CurseForge page. Not shipped. |
 
 ### Tools
@@ -215,8 +220,9 @@ luacheck .
 luajit scripts/smoke_test.lua
 ```
 
-Loads the addon against a mock of the game API and checks that nothing errors
-and that each kind of item gets the mark it should. CI runs the lint and the
+Loads the addon against a mock of the game API (`scripts/mock.lua`) and checks
+that nothing errors and that each kind of item gets the mark it should.
+`bash scripts/run_tests.sh` runs it and then every `scripts/test_*.lua`. CI runs the lint and the
 smoke test on every push and pull request. How things look still has to be
 checked in game.
 
@@ -227,9 +233,29 @@ python scripts/review_known_items.py
 ```
 
 Checks every line of `KnownItems.lua` against the QuestieDB installed in your
-game: wrong or missing item IDs, and lines the database has caught up with
-since they were written. It needs Python 3 and nothing else. Every build runs
-it first.
+game. It reads QuestieDB's data straight out of that addon's `.toc` file, so
+it needs Python 3 and nothing else. The verdict per line:
+
+- *still needed*: the database has no quest for the item;
+- *the database now knows this*: it lists a repeatable quest for the item, so
+  the line can go;
+- *the database ties it to other quests*: it knows the item but not as a
+  repeatable hand-in, so someone decides which is right;
+- *kept by hand*: access items, which no quest database can identify;
+- *X held back by hand*: an `unsure` line, with the quest whose `X` it holds
+  back;
+- *confirmed safe by hand*, or a warning when the database now ties a `safe`
+  item to a quest, which means the claim needs another look;
+- *wrong or missing ID*: with the ID the database has for that name.
+
+Every build runs it first and prints the result. It never stops a build.
+Lines that need attention are marked `!`; `--strict` makes the script exit
+non-zero.
+
+Limits: it only sees the data baked into the `.toc`. Corrections that
+QuestieDB and Questie apply in Lua when the game starts are not evaluated, so
+an item fixed only by a correction still reads as "still needed". GitHub's CI
+cannot run the review, because QuestieDB is not in this repository.
 
 ### Build
 

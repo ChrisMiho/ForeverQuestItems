@@ -48,7 +48,12 @@ local function markOf(id)
 	return made[1] and strip(made[1]._text) or "(none)"
 end
 local expect = { [501] = "1", [502] = "!", [503] = "X", [504] = "?", [505] = "<icon>", [506] = "!", [507] = "(none)",
-	[508] = "!", [263439] = "!", [12344] = "!", [509] = "<icon>", [510] = "!", [511] = "<icon>", [512] = "X" }
+	[508] = "!", [263439] = "!", [12344] = "!", [509] = "<icon>", [510] = "!", [511] = "<icon>", [512] = "X",
+	-- a quest of another class is closed, but nothing was finished: the triangle, not an X; the class limit of a
+	-- Forever quest is not believed; a ritual tool on the hand-picked list is kept although its only quest is done
+	[514] = "<icon>", [515] = "!", [18629] = "!",
+	-- a line that doubts the database's X turns it into the triangle, and leaves a keep alone
+	[516] = "<icon>", [517] = "!" }
 local failed = 0
 for _, id in ipairs(bag) do
 	local got = markOf(id)
@@ -122,6 +127,12 @@ realprint((optionsOk and "ok  " or "FAIL") .. " settings drawer: " .. #tickBoxes
 GameTooltip._link = "|Hitem:263439:0|h"; rawset(GameTooltip, "_lines", nil)
 GameTooltip._scripts.OnTooltipSetItem(GameTooltip)
 realprint("tooltip beads:", strip(table.concat(rawget(GameTooltip, "_lines") or { "(nothing)" }, " / ")))
+GameTooltip._link = "|Hitem:516:0|h"; rawset(GameTooltip, "_lines", nil)
+GameTooltip._scripts.OnTooltipSetItem(GameTooltip)
+realprint("tooltip doubt:", strip(table.concat(rawget(GameTooltip, "_lines") or { "(nothing)" }, " / ")))
+GameTooltip._link = "|Hitem:514:0|h"; rawset(GameTooltip, "_lines", nil)
+GameTooltip._scripts.OnTooltipSetItem(GameTooltip)
+realprint("tooltip closed:", strip(table.concat(rawget(GameTooltip, "_lines") or { "(nothing)" }, " / ")))
 GameTooltip._link = "|Hitem:501:0|h"; rawset(GameTooltip, "_lines", nil)
 GameTooltip._scripts.OnTooltipSetItem(GameTooltip)
 realprint("tooltip paw:  ", strip(table.concat(rawget(GameTooltip, "_lines") or { "(nothing)" }, " / ")))
