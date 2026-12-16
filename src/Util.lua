@@ -94,6 +94,7 @@ local AREA = {
 	tooltip = "tooltip", ["Bagnon button"] = "bags", ["bag update"] = "bags",
 	["bank button"] = "bank", ["bank panel"] = "bank", ["quest log"] = "quest log",
 	["checklist header"] = "checklist", ["checklist item"] = "checklist", header = "checklist", scroll = "checklist",
+	bar = "checklist",
 	button = "checklist", window = "checklist", ["window drag"] = "checklist", ["window close"] = "checklist",
 	["window resize"] = "checklist",
 	drawer = "checklist", ["tick box"] = "settings", ["theme swatch"] = "settings", theme = "settings",

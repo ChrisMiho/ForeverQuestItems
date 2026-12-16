@@ -76,6 +76,14 @@ Render()
 Render()
 env.ok("rows reused", #env.frames == before)
 
+-- a hairline parts each quest from the one before it; a zone's first quest sits under its header without one
+local rules = {}
+for _, f in ipairs(env.frames) do
+	local rule = rawget(f, "rule")
+	if rule and rawget(f, "number") and f:IsShown() then rules[#rules + 1] = rule:IsShown() end
+end
+env.ok("hairline between quests", #rules == 2 and rules[1] == false and rules[2] == true)
+
 -- rows show what the quests need
 env.ok("quest row", Shows("#1") and Shows("Bear Necessities") and Shows("#2"))
 env.ok("item rows", Shows("Bear Paw") and Shows("Wolf Fang") and Shows("1/3") and Shows("2 in bank"))
@@ -89,6 +97,30 @@ local folded = ns.db.collapsed["Mount Hyjal"] == true
 local hidden = not Shows("Bear Paw")
 header = HeaderNamed("Mount Hyjal")
 if header then header._scripts.OnClick(header, "LeftButton") end
+-- the rows of a section clicked open fade in, and are fully there once the fade has run
+local function PawRow()
+	for _, frame in ipairs(env.frames) do
+		if frame._shown and type(rawget(frame, "name")) == "table" and frame.name._text == "Bear Paw" then return frame end
+	end
+end
+local paw, fader = PawRow(), ns.ChecklistFader
+local faint = paw and paw:GetAlpha() == 0 and header:GetAlpha() == 1
+if fader then fader._scripts.OnUpdate(fader, 0.06) end
+local half = paw and paw:GetAlpha() == 0.5
+if fader then fader._scripts.OnUpdate(fader, 0.06) end
+env.ok("rows fade in when a section opens", faint and half and paw:GetAlpha() == 1 and fader._scripts.OnUpdate == nil)
+Render()
+env.ok("a plain redraw does not fade", PawRow():GetAlpha() == 1)
+
+-- a bar slides to a new count for the same item, and jumps for a different one
+local bar = paw and paw.bar
+bar:SetProgress(1, 3)
+local jumped = bar._scripts.OnUpdate == nil
+bar:SetProgress(2, 3, true)
+local sliding = bar._scripts.OnUpdate ~= nil
+bar._scripts.OnUpdate(bar, 1)
+env.ok("bar slides to a new count", jumped and sliding and bar._scripts.OnUpdate == nil and Errors() == 0)
+
 env.ok("collapse", folded and hidden and ns.db.collapsed["Mount Hyjal"] == nil and refreshes == 2 and Shows("Bear Paw"))
 
 -- an item row: tooltip on hover, link on shift-click

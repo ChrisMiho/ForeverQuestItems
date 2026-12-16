@@ -29,7 +29,7 @@ function M.Load(repo)
 	function print(...) local t = {} for i = 1, select("#", ...) do t[i] = tostring((select(i, ...))) end printed[#printed + 1] = table.concat(t, " ") end
 	
 	local FIELDS = { _color = true, _lines = true, _link = true, _text = true, TitleText = true, Text = true, text = true, info = true, isBag = true, questID = true,
-		_shadow = true, _disabledChecked = true, _w = true, _h = true }
+		_shadow = true, _disabledChecked = true, _w = true, _h = true, _alpha = true }
 	local function widget(kind)
 		local o = { _kind = kind, _scripts = {}, _shown = true }
 		return setmetatable(o, { __index = function(t, k)
@@ -43,6 +43,8 @@ function M.Load(repo)
 			if k == "Hide" then return function(self) self._shown = false end end
 			if k == "SetShown" then return function(self, v) self._shown = v and true or false end end
 			if k == "IsShown" then return function(self) return self._shown end end
+			if k == "SetAlpha" then return function(self, a) self._alpha = a end end
+			if k == "GetAlpha" then return function(self) return rawget(self, "_alpha") or 1 end end
 			if k == "GetFrameLevel" then return function() return 1 end end
 			-- sizes are remembered, so the window's resize can be tested; an unsized frame is 100 wide
 			if k == "SetSize" then return function(self, w, h) self._w, self._h = w, h end end

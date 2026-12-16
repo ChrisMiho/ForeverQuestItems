@@ -320,7 +320,10 @@ local function Chip(parent)
 	return chip
 end
 
--- A thin progress bar: the done color once have reaches need
+-- A thin progress bar: the done color once it is full. SetProgress(have, need, slide) with slide
+-- set glides the fill from where it stands to the new count; without it the fill jumps there.
+local BAR_SLIDE = 0.3
+
 local function Bar(parent, width, height)
 	local bar = CreateFrame("Frame", nil, parent)
 	bar:SetSize(width, height)
@@ -330,11 +333,11 @@ local function Bar(parent, width, height)
 	fill:SetPoint("TOPLEFT")
 	fill:SetPoint("BOTTOMLEFT")
 
-	local have, need = 0, 1
+	local part = 0 -- how full the bar is drawn, 0 to 1
+	local from, to, time = 0, 0, 0
 	local function Paint()
 		Fill(track, "BAR_TRACK")
-		local done = need <= 0 or have >= need
-		local part = done and 1 or math.max(have, 0) / need
+		local done = part >= 1
 		if part <= 0 then
 			fill:Hide()
 		else
@@ -346,9 +349,28 @@ local function Bar(parent, width, height)
 		end
 	end
 
-	function bar.SetProgress(_, h, n)
-		have, need = tonumber(h) or 0, tonumber(n) or 0
+	local Step = Safe("bar", function(self, elapsed)
+		time = time + (tonumber(elapsed) or BAR_SLIDE)
+		local t = math.min(time / BAR_SLIDE, 1)
+		part = from + (to - from) * (1 - (1 - t) ^ 3)
+		if t >= 1 then
+			part = to
+			self:SetScript("OnUpdate", nil)
+		end
 		Paint()
+	end)
+
+	function bar:SetProgress(h, n, slide)
+		local have, need = tonumber(h) or 0, tonumber(n) or 0
+		local target = (need <= 0 or have >= need) and 1 or math.max(have, 0) / need
+		if slide and target ~= part then
+			from, to, time = part, target, 0
+			self:SetScript("OnUpdate", Step)
+		else
+			part, to = target, target
+			self:SetScript("OnUpdate", nil)
+			Paint()
+		end
 	end
 
 	Themes.Register(Paint)

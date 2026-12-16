@@ -64,6 +64,7 @@ local function ScrollArea(parent, width)
 	local thumb = Line(parent, "MUTED", "OVERLAY")
 	thumb:SetWidth(3)
 	thumb:Hide()
+	scroll.thumb = thumb -- our own frame: a field here taints nothing
 
 	local function Update()
 		local range = scroll:GetVerticalScrollRange() or 0
@@ -73,7 +74,8 @@ local function ScrollArea(parent, width)
 			at = math.max(range, 0)
 			scroll:SetVerticalScroll(at)
 		end
-		if range <= 0 or view <= 0 then
+		-- the thumb is drawn on the parent, outside the scroll's clipping: a hidden page must hide its own
+		if range <= 0 or view <= 0 or not scroll:IsShown() then
 			thumb:Hide()
 			return
 		end
@@ -92,6 +94,7 @@ local function ScrollArea(parent, width)
 	end))
 	scroll:SetScript("OnScrollRangeChanged", Safe("scroll", Update))
 	scroll:SetScript("OnSizeChanged", Safe("scroll", Update))
+	scroll.update = Update
 	return scroll, child, Update
 end
 
@@ -310,6 +313,7 @@ local function ShowPage(name)
 	BuildPage(name)
 	for id, scroll in pairs(pages) do
 		scroll:SetShown(id == name)
+		scroll.update()
 	end
 	page = name
 	drawerTitle:SetText(PAGE_TITLE[name])
@@ -510,11 +514,9 @@ local function BuildWindow()
 	book:SetPoint("RIGHT", gear, "LEFT", -2, 0)
 	f.title:SetPoint("RIGHT", book, "LEFT", -6, 0)
 
-	local update
-	listScroll, listChild, update = ScrollArea(f.body, ListWidth())
+	listScroll, listChild = ScrollArea(f.body, ListWidth())
 	listScroll:SetPoint("TOPLEFT", LIST_LEFT, -8)
 	listScroll:SetPoint("BOTTOMRIGHT", -LIST_RIGHT, 8)
-	listScroll.update = update -- our own frame: a field here taints nothing
 	Themes.Register(function() -- the window's edge, and so the list's width, changes with the theme
 		listChild:SetWidth(ListWidth())
 		RefreshList()

@@ -10,7 +10,13 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 - Settings: the theme is picked from a dropdown that shows only the theme in use; click it for the list of all five. The settings page is about 70 pixels shorter for it.
+- Checklist: when an item's count changes, its progress bar glides to the new amount instead of jumping.
+- Checklist: a zone's rows fade in quickly (about a tenth of a second) when you click its header open.
+- Checklist: a faint line now parts each quest from the one above it, so a quest and its items read as one group.
 - Night theme: one family of colors instead of navy with bright purple bars. A near-black ground with a violet tint, quiet dusky bars, pale text, and lavender only for highlights, so it no longer looks like Alliance with purple added.
+
+### Fixed
+- Drawer: a page's scroll bar no longer stays behind when you switch between the settings and the guide.
 
 ## [1.3.1] - 2026-12-15
 

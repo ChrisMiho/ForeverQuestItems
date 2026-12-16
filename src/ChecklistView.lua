@@ -35,6 +35,9 @@ local COUNT_W = 56     -- the count column ("9/15", "3 in bags")
 local BAR_W, BAR_H = 54, 4
 local BANK_W = 64      -- the bank chip column, reserved when any row in the section has one
 local HEADER_H, QUEST_H, ITEM_H = 20, 20, 20
+local QUEST_GAP = 4    -- under a quest's last line; a hairline and the same gap again part it from the next quest
+local RULE_ALPHA = 0.55 -- the hairline between quests: the theme's divider color, fainter
+local FADE_TIME = 0.12 -- a section's rows fading in when its header is clicked open
 
 -- Data strings can carry the game's color codes (QuestLabel's gold zone): the view colors them itself
 local function Plain(text)
@@ -77,6 +80,44 @@ local function QualityColor(itemID)
 end
 
 
+--[[ Fading a section in ]]--
+
+-- The section whose header was just clicked open: its rows fade in on the next draw.
+-- Any other redraw (a count changed, a quest arrived) shows its rows at once.
+local opened
+local fading, fadeTime = {}, 0
+local fader = CreateFrame("Frame")
+
+local function EndFade()
+	fader:SetScript("OnUpdate", nil)
+	for i = #fading, 1, -1 do
+		fading[i]:SetAlpha(1)
+		fading[i] = nil
+	end
+end
+
+local FadeStep = Safe("checklist header", function(_, elapsed)
+	fadeTime = fadeTime + (tonumber(elapsed) or FADE_TIME)
+	local t = math.min(fadeTime / FADE_TIME, 1)
+	if t >= 1 then
+		EndFade()
+		return
+	end
+	for _, piece in ipairs(fading) do
+		piece:SetAlpha(t)
+	end
+end)
+
+local function StartFade()
+	if #fading == 0 then return end
+	fadeTime = 0
+	for _, piece in ipairs(fading) do
+		piece:SetAlpha(0)
+	end
+	fader:SetScript("OnUpdate", FadeStep)
+end
+
+
 --[[ Pieces: built once per parent, then reused ]]--
 
 local function Font(frame, template)
@@ -107,6 +148,7 @@ local function NewHeader(parent, width)
 	header:SetScript("OnClick", Safe("checklist header", function(self)
 		if self.key then
 			ns.db.collapsed[self.key] = not ns.db.collapsed[self.key] or nil
+			opened = not ns.db.collapsed[self.key] and self.key or nil
 			ns.RefreshList()
 		end
 	end))
@@ -127,7 +169,8 @@ local function NewHeader(parent, width)
 	return header
 end
 
--- A quest: its number on a chip, its title, and "Ready to turn in" on the right
+-- A quest: its number on a chip, its title, and "Ready to turn in" on the right. Above it, a
+-- hairline from the title column to the right edge, shown when another quest comes before it.
 local function NewQuest(parent)
 	local row = CreateFrame("Frame", nil, parent)
 	row:SetHeight(QUEST_H)
@@ -138,7 +181,15 @@ local function NewQuest(parent)
 	row.ready:SetChip(READY)
 	row.title = Font(row, "GameFontNormal")
 	row.title:SetWordWrap(false)
-	Themes.Register(function() Ink(row.title, "TEXT") end)
+	row.rule = row:CreateTexture(nil, "ARTWORK")
+	row.rule:SetHeight(1)
+	row.rule:SetPoint("TOPLEFT", INDENT, QUEST_GAP + 1)
+	row.rule:SetPoint("TOPRIGHT", -PAD, QUEST_GAP + 1)
+	Themes.Register(function()
+		Ink(row.title, "TEXT")
+		local r, g, b = Themes.RGB("DIVIDER")
+		row.rule:SetColorTexture(r, g, b, RULE_ALPHA)
+	end)
 	return row
 end
 
@@ -267,6 +318,7 @@ local function ReleaseRest(mine)
 			if GameTooltip:IsOwned(pool[i]) then -- a hidden row never hears the mouse leave
 				GameTooltip:Hide()
 			end
+			pool[i].itemID = nil -- an item row forgets its item, so its bar starts fresh next time
 			pool[i]:Hide()
 		end
 	end
@@ -293,6 +345,7 @@ end
 
 -- One item row. bankColumn reserves room on the right so counts line up down the section.
 local function PlaceItem(row, item, mark, bankColumn)
+	local sameItem = row.itemID ~= nil and row.itemID == item.itemID -- a new count for the item it showed
 	row.itemID = item.itemID
 	if mark then
 		SetChip(row.mark, mark, MARK_MIN)
@@ -339,7 +392,7 @@ local function PlaceItem(row, item, mark, bankColumn)
 		row.count:SetText(item.have .. "/" .. item.need)
 		row.bar:ClearAllPoints()
 		row.bar:SetPoint("RIGHT", row, "RIGHT", right - COUNT_W - 6, 0)
-		row.bar:SetProgress(item.have, item.need)
+		row.bar:SetProgress(item.have, item.need, sameItem)
 		row.bar:Show()
 		nameRight = right - COUNT_W - 6 - BAR_W - 10
 	elseif (item.inBags or 0) > 0 then
@@ -409,10 +462,16 @@ local function RenderChecklist(parent, width)
 	local data = ns.ChecklistData()
 	local mine = Pools(parent)
 	local y = -4
+	EndFade()
+	local fadeKey, fadeIn = opened, false
+	opened = nil
 
 	local function Put(kind, x, w)
 		local piece = Acquire(mine[kind], kind, parent, w or width)
 		piece:SetPoint("TOPLEFT", parent, "TOPLEFT", x or 0, y)
+		if fadeIn then
+			fading[#fading + 1] = piece
+		end
 		return piece
 	end
 
@@ -437,8 +496,13 @@ local function RenderChecklist(parent, width)
 		y = y - HEADER_H - 4
 
 		if not ns.db.collapsed[zone.key] then
-			for _, quest in ipairs(zone.rows) do
+			fadeIn = zone.key == fadeKey
+			for i, quest in ipairs(zone.rows) do
+				if i > 1 then
+					y = y - QUEST_GAP - 1 -- room for the hairline over this quest
+				end
 				local row = Put("quest")
+				row.rule:SetShown(i > 1)
 				SetChip(row.number, Tag(quest.n), CHIP_MIN)
 				row.title:SetText(Plain(quest.title))
 				row.title:ClearAllPoints()
@@ -463,8 +527,9 @@ local function RenderChecklist(parent, width)
 						Line(Plain(item.source), "SOURCE", TEXT_X, nil, 2)
 					end
 				end
-				y = y - 4
+				y = y - QUEST_GAP
 			end
+			fadeIn = false
 		end
 		y = y - 8
 	end
@@ -478,6 +543,7 @@ local function RenderChecklist(parent, width)
 			PlaceHeader(Put("header"), key, mark.name, Plural(#group.items, "item"), mark.mark)
 			y = y - HEADER_H - 4
 			if not ns.db.collapsed[key] then
+				fadeIn = key == fadeKey
 				local column = NeedsColumn(group.items)
 				for _, item in ipairs(group.items) do
 					PlaceItem(Put("item"), item, mark.mark, column)
@@ -486,13 +552,16 @@ local function RenderChecklist(parent, width)
 						Line(Plain(item.note), "MUTED", TEXT_X, nil, 3)
 					end
 				end
+				fadeIn = false
 			end
 			y = y - 8
 		end
 	end
 
 	ReleaseRest(mine)
+	StartFade()
 	return -y + 2
 end
 
 ns.RenderChecklist = RenderChecklist
+ns.ChecklistFader = fader -- for the tests

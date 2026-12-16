@@ -8,6 +8,16 @@ env.runTimers()
 -- the checklist rows are drawn by ChecklistView.lua; stand in for it when it isn't there
 ns.RenderChecklist = ns.RenderChecklist or function() return 40 end
 
+-- every scroll area is taller than its view, so each one shows its thumb
+local realCreateFrame = CreateFrame
+function CreateFrame(kind, ...)
+	local f = realCreateFrame(kind, ...)
+	if kind == "ScrollFrame" then
+		rawset(f, "GetVerticalScrollRange", function() return 50 end)
+	end
+	return f
+end
+
 local why = SlashCmdList.WHYDOIHAVETHISITEM
 local function shown(name) return _G[name] ~= nil and _G[name]:IsShown() end
 local function page() return ns.DrawerPage and ns.DrawerPage() end
@@ -87,6 +97,22 @@ book._scripts.OnClick(book)
 local bookOpens = page() == "guide"
 book._scripts.OnClick(book)
 env.ok("book button", bookOpens and page() == nil and shown("WhyDoIHaveThisItemFrame"))
+why("")
+
+-- a drawer page that is switched away takes its scroll thumb with it
+local function strayThumbs()
+	local n = 0
+	for _, f in ipairs(env.frames) do
+		local thumb = rawget(f, "thumb")
+		if thumb and thumb:IsShown() and not f:IsShown() then n = n + 1 end
+	end
+	return n
+end
+why("settings")
+why("guide")
+local afterGuide = strayThumbs()
+why("settings")
+env.ok("a hidden page hides its scroll thumb", afterGuide == 0 and strayThumbs() == 0)
 why("")
 
 -- Escape or the close button: the window hides itself, and its OnHide shuts the drawer
