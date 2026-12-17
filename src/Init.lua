@@ -20,7 +20,7 @@ local SetOption, SetSize, ShowDump = ns.SetOption, ns.SetSize, ns.ShowDump
 local RegisterOptionsPanel, ResetNumbers = ns.RegisterOptionsPanel, ns.ResetNumbers
 
 -- What this release brings, for the "Updated to" line at login. Update it every release.
-local WHATS_NEW = "the checklist now crosses out quest items you have used up"
+local WHATS_NEW = "a welcome line at login you can turn off, and a re-number button in the settings"
 
 local TITLE = "|cff40c8ffWhy Do I Have This Item?|r" -- the welcome line says the full name, in the tag's blue
 

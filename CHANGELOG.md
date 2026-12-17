@@ -5,6 +5,10 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-17
+
+A welcome line at login, and small touches that round the addon out: a re-number button in the settings, a tooltip on the addon list button, and an entry in the game's own options.
+
 ### Added
 - A welcome line in chat at every login: the addon's name, its version and "Type /why to get started". Turn it off with "Welcome line at login" in the settings, or `/why welcome`. The first login after an update still shows what the update brings instead, now opening with the addon's full name.
 - Settings: a button at the bottom, "Re-number quests from 1", does what `/why reset` does. It asks for a second click first. The addon's version is shown under it.
