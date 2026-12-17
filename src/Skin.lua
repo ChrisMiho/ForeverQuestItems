@@ -690,11 +690,46 @@ local function Dropdown(parent, width, labels, onPick)
 	return picker
 end
 
+-- A themed button with a centered label. onClick(self). Set button.onLeave to hear the mouse leave.
+local function TextButton(parent, width, label, onClick)
+	local button = CreateFrame("Button", nil, parent, "BackdropTemplate")
+	button:SetSize(width, PICKER_HEIGHT)
+	local text = Font(button, "GameFontHighlight")
+	text:SetPoint("CENTER")
+	text:SetText(label)
+
+	local hover = false
+	local function Paint()
+		FlatBackdrop(button, "BUTTON_BG", hover and "ACCENT" or "BUTTON_EDGE")
+		Ink(text, "TEXT")
+	end
+
+	button:SetScript("OnClick", Safe("text button", function(self) onClick(self) end))
+	button:SetScript("OnEnter", Safe("text button", function()
+		hover = true
+		Paint()
+	end))
+	button:SetScript("OnLeave", Safe("text button", function(self)
+		hover = false
+		Paint()
+		if self.onLeave then self.onLeave() end
+	end))
+
+	function button.SetLabel(_, value)
+		text:SetText(value)
+	end
+
+	button.label = text
+	Themes.Register(Paint)
+	return button
+end
+
 ns.Skin = {
 	TITLE_HEIGHT = TITLE_HEIGHT,
 	Window = Window,
 	IconButton = IconButton,
 	Check = Check,
+	TextButton = TextButton,
 	Dropdown = Dropdown,
 	Chip = Chip,
 	Bar = Bar,

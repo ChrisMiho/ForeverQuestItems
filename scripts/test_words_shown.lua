@@ -118,5 +118,23 @@ for _, l in ipairs(env3.printed) do
 	if s:find("to get started") then ready = ready + 1 end
 end
 env3.ok("login update from an old save", updated == 1 and ready == 0 and WhyDoIHaveThisItemDB.seenVersion == ns3.VERSION)
-env3.failed = env.failed + env2.failed + env3.failed -- each load counts its own
+
+-- without QuestieDB: the warning shows once per version, not at every login
+local function NoQuestieDB(warned)
+	local nsN, envN = M.Load(repo)
+	GetLibQuestieDB = nil
+	if warned then WhyDoIHaveThisItemDB.warnedNoQuestieDB = nsN.VERSION end
+	envN.fire("ADDON_LOADED", "WhyDoIHaveThisItem"); envN.fire("PLAYER_LOGIN"); envN.fire("PLAYER_ENTERING_WORLD")
+	envN.runTimers()
+	local n = 0
+	for _, l in ipairs(envN.printed) do
+		if envN.strip(l):find("^Why%? QuestieDB isn't installed%.") then n = n + 1 end
+	end
+	return n, nsN, envN
+end
+local first, ns4, env4 = NoQuestieDB(false)
+env4.ok("QuestieDB warning the first time", first == 1 and WhyDoIHaveThisItemDB.warnedNoQuestieDB == ns4.VERSION)
+local again, _, env5 = NoQuestieDB(true)
+env5.ok("QuestieDB warning not repeated on the same version", again == 0)
+env3.failed = env.failed + env2.failed + env3.failed + env4.failed + env5.failed -- each load counts its own
 env3.Finish()

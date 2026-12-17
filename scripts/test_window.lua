@@ -159,20 +159,20 @@ ns.RenderChecklist = function(parent, width, ...)
 	return render(parent, width, ...)
 end
 grip._scripts.OnMouseDown(grip, "LeftButton")
-cursorX, cursorY = 14000, -6000 -- 140 wider, 60 taller than the default 460 by 600
+cursorX, cursorY = 14000, -6000 -- 140 wider, 60 taller than the default 460 by 660
 grip._scripts.OnUpdate(grip)
 frame._scripts.OnSizeChanged(frame)
 grip._scripts.OnMouseUp(grip)
 local inset = (ns.Themes.Current().textures or {}).inset or 1
-env.ok("grip resizes", frame:GetWidth() == 600 and frame:GetHeight() == 660
-	and ns.db.window.width == 600 and ns.db.window.height == 660 and widths[#widths] == 600 - 2 * inset - 28)
+env.ok("grip resizes", frame:GetWidth() == 600 and frame:GetHeight() == 720
+	and ns.db.window.width == 600 and ns.db.window.height == 720 and widths[#widths] == 600 - 2 * inset - 28)
 -- only the middle 120 of the title bar is held on screen, and that follows a resize
 local clamp
 rawset(frame, "SetClampRectInsets", function(_, ...) clamp = { ... } end)
 frame._scripts.OnSizeChanged(frame)
 rawset(frame, "SetClampRectInsets", nil)
 env.ok("only the title bar's middle is clamped to the screen", clamp ~= nil and clamp[1] == 240 and clamp[2] == -240
-	and clamp[3] == 0 and clamp[4] == 660 - 24)
+	and clamp[3] == 0 and clamp[4] == 720 - 24)
 cursorX, cursorY = 0, 0
 grip._scripts.OnMouseDown(grip, "LeftButton")
 cursorX, cursorY = -100000, 100000 -- far past the smallest size
@@ -180,6 +180,53 @@ grip._scripts.OnUpdate(grip)
 grip._scripts.OnMouseUp(grip)
 env.ok("grip stops at the smallest size", frame:GetWidth() == 360 and frame:GetHeight() == 240)
 GetCursorPosition, ns.RenderChecklist = realCursor, render
+why("")
+
+-- the addon list button: a tooltip on hover, without the minimap button's drag line
+GameTooltip._lines = nil
+WhyDoIHaveThisItem_OnAddonCompartmentEnter("WhyDoIHaveThisItem", env.widget("Button"))
+local tip = table.concat(GameTooltip._lines or {}, " / ")
+env.ok("addon list button tooltip", GameTooltip:IsShown()
+	and tip == "Why Do I Have This Item? / Click: your quest items / Right-click: settings")
+WhyDoIHaveThisItem_OnAddonCompartmentLeave()
+env.ok("addon list button tooltip hides", not GameTooltip:IsShown())
+
+-- the settings page's footer: the reset takes two clicks, and leaving the button forgets the first
+local function resets()
+	local n = 0
+	for _, line in ipairs(env.printed) do
+		if env.strip(line) == "Why? Every quest is numbered again from 1." then n = n + 1 end
+	end
+	return n
+end
+local reset
+for _, f in ipairs(env.frames) do
+	if rawget(f, "SetLabel") then reset = f end
+end
+env.ok("settings footer has the reset button", reset ~= nil and reset.label:GetText() == "Re-number quests from 1")
+reset._scripts.OnClick(reset)
+local asks = reset.label:GetText() == "Click again to confirm" and resets() == 0
+reset._scripts.OnLeave(reset)
+local forgets = reset.label:GetText() == "Re-number quests from 1"
+reset._scripts.OnClick(reset)
+reset._scripts.OnClick(reset)
+env.ok("reset button asks first", asks and forgets and resets() == 1
+	and reset.label:GetText() == "Re-number quests from 1")
+why("reset")
+env.ok("/why reset still works", resets() == 2)
+
+-- the entry in the game's own options: registered under the addon's name, its button opens the settings
+local category = env.optionsCategory
+local open
+for _, f in ipairs(env.frames) do
+	if f._text == "Open the settings" then open = f end
+end
+env.ok("game options entry", category ~= nil and category.name == "Why Do I Have This Item?" and open ~= nil)
+if shown("WhyDoIHaveThisItemFrame") then why("") end
+open._scripts.OnClick(open)
+local opens = shown("WhyDoIHaveThisItemFrame") and page() == "settings"
+open._scripts.OnClick(open) -- a second press must not close it, unlike /why options
+env.ok("game options button opens the settings", opens and shown("WhyDoIHaveThisItemFrame") and page() == "settings")
 why("")
 
 env.ok("no errors", errors() == 0)

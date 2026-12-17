@@ -101,6 +101,7 @@ local AREA = {
 	["theme swatch"] = "settings", theme = "settings",
 	["debug report"] = "debug report", ["minimap button"] = "minimap button", ["minimap drag"] = "minimap button",
 	["addon list button"] = "minimap button", ["slash command"] = "chat command",
+	["text button"] = "settings", ["options entry"] = "settings",
 }
 
 local function OnError(where, err)

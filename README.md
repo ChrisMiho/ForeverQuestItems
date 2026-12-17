@@ -86,7 +86,9 @@ same in all of them.
 
 A gold question mark sits on the edge of your minimap. Click it to open the
 checklist, right-click it for the settings, and drag it to move it. The same
-button is in the addon list next to the minimap.
+button is in the addon list next to the minimap. The game's own options
+(Options, then AddOns) also list the addon, with a button that opens its
+settings.
 
 ## Commands
 
@@ -105,7 +107,7 @@ button is in the addon list next to the minimap.
 | `/why welcome` | Toggles the welcome line in chat at login. |
 | `/why debug` | Toggles debug messages in chat. |
 | `/why dump` | Opens a window with the addon's state and debug log, to copy into a bug report. |
-| `/why reset` | Renumbers every quest from 1. |
+| `/why reset` | Renumbers every quest from 1. The settings page has a button for it too. |
 | `/why help` | Lists the commands in chat. |
 
 `/why swap` is retired: `/why` always opens the checklist now, and the old
@@ -122,7 +124,7 @@ command only says so.
   and the addon always works from its newest data. The CurseForge app installs
   it for you; if you install by hand, install it too. Installing Questie also
   gives you QuestieDB, but Questie itself is not needed.
-- If QuestieDB is missing, the addon still loads and says so in chat. Numbers
+- If QuestieDB is missing, the addon still loads and says so in chat, once per version. Numbers
   then only work for items named in a quest's objectives, and every other
   quest item shows `?`.
 - **Bagnon** is optional. With it, the numbers appear on Bagnon's buttons, and

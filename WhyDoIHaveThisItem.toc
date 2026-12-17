@@ -8,6 +8,8 @@
 ## IconTexture: Interface\AddOns\WhyDoIHaveThisItem\media\icon.png
 ## OptionalDeps: QuestieDB, Questie, BagBrother, Bagnon
 ## AddonCompartmentFunc: WhyDoIHaveThisItem_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: WhyDoIHaveThisItem_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: WhyDoIHaveThisItem_OnAddonCompartmentLeave
 ## SavedVariablesPerCharacter: WhyDoIHaveThisItemDB
 
 KnownItems.lua

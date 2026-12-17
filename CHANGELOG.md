@@ -7,11 +7,15 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 - A welcome line in chat at every login: the addon's name, its version and "Type /why to get started". Turn it off with "Welcome line at login" in the settings, or `/why welcome`. The first login after an update still shows what the update brings instead, now opening with the addon's full name.
+- Settings: a button at the bottom, "Re-number quests from 1", does what `/why reset` does. It asks for a second click first. The addon's version is shown under it.
+- The addon list button beside the minimap now shows a tooltip when you hover over it: click for your quest items, right-click for the settings.
+- The game's own options (Options, then AddOns) now list the addon, with a button that opens its settings.
 
 ### Changed
+- If QuestieDB is not installed, the addon says so in chat once per version instead of at every login.
 - Chat: the addon's name and its `Why?` tag are now blue instead of gold, so its lines stand apart from other addons'.
 - Settings: the "Reminder" heading is now "Chat", and holds the welcome line and the bank reminder.
-- A window that was never resized is 40 pixels taller, so the settings page still fits without scrolling.
+- A window that was never resized is 100 pixels taller, so the settings page still fits without scrolling.
 
 ## [1.6.0] - 2026-12-16
 

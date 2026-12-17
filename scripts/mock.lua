@@ -88,6 +88,10 @@ function M.Load(repo)
 	function UnitClass() return "Warlock", "WARLOCK", 9 end
 	function debugstack() return debug.traceback("", 2) end
 	C_AddOns = { GetAddOnMetadata = function(_, key) return key == "Version" and "@project-version@" or nil end }
+	Settings = {
+		RegisterCanvasLayoutCategory = function(panel, name) return { panel = panel, name = name } end,
+		RegisterAddOnCategory = function(category) env.optionsCategory = category end,
+	}
 	C_Timer = { After = function(_, fn) env.timers[#env.timers + 1] = fn end }
 	
 	local ITEMS = { [501] = { "Bear Paw", 12 }, [502] = { "Rep Token", 12 }, [503] = { "Old Thing", 12 }, [504] = { "Mystery", 12 },

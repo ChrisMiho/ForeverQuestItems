@@ -1,14 +1,16 @@
 --[[
 	The addon's window: the checklist (its rows are drawn by ChecklistView.lua),
 	the drawer that slides out of its right edge with the guide and settings
-	pages, the options and SetOption, the debug dump, the minimap button and the
-	addon list button. OpenWindow is the one way in for every command and button.
+	pages, the options and SetOption, the debug dump, the minimap button, the
+	addon list button and the entry in the game's own options. OpenWindow is the
+	one way in for every command and button.
 --]]
 
 local _, ns = ...
 if ns.disabled then return end -- unsupported client, see Util.lua
 
 local CountKeys, ItemName, Safe, VERSION = ns.CountKeys, ns.ItemName, ns.Safe, ns.VERSION
+local Log, PREFIX, Sync = ns.Log, ns.PREFIX, ns.Sync
 local buttons, status, Classify = ns.buttons, ns.status, ns.Classify
 local IsMarkable, KnownReport, MARKS, MARK_ORDER = ns.IsMarkable, ns.KnownReport, ns.MARKS, ns.MARK_ORDER
 local Lookup, CountBags, RefreshButtons = ns.Lookup, ns.CountBags, ns.RefreshButtons
@@ -16,7 +18,7 @@ local BANK_ICON, StampQuestLog, RefreshQuestieTracker = ns.BANK_ICON, ns.StampQu
 local Color, Tag, Skin, Themes = ns.Color, ns.Tag, ns.Skin, ns.Themes
 local SIZE_ORDER, StampSize, DestroyedLine = ns.SIZE_ORDER, ns.StampSize, ns.DestroyedLine
 
-local WIDTH, HEIGHT = 460, 600 -- the window's size until it is resized; the settings page fits this height
+local WIDTH, HEIGHT = 460, 660 -- the window's size until it is resized; the settings page fits this height
 local MIN_WIDTH, MIN_HEIGHT = 360, 240
 local MAX_WIDTH, MAX_HEIGHT = 1000, 1100
 local GRIP = "Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-" -- -Up, -Down, -Highlight
@@ -27,6 +29,9 @@ local SLIDE_TIME = 0.15
 local BOOK = "Campaign-QuestLog-LoreBook" -- atlases: the quest log's lore book and its settings gear
 local GEAR = "questlog-icon-setting"
 local PAGE_TITLE = { guide = "What the marks mean", settings = "Settings" }
+local NAME = "Why Do I Have This Item?"
+local VERSION_LINE = "Version " .. VERSION:gsub("^v", "") -- the tag is "v1.6.0"
+local RESET_LABEL, RESET_CONFIRM = "Re-number quests from 1", "Click again to confirm"
 
 local frame, listScroll, listChild, minimapButton, dumpFrame
 local drawer, drawerTitle, book, gear
@@ -190,6 +195,14 @@ local function SetOption(key, value)
 	end
 end
 
+-- Every quest gives up its number and is numbered again from 1: /why reset, and the settings page's button
+local function ResetNumbers()
+	wipe(ns.db.slots)
+	Log("reset: all spots cleared by the player")
+	Sync()
+	print(PREFIX .. "Every quest is numbered again from 1.")
+end
+
 -- The size of the numbers and marks on items: "small", "normal" or "large". Anything else is refused.
 local function SetSize(size)
 	if not tContains(SIZE_ORDER, size) then return false end
@@ -202,6 +215,7 @@ local function SetSize(size)
 end
 
 -- Every option, in the order the settings page shows them: a heading, then { key, label, what it does }.
+-- The page cannot be widened, so each note must fit one line: about 32 characters.
 local TRACKER_NOTE = "On each quest you track."
 local OPTIONS = {
 	{ "Numbers",
@@ -212,7 +226,7 @@ local OPTIONS = {
 		{ "unknown", "On other quest items", "Items no quest in your log uses." } },
 	{ "Chat",
 		{ "welcome", "Welcome line at login", "The addon's name and version." },
-		{ "warn", "Items left in the bank", "Says which ones when you close it." } },
+		{ "warn", "Items left in the bank", "Says which ones in chat." } },
 	{ "Minimap",
 		{ "minimap", "Show the button", "Right-click it for the settings." } },
 }
@@ -254,7 +268,33 @@ local function BuildSettings(parent)
 		y = y - 4
 	end
 
+	-- the footer: the reset that was only /why reset, and the version. The reset takes two
+	-- clicks, and forgets the first when the mouse leaves the button.
+	local rule = Line(parent, "DIVIDER")
+	rule:SetHeight(1)
+	rule:SetPoint("TOPLEFT", 0, y)
+	rule:SetPoint("TOPRIGHT", 0, y)
+	y = y - 12
+	local armed = false
+	local reset
+	local function Arm(on)
+		armed = on
+		reset:SetLabel(on and RESET_CONFIRM or RESET_LABEL)
+	end
+	reset = Skin.TextButton(parent, PAGE_WIDTH, RESET_LABEL, function()
+		if armed then ResetNumbers() end
+		Arm(not armed)
+	end)
+	reset.onLeave = function() Arm(false) end
+	reset:SetPoint("TOPLEFT", 0, y)
+	y = y - Skin.PICKER_HEIGHT - 8
+	local version = Text(parent, "GameFontHighlightSmall", "MUTED")
+	version:SetPoint("TOPLEFT", 0, y)
+	version:SetText(VERSION_LINE)
+	y = y - 14
+
 	function RefreshSettings()
+		Arm(false)
 		for key, check in pairs(checks) do
 			check:SetChecked(ns.db.opts[key] and true or false)
 		end
@@ -727,6 +767,18 @@ local function OnShortcutClick(mouseButton)
 	end
 end
 
+-- what the minimap button and the addon list button say when hovered; only the first can be dragged
+local function ShortcutTooltip(owner, canDrag)
+	GameTooltip:SetOwner(owner, "ANCHOR_LEFT")
+	GameTooltip:AddLine(NAME)
+	GameTooltip:AddLine("Click: your quest items", 1, 1, 1)
+	GameTooltip:AddLine("Right-click: settings", 1, 1, 1)
+	if canDrag then
+		GameTooltip:AddLine("Drag: move this button", .6, .6, .6)
+	end
+	GameTooltip:Show()
+end
+
 local function CreateMinimapButton()
 	if minimapButton or not Minimap then return end
 
@@ -753,12 +805,7 @@ local function CreateMinimapButton()
 		OnShortcutClick(mouseButton)
 	end))
 	b:SetScript("OnEnter", Safe("minimap button", function(self)
-		GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-		GameTooltip:AddLine("Why Do I Have This Item?")
-		GameTooltip:AddLine("Click: your quest items", 1, 1, 1)
-		GameTooltip:AddLine("Right-click: settings", 1, 1, 1)
-		GameTooltip:AddLine("Drag: move this button", .6, .6, .6)
-		GameTooltip:Show()
+		ShortcutTooltip(self, true)
 	end))
 	b:SetScript("OnLeave", Safe("minimap button", function()
 		GameTooltip:Hide()
@@ -793,7 +840,73 @@ function WhyDoIHaveThisItem_OnAddonCompartmentClick(_, mouseButton)
 end
 
 
+local compartmentEnter = Safe("addon list button", function(owner)
+	if type(owner) == "table" then -- the list's own button for this addon
+		ShortcutTooltip(owner)
+	end
+end)
+function WhyDoIHaveThisItem_OnAddonCompartmentEnter(_, owner)
+	compartmentEnter(owner)
+end
+
+WhyDoIHaveThisItem_OnAddonCompartmentLeave = Safe("addon list button", function()
+	GameTooltip:Hide()
+end)
+
+
+--[[ The entry in the game's own options (Options, then AddOns) ]]--
+
+-- Players look there first. The settings stay in the addon's own window: the entry names the
+-- addon, says where they are and has a button that opens them.
+local optionsPanel
+
+local function RegisterOptionsPanel()
+	if optionsPanel then return end
+	local modern = Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory
+	if not modern and not InterfaceOptions_AddCategory then return end
+
+	local panel = CreateFrame("Frame")
+	panel:Hide()
+	local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+	title:SetPoint("TOPLEFT", 16, -16)
+	title:SetText(NAME)
+	local version = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+	version:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
+	version:SetText(VERSION_LINE)
+	local about = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+	about:SetPoint("TOPLEFT", version, "BOTTOMLEFT", 0, -16)
+	about:SetWidth(520)
+	about:SetJustifyH("LEFT")
+	about:SetText("Shows which quest every quest item in your bags and bank is for. "
+		.. "Its settings are in its own window, beside the checklist.")
+
+	local open = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+	open:SetSize(180, 24)
+	open:SetPoint("TOPLEFT", about, "BOTTOMLEFT", 0, -16)
+	open:SetText("Open the settings")
+	open:SetScript("OnClick", Safe("options entry", function()
+		if not (frame and frame:IsShown() and page == "settings") then -- OpenWindow toggles: never close here
+			OpenWindow("settings")
+		end
+		frame:Raise() -- the game's options panel is on the same layer
+	end))
+	local hint = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+	hint:SetPoint("LEFT", open, "RIGHT", 12, 0)
+	hint:SetText("or type /why options")
+
+	if modern then
+		Settings.RegisterAddOnCategory(Settings.RegisterCanvasLayoutCategory(panel, NAME))
+	else
+		panel.name = NAME
+		InterfaceOptions_AddCategory(panel)
+	end
+	optionsPanel = panel
+end
+
+
 -- Shared with the other files
+ns.RegisterOptionsPanel = RegisterOptionsPanel
+ns.ResetNumbers = ResetNumbers
 ns.OpenWindow = OpenWindow
 ns.RefreshList = RefreshList
 ns.SetOption = SetOption

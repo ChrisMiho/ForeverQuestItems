@@ -325,10 +325,13 @@ Every line the addon shows follows one set of rules:
   trailing colons on headlines.
 - Each message carries the next useful fact: progress, which items, or where
   to get them.
-- Chat stays quiet: a short blue `Why?` tag (gold is what most addons use), and one line at login. That line
+- Chat stays quiet: a short blue `Why?` tag (gold is what most addons use),
+  and one line at login. That line
   is the welcome (the addon's full name, its version, "Type /why to get
   started"), which a setting turns off. Both login lines open with the full name; on the first login after an update it
   is replaced by what the update brings, which always shows.
+- A standing problem is said once, not at every login: the missing QuestieDB
+  warning shows once per version.
 - It is about the player's item, never about the game.
 
 Grouping by "what to do next" (grab from the bank, still to get, ready) was the

@@ -9,7 +9,7 @@ local After, Log, PREFIX, Safe, Secret, VERSION = ns.After, ns.Log, ns.PREFIX, n
 local classCache, earlyLog, lookupCache, pending = ns.classCache, ns.earlyLog, ns.lookupCache, ns.pending
 local status, turnedIn, wanted, GetQuestieDB = ns.status, ns.turnedIn, ns.wanted, ns.GetQuestieDB
 local QueueRefresh, QueueSync, RebuildIndex = ns.QueueRefresh, ns.QueueSync, ns.RebuildIndex
-local RememberBags, Sync, WatchForGivenItems = ns.RememberBags, ns.Sync, ns.WatchForGivenItems
+local RememberBags, WatchForGivenItems = ns.RememberBags, ns.WatchForGivenItems
 local AdoptBagnonBank, CountBags, HookBagnon = ns.AdoptBagnonBank, ns.CountBags, ns.HookBagnon
 local HookBlizzard, ScanBank, WarnLeftInBank = ns.HookBlizzard, ns.ScanBank, ns.WarnLeftInBank
 local BANK_ICON, HookQuestLog, HookTooltip = ns.BANK_ICON, ns.HookQuestLog, ns.HookTooltip
@@ -17,6 +17,7 @@ local HookQuestieTracker = ns.HookQuestieTracker
 local HookDestroy, NoteCursor, NoteHeld = ns.HookDestroy, ns.NoteCursor, ns.NoteHeld
 local CreateMinimapButton, OpenWindow = ns.CreateMinimapButton, ns.OpenWindow
 local SetOption, SetSize, ShowDump = ns.SetOption, ns.SetSize, ns.ShowDump
+local RegisterOptionsPanel, ResetNumbers = ns.RegisterOptionsPanel, ns.ResetNumbers
 
 -- What this release brings, for the "Updated to" line at login. Update it every release.
 local WHATS_NEW = "the checklist now crosses out quest items you have used up"
@@ -78,10 +79,7 @@ SlashCmdList.WHYDOIHAVETHISITEM = Safe("slash command", function(msg)
 	elseif msg == "dump" then
 		ShowDump()
 	elseif msg == "reset" then
-		wipe(ns.db.slots)
-		Log("reset: all spots cleared by the player")
-		Sync()
-		print(PREFIX .. "Every quest is numbered again from 1.")
+		ResetNumbers()
 	else
 		print(PREFIX .. VERSION .. " \194\183 /why opens the checklist of your quests and their items")
 		print("   /why guide: the checklist, with what the marks mean beside it")
@@ -167,6 +165,7 @@ function handlers.PLAYER_LOGIN()
 	HookQuestieTracker()
 	HookDestroy()
 	CreateMinimapButton()
+	RegisterOptionsPanel()
 	if not status.bagnon then
 		Log("Bagnon not found, only the default bags get numbers")
 	end
@@ -198,7 +197,11 @@ function handlers.PLAYER_ENTERING_WORLD()
 					end
 				end
 			end
-			if not GetQuestieDB() then
+			-- said once per version, not at every login; said again if QuestieDB is removed later
+			if GetQuestieDB() then
+				ns.db.warnedNoQuestieDB = nil
+			elseif ns.db.warnedNoQuestieDB ~= VERSION then
+				ns.db.warnedNoQuestieDB = VERSION
 				print(PREFIX .. "QuestieDB isn't installed. Numbers still work for items in a quest's objectives, "
 					.. "but the Safe to destroy and Keep marks need QuestieDB.")
 			end
