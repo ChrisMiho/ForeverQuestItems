@@ -21,13 +21,18 @@ or a bank dump you can see at a glance what to grab before flying out.
 | yellow `!` | Keep: for a quest you haven't picked up, or the item starts a quest. |
 | blue `!` | Keep: hand-in for a repeatable quest. |
 | purple `!` | Keep: for a holiday or seasonal event quest (needs Questie). |
-| green `!` | Keep: it opens something, or it's a reward you reuse (a dungeon key, a boss summon). |
+| green `!` | Keep: it opens something, or it's a reward you reuse (a dungeon key, a boss summon), or you haven't collected its look yet. |
 | warning triangle | Not sure: a quest uses the item, but the addon can't tell whether you still need it, its quests are only for another race or class, or there is a reason to doubt that it is junk. Check the tooltip before destroying it. |
 | gray `?` | No data: no quest is known for this item, so keep it if unsure. |
 
 `X` means destroy, `!` means keep (the color says why), `?` means the addon
 has no data, and the warning triangle means it isn't sure. The tooltip always
 gives the verdict first, then the reason.
+
+Marks go on quest items: items the game files as quest items, and gear
+labelled "Quest Item" on its tooltip, such as Torch of Retribution. A quest
+reward you can wear is kept until its look is in your appearance collection;
+once it is, and its quests are finished, it gets the `X`.
 
 **In item tooltips:** the quest number, the zone the quest is under in your
 log, and the quest name. For marked items, the quest the mark is based on.

@@ -65,6 +65,9 @@ local function AddTooltipLines(tooltip, itemID)
 		elseif class.label or class.note then
 			tooltip:AddLine("   |cffffffff" .. (class.label or class.note) .. "|r")
 		end
+		if class.lookCollected then
+			tooltip:AddLine("   |cffaaaaaaA quest reward, but its look is already in your collection.|r")
+		end
 		if class.leftover then
 			tooltip:AddLine(class.twin and "   |cffaaaaaaAnother item has the same name, so it may be used again.|r"
 				or "   |cffaaaaaaNothing confirms that a later quest won't use it.|r")

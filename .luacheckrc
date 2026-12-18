@@ -32,6 +32,7 @@ read_globals = {
 	"C_Map",
 	"C_QuestLog",
 	"C_Timer",
+	"C_TransmogCollection",
 	"ChatEdit_InsertLink",
 	"ChatFontNormal",
 	"Constants",

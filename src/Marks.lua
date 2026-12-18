@@ -6,7 +6,7 @@
 local _, ns = ...
 if ns.disabled then return end -- unsupported client, see Util.lua
 
-local IsCompleted, IsQuestClass, ItemName = ns.IsCompleted, ns.IsQuestClass, ns.ItemName
+local IsCompleted, IsQuestItem, ItemName, LookCollected = ns.IsCompleted, ns.IsQuestItem, ns.ItemName, ns.LookCollected
 local classCache, BuildNeedIndex, GetQuestieDB = ns.classCache, ns.BuildNeedIndex, ns.GetQuestieDB
 local QuestState, RelatedQuests, RewardQuests = ns.QuestState, ns.RelatedQuests, ns.RewardQuests
 local UnfinishedLater = ns.UnfinishedLater
@@ -33,11 +33,12 @@ local MARKS = {
 	again = Entry("|cff4da6ff!|r", "4da6ff", "keep", "hand-in for a repeatable quest"), -- blue, like the game's own marker
 	event = Entry("|cffd580ff!|r", "d580ff", "keep", "for a holiday or seasonal event quest"),
 	access = Entry("|cff7dff5a!|r", "7dff5a", "keep", "it opens something, or it's a reward you reuse"),
+	look = Entry("|cff7dff5a!|r", "7dff5a", "keep", "you haven't collected its look yet"), -- green, like access
 	unsure = Entry(WARNING_ICON, "ff9a3c", "unsure", "a quest uses this item, but not whether you still need it"),
 	unknown = Entry("|cff999999?|r", "999999", "nodata", "no quest is known for this item, so keep it if unsure"),
 }
 
-local MARK_ORDER = { "safe", "future", "again", "event", "access", "unsure", "unknown" }
+local MARK_ORDER = { "safe", "future", "again", "event", "access", "look", "unsure", "unknown" }
 
 
 --[[ The hand-picked list (KnownItems.lua) ]]--
@@ -107,9 +108,10 @@ local function KnownReport()
 	return ("known items list: %d of %d lines check out"):format(good, #knownList), notes
 end
 
--- Items that can carry a mark: quest items, and anything on the hand-picked list
+-- Items that can carry a mark: quest items (filed as one, or labelled "Quest Item" on the tooltip),
+-- and anything on the hand-picked list
 local function IsMarkable(itemID)
-	return IsQuestClass(itemID) or KnownEntry(itemID) ~= nil
+	return IsQuestItem(itemID) or KnownEntry(itemID) ~= nil
 end
 
 
@@ -197,10 +199,21 @@ local function Classify(itemID)
 		end
 	end
 
-	-- a quest reward is never called junk: it may be a key, a tool or an attunement piece
+	-- an item that can be worn for its look is kept until that look is in the collection
+	local look = LookCollected(itemID)
+	if look == false and (result.kind == "safe" or result.kind == "unknown" or result.kind == "unsure") then
+		states[#states + 1] = "look not collected"
+		result = { kind = "look", quests = result.quests }
+	end
+
+	-- A quest reward is not called junk: it may be a key, a tool or an attunement piece. The one
+	-- exception is gear whose look is collected and whose every quest is finished: an X.
 	if result.kind == "safe" or result.kind == "unknown" or result.kind == "unsure" then
 		local rewards = RewardQuests(itemID)
-		if rewards then
+		if rewards and result.kind == "safe" and look == true then
+			states[#states + 1] = "reward of " .. table.concat(rewards, "/") .. ", look collected"
+			result.lookCollected = true
+		elseif rewards then
 			states[#states + 1] = "reward of " .. table.concat(rewards, "/")
 			result = { kind = "access", quests = rewards, reward = true }
 		end

@@ -190,8 +190,35 @@ local function IsQuestClass(itemID)
 	local f = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
 	if f then
 		local _, _, _, _, _, classID = f(itemID)
-		return classID == 12
+		return not Secret(classID) and classID == 12
 	end
+end
+
+local BIND_QUEST = 4 -- the "Quest Item" line on a tooltip
+
+-- A quest item as the player sees it: filed as one (class 12), or labelled "Quest Item" on its
+-- tooltip although the game files it as gear (Torch of Retribution is armor).
+local function IsQuestItem(itemID)
+	if IsQuestClass(itemID) then
+		return true
+	end
+	local f = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+	if not f or not ItemName(itemID) then return false end -- not loaded yet: asked for, and looked at again
+	local bindType = select(14, f(itemID))
+	return not Secret(bindType) and bindType == BIND_QUEST
+end
+
+-- Whether the item's look is in the player's appearance collection: true when it is, false when
+-- it is not or the game will not say, nil when the item cannot be worn for its look (or this
+-- client has no collection).
+local function LookCollected(itemID)
+	local dressable = C_Item and C_Item.IsDressableItemByID
+	local has = C_TransmogCollection and C_TransmogCollection.PlayerHasTransmog
+	if not (dressable and has) then return nil end
+	local ok, wearable = pcall(dressable, itemID)
+	if not ok or Secret(wearable) or not wearable then return nil end
+	local known, owned = pcall(has, itemID)
+	return known and not Secret(owned) and owned == true
 end
 
 local function Color(slot)
@@ -249,6 +276,8 @@ ns.QuestTitle = QuestTitle
 ns.ItemName = ItemName
 ns.ItemLink = ItemLink
 ns.IsQuestClass = IsQuestClass
+ns.IsQuestItem = IsQuestItem
+ns.LookCollected = LookCollected
 -- small helpers
 ns.Color = Color
 ns.Tag = Tag

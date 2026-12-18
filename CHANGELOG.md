@@ -5,6 +5,13 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Gear labelled "Quest Item" on its tooltip now gets a mark like any other quest item, even when the game files it as armor or a weapon. Torch of Retribution is one: it had no mark before.
+- Items you can wear for their look are kept, with a green `!` ("you haven't collected its look yet"), until that look is in your appearance collection.
+
+### Changed
+- A quest reward you can wear gets the red `X` once its look is in your collection and every quest that uses it is finished. Other rewards, such as keys and tools, stay green.
+
 ## [1.7.0] - 2026-12-17
 
 A welcome line at login, and small touches that round the addon out: a re-number button in the settings, a tooltip on the addon list button, and an entry in the game's own options.

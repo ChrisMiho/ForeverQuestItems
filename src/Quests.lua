@@ -7,7 +7,7 @@ local _, ns = ...
 if ns.disabled then return end -- unsupported client, see Util.lua
 
 local After, CountKeys, IsCompleted, IsOnQuest = ns.After, ns.CountKeys, ns.IsCompleted, ns.IsOnQuest
-local IsQuestClass, ItemName, Log, LogEntry = ns.IsQuestClass, ns.ItemName, ns.Log, ns.LogEntry
+local IsQuestItem, ItemName, Log, LogEntry = ns.IsQuestItem, ns.ItemName, ns.Log, ns.LogEntry
 local NumLogEntries, QuestTitle, Secret, Tag = ns.NumLogEntries, ns.QuestTitle, ns.Secret, ns.Tag
 local byItem, byName, classCache, lookupCache = ns.byItem, ns.byName, ns.classCache, ns.lookupCache
 local pending, slotOf, status, turnedIn = ns.pending, ns.slotOf, ns.status, ns.turnedIn
@@ -196,7 +196,7 @@ local function Lookup(itemID)
 	end
 
 	-- a quest item named in an objective of any kind: "Parcel of Mail delivered to ..."
-	if not found and name and #name >= 4 and IsQuestClass(itemID) then
+	if not found and name and #name >= 4 and IsQuestItem(itemID) then
 		local needle = name:lower()
 		for questID, texts in pairs(textsOf) do
 			local n = slotOf[questID]
@@ -245,7 +245,7 @@ local function WatchForGivenItems(questID)
 
 		local changed = false
 		for itemID in pairs(ns.CountBags()) do
-			if not before[itemID] and IsQuestClass(itemID) and not Lookup(itemID) then
+			if not before[itemID] and IsQuestItem(itemID) and not Lookup(itemID) then
 				slot.items = slot.items or {}
 				slot.items[itemID] = true
 				changed = true

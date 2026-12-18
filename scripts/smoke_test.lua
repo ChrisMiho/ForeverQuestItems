@@ -53,7 +53,10 @@ local expect = { [501] = "1", [502] = "!", [503] = "X", [504] = "?", [505] = "<i
 	-- Forever quest is not believed; a ritual tool on the hand-picked list is kept although its only quest is done
 	[514] = "<icon>", [515] = "!", [18629] = "!",
 	-- a line that doubts the database's X turns it into the triangle, and leaves a keep alone
-	[516] = "<icon>", [517] = "!" }
+	[516] = "<icon>", [517] = "!",
+	-- gear labelled "Quest Item" gets a mark: a finished reward whose look is collected is an X, one whose look
+	-- is not collected is kept, so is a finished quest item not yet collected; plain gear gets nothing
+	[530] = "X", [531] = "!", [532] = "!", [533] = "(none)" }
 local failed = 0
 for _, id in ipairs(bag) do
 	local got = markOf(id)
@@ -136,6 +139,15 @@ realprint("tooltip closed:", strip(table.concat(rawget(GameTooltip, "_lines") or
 GameTooltip._link = "|Hitem:501:0|h"; rawset(GameTooltip, "_lines", nil)
 GameTooltip._scripts.OnTooltipSetItem(GameTooltip)
 realprint("tooltip paw:  ", strip(table.concat(rawget(GameTooltip, "_lines") or { "(nothing)" }, " / ")))
+for _, id in ipairs({ 530, 531 }) do
+	GameTooltip._link = "|Hitem:" .. id .. ":0|h"; rawset(GameTooltip, "_lines", nil)
+	GameTooltip._scripts.OnTooltipSetItem(GameTooltip)
+	local text = strip(table.concat(rawget(GameTooltip, "_lines") or { "(nothing)" }, " / "))
+	local want = id == 530 and "already in your collection" or "haven't collected its look"
+	local tipOk = text:find(want, 1, true) ~= nil
+	if not tipOk then failed = failed + 1 end
+	realprint((tipOk and "ok  " or "FAIL") .. " tooltip " .. id .. ": " .. text)
+end
 for _, id in ipairs({ 509, 510, 511, 512 }) do
 	GameTooltip._link = "|Hitem:" .. id .. ":0|h"; rawset(GameTooltip, "_lines", nil)
 	GameTooltip._scripts.OnTooltipSetItem(GameTooltip)

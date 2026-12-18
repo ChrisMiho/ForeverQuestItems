@@ -104,12 +104,21 @@ function M.Load(repo)
 		[514] = { "Warrior Thing", 12 }, [515] = { "Forever Class Thing", 12 }, [18629] = { "Black Lodestone", 12 },
 		[516] = { "Doubted Thing", 12 }, [517] = { "Doubted But Wanted", 12 },
 		[513] = { "Wolf Fang", 12 },
-		[518] = { "Handed Over Vial", 12 } } -- quest 101 gives it on accept; it is gone, so it was used up -- needed by quest 101, not in the bags: the checklist says where to get it
+		[518] = { "Handed Over Vial", 12 }, -- quest 101 gives it on accept; it is gone, so it was used up -- needed by quest 101, not in the bags: the checklist says where to get it
+		-- gear labelled "Quest Item" (bind type 4), the way Torch of Retribution is armor: { name, class, bind, look }
+		-- look: true = in the appearance collection, false = not yet, nil = cannot be worn for its look
+		[530] = { "Torch Like", 4, 4, true }, [531] = { "Uncollected Torch", 4, 4, false },
+		[532] = { "Wearable Leftover", 12, 4, false }, [533] = { "Plain Armor", 4, 1, false } }
 	local NOT_HELD = { [513] = true, [518] = true }
 	C_Item = {
-		GetItemInfo = function(id) local i = ITEMS[id]; if i then return i[1], "[" .. i[1] .. "]" end end,
+		GetItemInfo = function(id)
+			local i = ITEMS[id]
+			if i then return i[1], "[" .. i[1] .. "]", nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, i[3] end
+		end,
 		GetItemInfoInstant = function(id) local i = ITEMS[id]; return id, nil, nil, nil, nil, i and i[2] end,
+		IsDressableItemByID = function(id) local i = ITEMS[id]; return i ~= nil and i[4] ~= nil end,
 	}
+	C_TransmogCollection = { PlayerHasTransmog = function(id) local i = ITEMS[id]; return i ~= nil and i[4] == true end }
 	local bag = {}
 	env.bag, env.ITEMS, env.widget = bag, ITEMS, widget
 	for id in pairs(ITEMS) do if not NOT_HELD[id] then bag[#bag + 1] = id end end
@@ -142,7 +151,7 @@ function M.Load(repo)
 		[100] = { name = "Bear Necessities", objectives = { nil, nil, { { 501 } } }, zoneOrSort = 616 },
 		[101] = { name = "Other", objectives = { nil, nil, { { 513 } } }, zoneOrSort = 616, sourceItemId = 518 },
 		[200] = { name = "Rep Turn-in", objectives = { nil, nil, { { 502 } } }, specialFlags = 1 },
-		[300] = { name = "Done Quest", objectives = { nil, nil, { { 503 }, { 506 }, { 18629 }, { 516 } } } },
+		[300] = { name = "Done Quest", objectives = { nil, nil, { { 503 }, { 506 }, { 18629 }, { 516 }, { 530 }, { 531 }, { 532 } } } },
 		[700] = { name = "Warriors Only", objectives = { nil, nil, { { 514 } } }, requiredClasses = 1 },
 		[95000] = { name = "Forever, Listed For Warriors", objectives = { nil, nil, { { 515 } } }, requiredClasses = 1 },
 		[400] = { name = "Hidden", objectives = { nil, nil, { { 505 } } } },
@@ -152,7 +161,7 @@ function M.Load(repo)
 		[601] = { name = "Chain Second", preQuestSingle = { 600 } },
 	}
 	-- two different items are both called "Twin Leftover"
-	local DBITEMS = { [506] = { questRewards = { 300 } }, [511] = { name = "Twin Leftover" }, [9511] = { name = "Twin Leftover" },
+	local DBITEMS = { [506] = { questRewards = { 300 } }, [530] = { questRewards = { 300 } }, [531] = { questRewards = { 300 } }, [511] = { name = "Twin Leftover" }, [9511] = { name = "Twin Leftover" },
 		[501] = { npcDrops = { 7001, 7002, 7003 } }, [513] = { npcDrops = { 7001, 7002, 7003 } } } -- two kinds of bear
 	local DBNPCS = { [7001] = { name = "Angry Bear", zoneID = 616 }, [7002] = { name = "Angry Bear", zoneID = 616 },
 		[7003] = { name = "Sleepy Bear", zoneID = 616 } }

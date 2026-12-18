@@ -28,13 +28,15 @@ Tooltips, a checklist window and a one-line bank reminder say the same thing in 
 | Label | Which items | When |
 |---|---|---|
 | **Number** | Any item at all, cloth and meat included | A quest in your log asks for it |
-| **Mark** | Quest-type items (item class 12), and items on the hand-picked list | It matches no quest in your log |
+| **Mark** | Quest items: filed as one (item class 12), or labelled "Quest Item" on the tooltip (bind type 4) whatever the game files them as; and items on the hand-picked list | It matches no quest in your log |
 
 This is the main line the addon draws. A stack of Runecloth is not marked just
 because a repeatable hand-in exists for it somewhere; it gets a number only if
 a quest sitting in your log needs it. Gear is never marked for being a quest
-reward. The one way a non-quest item gets a mark is by being on the
-hand-picked list (below).
+reward. The "Quest Item" label counts because some quest items are filed as
+gear: Torch of Retribution, used in "Set Them Ablaze!", is armor (class 4) to
+the game and had no mark before. The one way an item without that label or
+class gets a mark is by being on the hand-picked list (below).
 
 ## Numbers
 
@@ -86,11 +88,11 @@ triangle for "not sure".
 
 | Mark | Meaning | Rule |
 |---|---|---|
-| red `X` | Safe to destroy | Only on evidence, never on the addon's own guess. Either the quest database names the quests that use the item, at least one of them is finished, and every other one is finished too or closed to this character (wrong race or class, or the exclusive alternative was completed; see "Closed to this character" below), or a player has confirmed the item is junk and it is on the hand-picked list as `safe`. Never given to a quest reward or an access item. |
+| red `X` | Safe to destroy | Only on evidence, never on the addon's own guess. Either the quest database names the quests that use the item, at least one of them is finished, and every other one is finished too or closed to this character (wrong race or class, or the exclusive alternative was completed; see "Closed to this character" below), or a player has confirmed the item is junk and it is on the hand-picked list as `safe`. Never given to an access item, nor to an item whose look you have not collected. Given to a quest reward only when the reward can be worn for its look and that look is in your collection (see "Looks" below). |
 | yellow `!` | Keep | A quest you do not have still uses it, or the item starts a quest. Also the leftover of a quest you abandoned. |
 | blue `!` | Keep | It is a hand-in for a repeatable or daily quest, by the database or by the hand-picked list. Such a quest is never "finished". |
 | purple `!` | Keep | It is for a holiday or seasonal event quest. Needs Questie, which knows the events; with QuestieDB alone these show yellow. |
-| green `!` | Keep | It is an access item on the hand-picked list, or it is a quest-type item that a quest gave as a reward and that would otherwise be `X` or `?`. |
+| green `!` | Keep | It is an access item on the hand-picked list, or it is a quest item that a quest gave as a reward and that would otherwise be `X`, `?` or the triangle, or it can be worn for its look and that look is not in your collection yet. |
 | warning triangle | Not sure | A quest is known for the item, but the addon cannot tell whether you still need it, so it says neither destroy nor keep. This happens when every quest that uses the item is closed to this character and none is finished, when the hand-picked list doubts an `X` (an `unsure` line), or when the quest database lists the quest but the quest is on Questie's do-not-show list. That list (`hiddenQuests` in Questie's code, built from its quest blacklist) is nothing secret: the data is open. It names quests Questie chooses not to put on the map or tracker, because they were withdrawn, are not released yet, are duplicates, or cannot be completed. A quest on it may or may not be doable, which is exactly why the addon will not say destroy or keep. The tooltip names the quest. It is the game's own alert icon, the one mark that is not a letter, because it is the one case where the player should go and read. The wording shown to players is about the item ("not whether you still need it"), never about the game: saying the quest "may not be in this game" read as if the addon were not made for Forever. |
 | gray `?` | No data | No quest is known for the item at all. Kept quiet and gray on purpose: it is the common case for Forever's own quests, and a bag full of warning icons would cry wolf. |
 
@@ -115,8 +117,33 @@ order:
    closed: red `X`, unless the hand-picked list doubts it (an `unsure` line):
    then the warning triangle.
 
-Then, if the result is `X`, `?` or the triangle and the item is a quest reward,
-it becomes green instead.
+Then, if the result is `X`, `?` or the triangle:
+
+- and the item can be worn for its look and that look is not in your
+  collection, it becomes green ("you haven't collected its look yet");
+- otherwise, if the item is a quest reward, it becomes green, unless the
+  result is `X` and the item's look is in your collection: then the `X` stands.
+
+An `unsure` line on the hand-picked list still turns any `X` into the triangle.
+
+### Looks
+
+Forever has the modern appearance collection (`C_TransmogCollection`; Bagnon
+uses it on this client too). An item that can be worn for its look
+(`C_Item.IsDressableItemByID`) has one more possible use after its quests: its
+look. So:
+
+- **Look not collected:** a reason to keep. The item is green, never `X`.
+  If the game will not say, the look counts as not collected.
+- **Look collected:** the look is no reason to keep it, and the other rules
+  decide. That is also what lets a finished quest reward be `X`: the rule that
+  keeps rewards green is there for keys, tools and attunement pieces, which
+  cannot be worn for a look. Owner's decision, December 2026, after Torch of
+  Retribution.
+
+The check asks whether this exact item's look is collected
+(`PlayerHasTransmog`). The same look from another item does not count, which
+errs towards keeping.
 
 ### Closed to this character
 
@@ -365,8 +392,9 @@ other quest item shows the gray `?`. Questie itself is not needed.
 - **Class quests were checked once, class by class** (December 2026), against
   the database and the other installed addons, not in game. What that left
   open: see "Class quest items still unexplained" below.
-- **A reward that is in fact junk** shows green instead of `X`. That is the
-  price of never calling a real key junk.
+- **A reward that is in fact junk** shows green instead of `X`, unless it can
+  be worn for its look and the look is collected. That is the price of never
+  calling a real key junk.
 - **A leftover is only ever "probably safe"** until a player confirms it. The
   chain check cannot see a later quest that the database does not list, or one
   outside the chain that reuses the item.
