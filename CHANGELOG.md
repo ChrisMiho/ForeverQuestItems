@@ -5,6 +5,10 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-18
+
+Quest items the game files as gear now get a mark, and the appearance collection decides whether a wearable quest item is still worth keeping.
+
 ### Added
 - Gear labelled "Quest Item" on its tooltip now gets a mark like any other quest item, even when the game files it as armor or a weapon. Torch of Retribution is one: it had no mark before.
 - Items you can wear for their look are kept, with a green `!` ("you haven't collected its look yet"), until that look is in your appearance collection.

@@ -31,7 +31,7 @@ It never deletes, sells or moves anything. It labels; you decide.
 | yellow `!` | Keep: a quest you haven't picked up, abandoned or reached yet needs it, or it starts one. |
 | blue `!` | Keep: hand-in for a repeatable quest. |
 | purple `!` | Keep: for a holiday or seasonal event quest (needs Questie). |
-| green `!` | Keep: it opens something, or it's a reward you reuse. |
+| green `!` | Keep: it opens something, it's a reward you reuse, or you haven't collected its look yet. |
 | triangle | Not sure: a quest uses it, but the addon can't tell whether you still need it. Check the tooltip. |
 | gray `?` | No data: no quest is known for this item, so keep it if unsure. |
 
@@ -86,11 +86,11 @@ Parchment is the default theme. The marks and quest numbers keep their colors in
 
 - **A red `X` needs proof.** You finished a quest that used the item, and every other one is done or closed to you.
 - **Doubt means no `X`.** A leftover the addon only remembers from a finished quest gets "keep" or the triangle.
-- **A quest reward is never called junk.** An item the database lists as a reward gets the green `!`.
+- **A quest reward is not called junk.** It gets the green `!`, unless it can be worn, its look is already in your collection and its quests are done: then the `X`.
 - **Quests for another race or class** leave the triangle, not an `X`, until you have finished one yourself.
 - **A gray `?` means no record**, not junk. The database knows least about Forever's own new quests.
 - **A hand-picked list fills the gaps** players report: dungeon keys, repeatable hand-ins, and doubtful items.
-- **Only quest items get marks.** Cloth and other trade goods get a number when a quest in your log needs them.
+- **Only quest items get marks**, including gear labelled "Quest Item". Cloth and other trade goods get a number when a quest in your log needs them.
 - **Everything is saved per character.**
 
 ## Found a `?` you can explain?
