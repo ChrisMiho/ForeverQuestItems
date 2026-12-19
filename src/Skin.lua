@@ -80,7 +80,8 @@ local function Window(name, title, width, height)
 	frame:SetClampedToScreen(true)
 	-- Only a handhold must stay on screen: the middle of the title bar. With the whole window
 	-- clamped, a drag stops dead at the screen's edge while the cursor goes on, and a tall window
-	-- hits the top and bottom almost at once. Call frame.fitClamp() again after a resize.
+	-- hits the top and bottom almost at once. Refit after a resize and before every drag: insets
+	-- left from a taller size make the game pin the window to the top of the screen on the drag.
 	function frame.fitClamp()
 		if not frame.SetClampRectInsets then return end
 		local w, h = frame:GetWidth() or width, frame:GetHeight() or height
@@ -102,7 +103,10 @@ local function Window(name, title, width, height)
 	bar:SetHeight(TITLE_HEIGHT)
 	bar:EnableMouse(true)
 	bar:RegisterForDrag("LeftButton")
-	bar:SetScript("OnDragStart", Safe("window drag", function() frame:StartMoving() end))
+	bar:SetScript("OnDragStart", Safe("window drag", function()
+		frame.fitClamp()
+		frame:StartMoving()
+	end))
 	bar:SetScript("OnDragStop", Safe("window drag", function()
 		frame:StopMovingOrSizing()
 		if frame.onMoved then frame.onMoved(frame) end
@@ -314,8 +318,10 @@ local CHIP = {
 	insets = { left = 2, right = 2, top = 2, bottom = 2 },
 }
 
-local function Chip(parent)
-	local chip = CreateFrame("Frame", nil, parent, "BackdropTemplate")
+-- A clickable chip (clickable set) is a button: SetAction(tooltipText, onClick) makes it one,
+-- with an accent edge on hover; SetAction(nil) makes it a plain chip again that ignores the mouse.
+local function Chip(parent, clickable)
+	local chip = CreateFrame(clickable and "Button" or "Frame", nil, parent, "BackdropTemplate")
 	chip:SetBackdrop(CHIP)
 	chip:SetBackdropColor(0, 0, 0, 0.8)
 	chip:SetBackdropBorderColor(1, 1, 1, 0.15)
@@ -326,6 +332,35 @@ local function Chip(parent)
 	function chip:SetChip(value)
 		text:SetText(value)
 		self:SetWidth(math.floor(text:GetStringWidth() + 0.5) + 8)
+	end
+
+	if clickable then
+		local tip, action
+		local function Edge(hover)
+			if hover and action then
+				local r, g, b = Themes.RGB("ACCENT")
+				chip:SetBackdropBorderColor(r, g, b, 1)
+			else
+				chip:SetBackdropBorderColor(1, 1, 1, action and 0.45 or 0.15)
+			end
+		end
+		chip:SetScript("OnClick", Safe("chip", function(self)
+			if action then action(self) end
+		end))
+		chip:SetScript("OnEnter", Safe("chip", function(self)
+			Edge(true)
+			if tip then Tooltip(self, tip) end
+		end))
+		chip:SetScript("OnLeave", Safe("chip", function(self)
+			Edge(false)
+			if GameTooltip:IsOwned(self) then HideTooltip() end
+		end))
+		function chip.SetAction(_, tooltipText, onClick)
+			tip, action = tooltipText, onClick
+			chip:EnableMouse(onClick ~= nil)
+			Edge(false)
+		end
+		chip:SetAction(nil)
 	end
 
 	chip.text = text

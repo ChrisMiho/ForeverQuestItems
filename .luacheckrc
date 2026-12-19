@@ -37,6 +37,7 @@ read_globals = {
 	"ChatFontNormal",
 	"Constants",
 	"CreateColor",
+	"ClearCursor",
 	"ContainerFrame_Update",
 	"CreateFrame",
 	"DeleteCursorItem",

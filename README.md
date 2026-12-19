@@ -59,6 +59,15 @@ move the window; it stays where you put it, per character.
 - Each item shows its icon (edged in its quality's color), a progress bar and
   count (`9/15`), and a red "in bank" tag when some are in the bank. Hover over
   an item for its tooltip; shift-click to link it in chat.
+- **With the bank open**, the red tag turns into a **Take 3** button: click it
+  and those items move from the bank into your bags. A zone with items in the
+  bank gets a **Take all** button on its header, for everything its quests
+  need. Stacks move one at a time; if your bags fill up it stops and says so.
+- **Put all in bank** (at the top of the list while the bank is open) does the
+  reverse for every quest item in your bags. Green `!` items go first, then
+  items for your quests, then repeatables, seasonal, `?` and triangle, and the
+  red `X` last, so a full bank leaves the least useful ones in your bags. Items
+  for a quest that is ready to turn in stay with you.
 - An item you still need and don't have in the bank says where it comes from:
   what drops, holds or sells it, and the zone.
 - An item a quest gave you and that you have since used up (an empty vial you
@@ -165,7 +174,9 @@ new name. To keep them, quit the game and, for each character, in
 
 ## Good to know
 
-- The addon never deletes anything. The red `X` is advice.
+- The addon never deletes anything. The red `X` is advice. It only moves
+  quest items between your bank and bags, and only when you click **Take** or
+  **Put all in bank** in the checklist.
 - "Safe to destroy" needs evidence: the quest database names the quests that
   use the item and all are done, or a player has confirmed it. An item the
   addon merely remembers as the leftover of a finished quest is "probably

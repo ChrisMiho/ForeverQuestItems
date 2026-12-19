@@ -180,3 +180,4 @@ local function ChecklistData()
 end
 
 ns.ChecklistData = ChecklistData
+ns.QuestIsReady = QuestIsReady

@@ -14,7 +14,10 @@ now makes obvious. Product rules go in the PRD, not here.
 
 ## Three rules that are never traded away
 
-- **The addon never deletes or moves an item.** It only marks them.
+- **The addon never deletes or destroys an item.** It marks them. The only
+  moves it makes are between bank and bags, and only on the player's click
+  in the checklist (the owner lifted "never moves" for this on 2026-12-19).
+  Never between bags, never automatic.
 - **Any doubt means no red `X`.** This is the owner's standing rule. If there
   is any reason an item might still be useful after its quest (reusable, holds
   something, purpose unknown, database possibly wrong), it gets the triangle

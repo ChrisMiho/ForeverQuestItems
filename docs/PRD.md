@@ -204,7 +204,9 @@ known reason to doubt an `X` the database would give, the item goes on the
 hand-picked list as `unsure` and shows the warning triangle until a player
 has settled it. A doubt is never just written down while the `X` stays.
 
-**The addon never deletes or moves anything.** It labels. The player decides.
+**The addon never deletes or destroys anything.** It labels. The player decides.
+The only thing it moves is quest items between the bank and the bags, and only
+when the player clicks for it in the checklist (below).
 
 ## The hand-picked list
 
@@ -321,6 +323,22 @@ quest number: the marks mean the same in every theme.
 - **A destroyed item is not a used one.** When you destroy the last of such an
   item, its row says "destroyed" in red, is not crossed out, and keeps saying
   where the item comes from.
+- **Take from the bank.** While the bank is open, the red "in bank" tag on a
+  quest's item becomes a **Take 3** button that moves every bank stack of that
+  item into the bags, and a zone header with items in the bank gets a
+  **Take all** button for every item under that zone's quests. Stacks move one
+  at a time, whole. When the bags have no empty slot it stops and says so in
+  chat; one line says how many stacks were taken. Items with no active quest
+  never get a button: the point is fetching what a quest in the log needs.
+- **Put all in bank.** While the bank is open, a strip at the top of the list
+  has a **Put all in bank** button. It moves the quest items in the bags into
+  empty slots of the bank, in this order, so that a bank too small for all of
+  them keeps the ones that matter most: green `!` (keys, reused rewards, looks
+  to collect); items for quests in the log, and yellow `!` (a quest not picked
+  up yet); blue `!` (repeatable); purple `!` (seasonal); `?`, the triangle and
+  "still checking"; red `X` last. Items of a quest that is ready to turn in stay
+  in the bags. When the bank is full it stops and says in chat how many stacks
+  are left and from which group on. Items that are not quest items never move.
 - **Every quest is listed**, in number order, whether or not it has items. One
   with none says "No items to collect" under its title. The checklist is the
   player's whole quest log by zone, and a quest left out of it reads as lost.
@@ -426,7 +444,8 @@ Four items the database would mark `X` after their quest are listed as
 
 ## Out of scope
 
-- Deleting, selling or moving items.
+- Deleting, destroying or selling items. Moving them anywhere but between
+  bank and bags, or without the player's click.
 - Tracking attunement steps, reputation totals or how much cloth you still owe.
   Attune and similar addons do that.
 - Marking gear, trade goods or reagents, other than by number for a quest in

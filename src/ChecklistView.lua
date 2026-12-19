@@ -21,6 +21,16 @@ local NO_ITEMS = "No items to collect"
 local EMPTY = "No quests yet. Pick some up and their items show up here."
 local READY = "|cff7dff5aReady to turn in|r"
 local BANK = "|cffff5050%d in bank|r"
+local TAKE = "|cffffd200Take %d|r" -- the bank chip while the bank is open: a click moves the item to the bags
+local TAKE_ALL = "|cffffd200Take all|r" -- on a zone header while the bank is open
+local TAKE_TIP = "Move it from the bank into your bags"
+local TAKE_ALL_TIP = "Move this zone's quest items from the bank into your bags"
+local NOTHING_TO_TAKE = "None of that is in the bank right now."
+local PUT_ALL = "|cffffd200Put all in bank|r" -- on the strip at the top of the list while the bank is open
+local PUT_ALL_TIP = "Move the quest items in your bags into the bank, most useful first"
+local BANK_OPEN = "Bank open"
+local NOTHING_TO_PUT = "No quest items in your bags to put in the bank."
+local BANKBAR_H = 22
 local DESTROYED = "|cffff5050destroyed|r" -- in the bank chip's place: the last of it was destroyed by the player
 local USED = "used" -- a crossed-out item: held for this quest, used up since
 local USED_ALPHA = 0.45 -- its icon, faded
@@ -146,6 +156,15 @@ local function NewHeader(parent, width)
 	header.chip = Skin.Chip(header)
 	header.chip:SetPoint("CENTER", header, "LEFT", CHIP_X, 0)
 	header.title:SetWordWrap(false)
+	header.take = Skin.Chip(header, true)
+	header.take:SetPoint("RIGHT", -8, 0)
+	header.take:SetChip(TAKE_ALL)
+	header.take:Hide()
+	header.Take = function()
+		if header.takeIDs and ns.TakeFromBank(header.takeIDs) == 0 then
+			print(ns.PREFIX .. NOTHING_TO_TAKE)
+		end
+	end
 
 	local tipShown = false
 	header:SetScript("OnClick", Safe("checklist header", function(self)
@@ -227,8 +246,13 @@ local function NewItem(parent)
 	row.count:SetWidth(COUNT_W)
 	row.count:SetJustifyH("RIGHT")
 	row.count:SetWordWrap(false)
-	row.bank = Skin.Chip(row)
+	row.bank = Skin.Chip(row, true)
 	row.bank:SetPoint("RIGHT", -PAD, 0)
+	row.Take = function()
+		if row.itemID and ns.TakeFromBank({ [row.itemID] = true }) == 0 then
+			print(ns.PREFIX .. NOTHING_TO_TAKE)
+		end
+	end
 
 	-- what the paint reads; set by the layout
 	row.nameSlot, row.countSlot = "TEXT", "TEXT"
@@ -289,7 +313,28 @@ local function NewLine(parent)
 	return line
 end
 
-local BUILD = { header = NewHeader, quest = NewQuest, item = NewItem, line = NewLine }
+-- The strip at the top of the list while the bank is open: "Bank open", and Put all in bank
+local function NewBankBar(parent)
+	local bar = CreateFrame("Frame", nil, parent)
+	bar:SetHeight(BANKBAR_H)
+	bar.label = Font(bar, "GameFontHighlightSmall")
+	bar.label:SetPoint("LEFT", PAD, 0)
+	bar.label:SetText(BANK_OPEN)
+	bar.put = Skin.Chip(bar, true)
+	bar.put:SetPoint("RIGHT", -PAD, 0)
+	bar.put:SetChip(PUT_ALL)
+	bar.put:SetAction(PUT_ALL_TIP, function()
+		if ns.PutInBank() == 0 then
+			print(ns.PREFIX .. NOTHING_TO_PUT)
+		end
+	end)
+	Themes.Register(function()
+		Ink(bar.label, "MUTED")
+	end)
+	return bar
+end
+
+local BUILD = { header = NewHeader, quest = NewQuest, item = NewItem, line = NewLine, bankbar = NewBankBar }
 
 local pools = setmetatable({}, { __mode = "k" }) -- parent -> kind -> { pieces, used }
 
@@ -336,10 +381,22 @@ end
 
 --[[ Layout ]]--
 
-local function PlaceHeader(header, key, title, summary, mark)
+-- takeIDs (itemID -> true): the zone's items in the bank, for its Take all button; nil for none
+local function PlaceHeader(header, key, title, summary, mark, takeIDs)
 	header.key = key -- our own frame: a field here taints nothing
 	header.title:SetText(Plain(title))
 	header.summary:SetText(summary)
+	header.takeIDs = takeIDs
+	header.summary:ClearAllPoints()
+	if takeIDs then
+		header.take:SetAction(TAKE_ALL_TIP, header.Take)
+		header.take:Show()
+		header.summary:SetPoint("RIGHT", header.take, "LEFT", -8, 0)
+	else
+		header.take:SetAction(nil)
+		header.take:Hide()
+		header.summary:SetPoint("RIGHT", -8, 0)
+	end
 	header.title:ClearAllPoints()
 	if mark then
 		SetChip(header.chip, mark, MARK_MIN)
@@ -353,7 +410,8 @@ local function PlaceHeader(header, key, title, summary, mark)
 end
 
 -- One item row. bankColumn reserves room on the right so counts line up down the section.
-local function PlaceItem(row, item, mark, bankColumn)
+-- takeable: a quest's item, whose bank chip turns into a Take button while the bank is open.
+local function PlaceItem(row, item, mark, bankColumn, takeable)
 	local sameItem = row.itemID ~= nil and row.itemID == item.itemID -- a new count for the item it showed
 	row.itemID = item.itemID
 	if mark then
@@ -395,8 +453,14 @@ local function PlaceItem(row, item, mark, bankColumn)
 	end
 
 	local right = -PAD
+	row.bank:SetAction(nil)
 	if (item.inBank or 0) > 0 then
-		SetChip(row.bank, BANK:format(item.inBank))
+		if takeable and ns.bankOpen and item.itemID then
+			SetChip(row.bank, TAKE:format(item.inBank))
+			row.bank:SetAction(TAKE_TIP, row.Take)
+		else
+			SetChip(row.bank, BANK:format(item.inBank))
+		end
 	elseif item.destroyed then
 		SetChip(row.bank, DESTROYED)
 	else
@@ -485,6 +549,19 @@ local function ZoneSummary(zone)
 	})
 end
 
+-- The zone's quest items in the bank (itemID -> true), or nil when there are none
+local function BankItems(zone)
+	local ids, any = {}, false
+	for _, quest in ipairs(zone.rows) do
+		for _, item in ipairs(quest.items) do
+			if item.itemID and (item.inBank or 0) > 0 then
+				ids[item.itemID], any = true, true
+			end
+		end
+	end
+	return any and ids or nil
+end
+
 -- Draws the checklist into parent (a scroll child) and returns the height it takes
 local function RenderChecklist(parent, width)
 	local data = ns.ChecklistData()
@@ -511,6 +588,11 @@ local function RenderChecklist(parent, width)
 		return line
 	end
 
+	if ns.bankOpen then
+		Put("bankbar")
+		y = y - BANKBAR_H - 4
+	end
+
 	if #data.zones == 0 and #data.loose == 0 then
 		y = y - 56
 		Line(EMPTY, "MUTED", 40, { wrap = true, center = true }, 56)
@@ -520,7 +602,7 @@ local function RenderChecklist(parent, width)
 
 	for _, zone in ipairs(data.zones) do
 		local header = Put("header")
-		PlaceHeader(header, zone.key, zone.name, ZoneSummary(zone))
+		PlaceHeader(header, zone.key, zone.name, ZoneSummary(zone), nil, ns.bankOpen and BankItems(zone) or nil)
 		y = y - HEADER_H - 4
 
 		if not ns.db.collapsed[zone.key] then
@@ -549,7 +631,7 @@ local function RenderChecklist(parent, width)
 				end
 				local column = NeedsColumn(quest.items)
 				for _, item in ipairs(quest.items) do
-					PlaceItem(Put("item"), item, nil, column)
+					PlaceItem(Put("item"), item, nil, column, true)
 					y = y - ITEM_H
 					if item.missing and item.source then
 						Line(Plain(item.source), "SOURCE", TEXT_X, nil, 2)

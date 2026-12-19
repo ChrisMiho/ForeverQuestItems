@@ -124,15 +124,36 @@ function M.Load(repo)
 	for id in pairs(ITEMS) do if not NOT_HELD[id] then bag[#bag + 1] = id end end
 	table.sort(bag)
 	-- bag 0 is the backpack; bag 5 is the first bank bag (4 equipped bags in this mock) and holds a Bear Paw
-	local containers = { [0] = bag, [5] = { 501 } }
+	-- sizes: a container's slot count when it has empty slots (env.sizes[1] = 4 gives bag 1 four)
+	local containers, sizes = { [0] = bag, [5] = { 501 } }, {}
+	local cursor -- { b, s, id }: the item picked up and not yet put down
+	env.containers, env.sizes = containers, sizes
+	env.cursor = function() return cursor end
+	local function size(b) return sizes[b] or (containers[b] and #containers[b]) or 0 end
 	C_Container = {
-		GetContainerNumSlots = function(b) return containers[b] and #containers[b] or 0 end,
+		GetContainerNumSlots = size,
+		GetContainerNumFreeSlots = function(b)
+			local free = 0
+			for s = 1, size(b) do if not (containers[b] and containers[b][s]) then free = free + 1 end end
+			return free, 0
+		end,
 		GetContainerItemInfo = function(b, s)
 			local id = containers[b] and containers[b][s]
 			return id and { itemID = id, stackCount = 2 } or nil
 		end,
 		GetContainerItemID = function(b, s) return containers[b] and containers[b][s] or nil end,
+		-- an empty cursor picks the stack up; a full one puts it into an empty slot
+		PickupContainerItem = function(b, s)
+			containers[b] = containers[b] or {}
+			if not cursor then
+				if containers[b][s] then cursor = { b, s, containers[b][s] }; containers[b][s] = nil end
+			elseif not containers[b][s] then
+				containers[b][s] = cursor[3]; cursor = nil
+			end
+		end,
 	}
+	function GetCursorInfo() if cursor then return "item", cursor[3] end end
+	function ClearCursor() if cursor then containers[cursor[1]][cursor[2]] = cursor[3]; cursor = nil end end
 	local LOG = { { title = "Mount Hyjal", isHeader = true }, { title = "Bear Necessities", questID = 100 }, { title = "Other", questID = 101 } }
 	local completed = { [300] = true, [600] = true }
 	C_QuestLog = {

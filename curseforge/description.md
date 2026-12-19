@@ -17,8 +17,9 @@ This addon answers one question for every quest item you own: **why do I have th
 - **Leftover quest items get a mark**: destroy it, keep it, or no data.
 - **Tooltips give the verdict first**, then the reason: the quest, its zone, and how many you have.
 - **Close the bank with quest items inside** and one line in chat says how many and names the first two.
+- **Bank open? Take it.** The checklist's "in bank" tag becomes a Take button, and each zone gets Take all: your quest items come out of the bank into your bags. **Put all in bank** does the reverse, most useful items first.
 
-It never deletes, sells or moves anything. It labels; you decide.
+It never deletes or sells anything, and only moves quest items between bank and bags when you click. It labels; you decide.
 
 ![How it works](https://raw.githubusercontent.com/ChrisMiho/WhyDoIHaveThisItem/main/curseforge/images/02-how-it-works.png?v=2)
 
